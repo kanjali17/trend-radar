@@ -1,0 +1,104 @@
+{
+ "total_count": 1360,
+ "incomplete_results": false,
+ "items": [
+  {
+   "full_name": "wrong-nebula/sculta",
+   "owner": {
+    "login": "wrong-nebula"
+   },
+   "html_url": "https://github.com/wrong-nebula/sculta",
+   "description": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
+   "created_at": "2026-12-02T18:09:07Z",
+   "homepage": null,
+   "stargazers_count": 13784,
+   "open_issues_count": 132,
+   "topics": [
+    "3d",
+    "3mf",
+    "ai-agents",
+    "cad",
+    "gltf",
+    "mcp",
+    "rust",
+    "step"
+   ]
+  },
+  {
+   "full_name": "larpcity/larp",
+   "owner": {
+    "login": "larpcity"
+   },
+   "html_url": "https://github.com/larpcity/larp",
+   "description": "larp (CNF Build) - GPL-3.0-or-later Xbox Series to Windows D3D12 compatibility layer source (commit 1c2a608). No game files, code, or assets.",
+   "created_at": "2026-12-05T11:09:19Z",
+   "homepage": null,
+   "stargazers_count": 11685,
+   "open_issues_count": 1175,
+   "topics": []
+  },
+  {
+   "full_name": "mxhm11cr/WSM",
+   "owner": {
+    "login": "mxhm11cr"
+   },
+   "html_url": "https://github.com/mxhm11cr/WSM",
+   "description": "Run macOS applications on your Windows desktop, with a background runtime and integrated app windows.",
+   "created_at": "2026-12-02T08:36:55Z",
+   "homepage": null,
+   "stargazers_count": 5689,
+   "open_issues_count": 62,
+   "topics": []
+  },
+  {
+   "full_name": "HKUDS/Game-Anything",
+   "owner": {
+    "login": "HKUDS"
+   },
+   "html_url": "https://github.com/HKUDS/Game-Anything",
+   "description": "Game-Anything: Play Games. Learn Anything",
+   "created_at": "2026-12-06T05:12:35Z",
+   "homepage": "https://agx.cool",
+   "stargazers_count": 3504,
+   "open_issues_count": 7,
+   "topics": [
+    "agentic-ai",
+    "ai-agents",
+    "browser-games",
+    "edtech",
+    "game-based-learning",
+    "game-development",
+    "game-generation",
+    "llm",
+    "reinforcement-learning",
+    "rl-environment"
+   ]
+  },
+  {
+   "full_name": "openai/mcpfs",
+   "owner": {
+    "login": "openai"
+   },
+   "html_url": "https://github.com/openai/mcpfs",
+   "description": "MCP Filesystem Tools",
+   "created_at": "2026-12-01T22:52:12Z",
+   "homepage": null,
+   "stargazers_count": 3218,
+   "open_issues_count": 49,
+   "topics": []
+  },
+  {
+   "full_name": "MiniMax-AI/MFlashKV",
+   "owner": {
+    "login": "MiniMax-AI"
+   },
+   "html_url": "https://github.com/MiniMax-AI/MFlashKV",
+   "description": null,
+   "created_at": "2026-12-05T06:13:39Z",
+   "homepage": null,
+   "stargazers_count": 2313,
+   "open_issues_count": 7,
+   "topics": []
+  }
+ ]
+}

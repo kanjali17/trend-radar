@@ -1,0 +1,182 @@
+[
+ {
+  "paper": {
+   "id": "2612.05429",
+   "authors": [
+    {
+     "_id": "6b125c187e1cedfd32db7122",
+     "user": {
+      "_id": "66c0a08bac74db25de8427ec",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/66c0a08bac74db25de8427ec/9D-piDBZqSt6KNkHImmkv.jpeg",
+      "isPro": false,
+      "fullname": "Jintao Zhang",
+      "user": "jt-zhang",
+      "type": "user",
+      "name": "jt-zhang"
+     },
+     "name": "Jintao Zhang",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-08T08:45:05.166Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b125c187e1cedfd32db7123",
+     "user": {
+      "_id": "634fe6d217a6475e8bfd0950",
+      "avatarUrl": "/avatars/0bf86e13675c9585d1b37351301f912a.svg",
+      "isPro": false,
+      "fullname": "jiang kai",
+      "user": "aaa-ceku7",
+      "type": "user",
+      "name": "aaa-ceku7"
+     },
+     "name": "Kai Jiang",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-08T16:45:05.044Z",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-03T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-08T00:00:00.000Z",
+   "title": "Vidu S3: Real-Time Interaction, Editing, and Code-Driven Gaming",
+   "summary": "We present Vidu S3, a family of models for character interaction, video editing, and code-driven gaming. Each uses a large mixture-of-experts backbone and outputs 1080p video in real time on consumer GPUs. Vidu S3-Avatar generates character videos from speech, text instructions, and visual references. Users can ask characters to move, handle objects, or change clothes and backgrounds during a stream. Vidu S3-Editing edits incoming video streams, covering clothing changes, style transfer, background replacement, subject replacement, local editing, and visual effects. Vidu S3-Game turns game descriptions into playable worlds: agents write and update the game code, while a streaming video model renders low-fidelity RGB gameplay in a chosen visual style. All three models support synchronized left- and right-eye views for spatial interaction. Starting December 7, 2026, the model weights will be available on Hugging Face (https://huggingface.co/GensPI/Vidu-S3) and the code on GitHub (https://github.com/shengshu-ai/Vidu-S3).",
+   "upvotes": 151,
+   "discussionId": "6b125c197e1cedfd32db7148",
+   "projectPage": "https://github.com/shengshu-ai/Vidu-S3",
+   "githubRepo": "https://github.com/shengshu-ai/Vidu-S3",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "Vidu S3 is a family of real-time 1080p video models for character interaction, video editing, and code-driven gaming, built on mixture-of-experts backbones and supporting synchronized stereo views for spatial interaction.",
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 724
+  },
+  "publishedAt": "2026-12-02T19:00:00.000Z",
+  "title": "Vidu S3: Real-Time Interaction, Editing, and Code-Driven Gaming",
+  "summary": "We present Vidu S3, a family of models for character interaction, video editing, and code-driven gaming. Each uses a large mixture-of-experts backbone and outputs 1080p video in real time on consumer GPUs. Vidu S3-Avatar generates character videos from speech, text instructions, and visual references. Users can ask characters to move, handle objects, or change clothes and backgrounds during a stream. Vidu S3-Editing edits incoming video streams, covering clothing changes, style transfer, background replacement, subject replacement, local editing, and visual effects. Vidu S3-Game turns game descriptions into playable worlds: agents write and update the game code, while a streaming video model renders low-fidelity RGB gameplay in a chosen visual style. All three models support synchronized left- and right-eye views for spatial interaction. Starting December 7, 2026, the model weights will be available on Hugging Face (https://huggingface.co/GensPI/Vidu-S3) and the code on GitHub (https://github.com/shengshu-ai/Vidu-S3).",
+  "numComments": 2,
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.05701",
+   "authors": [
+    {
+     "_id": "6b127a967e1cedfd32db7326",
+     "user": {
+      "_id": "6406db5cd684369027166986",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/6406db5cd684369027166986/Zl-orrGcbY0RbfjfKszn1.jpeg",
+      "isPro": false,
+      "fullname": "Shiyu Huang",
+      "user": "ShiyuHuang",
+      "type": "user",
+      "name": "ShiyuHuang"
+     },
+     "name": "Shiyu Huang",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-06T00:45:04.587Z",
+     "hidden": false
+    },
+    {
+     "_id": "6b127a967e1cedfd32db7327",
+     "name": "Junjie He",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-03T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-08T00:00:00.000Z",
+   "title": "Levels of Embodied Intelligence: A Vision and Roadmap toward Self-Evolving Robots",
+   "summary": "We introduce Levels of Embodied Intelligence (LoEI), a six-level framework that describes how deployed embodied systems acquire and retain capabilities. The levels range from programmed control to improvement of the learning process itself, with task breadth reported alongside learning autonomy. Operating experience can change policies, executable skills, or persistent memory. A retained skill can improve later behavior even when the underlying model weights stay fixed. Our evaluation protocol measures gains on tasks held out from practice across operating periods, using a matched control with the updated weights, skills, or memory held fixed to estimate the effect of the update. A reporting template traces each retained update to its source and records the human effort involved in practice, resets, and approval. We audited public evidence for 24 selected systems. The reports document different parts of the learning cycle, from months of experience collection to skill gains within individual sessions. No system in the sample had public evidence that met the full criteria for sustained autonomous improvement, mainly because physical runs were short or lacked matched controls. The roadmap proposes experiments to compare learning in service with further offline training, test retention of earlier skills through self-initiated learning cycles, and assess revised learning procedures on fresh learners facing unfamiliar tasks. The comparisons account for computation, robot time, and human assistance.",
+   "upvotes": 123,
+   "discussionId": "6b127a967e1cedfd32db7360",
+   "projectPage": "https://roban-ai.github.io/blog/levels-of-embodied-intelligence/",
+   "githubRepo": "https://github.com/Roban-AI/levels-of-embodied-intelligence",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "A six-level framework for embodied intelligence evaluates how deployed systems retain and improve capabilities, and an audit of 24 systems finds no public evidence meeting full criteria for sustained autonomous improvement due to short physical runs and missing matched controls.",
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 11
+  },
+  "publishedAt": "2026-12-02T19:00:00.000Z",
+  "title": "Levels of Embodied Intelligence: A Vision and Roadmap toward Self-Evolving Robots",
+  "summary": "We introduce Levels of Embodied Intelligence (LoEI), a six-level framework that describes how deployed embodied systems acquire and retain capabilities. The levels range from programmed control to improvement of the learning process itself, with task breadth reported alongside learning autonomy. Operating experience can change policies, executable skills, or persistent memory. A retained skill can improve later behavior even when the underlying model weights stay fixed. Our evaluation protocol measures gains on tasks held out from practice across operating periods, using a matched control with the updated weights, skills, or memory held fixed to estimate the effect of the update. A reporting template traces each retained update to its source and records the human effort involved in practice, resets, and approval. We audited public evidence for 24 selected systems. The reports document different parts of the learning cycle, from months of experience collection to skill gains within individual sessions. No system in the sample had public evidence that met the full criteria for sustained autonomous improvement, mainly because physical runs were short or lacked matched controls. The roadmap proposes experiments to compare learning in service with further offline training, test retention of earlier skills through self-initiated learning cycles, and assess revised learning procedures on fresh learners facing unfamiliar tasks. The comparisons account for computation, robot time, and human assistance.",
+  "numComments": 3,
+  "isAuthorParticipating": true
+ },
+ {
+  "paper": {
+   "id": "2612.11222",
+   "authors": [
+    {
+     "_id": "6b17a40b8e1feba890ddd336",
+     "name": "Hyunwook Choi",
+     "hidden": false
+    },
+    {
+     "_id": "6b17a40b8e1feba890ddd337",
+     "name": "Jungho Lee",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-07T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-08T00:00:00.000Z",
+   "title": "Seoul Drive Model: Turning Real-World Streets into Programmable Driving Worlds",
+   "summary": "For world models of real cities, grounding has so far covered only appearance, by conditioning video generation on street-view images. Yet signal changes, traffic flows, and the reactions of drivers to one another never appear in a static street-view image, so these models capture how a city looks but not how its traffic moves. We present Seoul Drive Model, a programmable driving world model that grounds both the streets and the traffic of Seoul by coupling a city-scale traffic simulation with video generation. In a simulation built on lane-level road maps, signal data, and traffic measurements, an LLM server agent turns each natural-language what-if request into an executable program and corrects it based on the simulated outcome, while client agents drive the surrounding vehicles and react only to what they observe. A video generator conditioned on the simulated state and street-view images renders this world from any vehicle, starting at any moment, and the Consensus Cache stores vehicle and scene appearance so that independently generated views show one consistent world. Grounding traffic as well as streets turns a world model into a tool for what-if questions about a real city, such as how drivers would make way for an approaching ambulance.",
+   "upvotes": 102,
+   "discussionId": "6b17a40b8e1feba890ddd33f",
+   "projectPage": "https://seoul-drive-model.github.io/",
+   "githubRepo": "https://github.com/naver-ai/seoul-drive-model",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "A programmable driving world model couples city-scale traffic simulation with video generation to ground both streets and traffic, enabling what-if questions about real cities.",
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 40
+  },
+  "publishedAt": "2026-12-06T19:00:00.000Z",
+  "title": "Seoul Drive Model: Turning Real-World Streets into Programmable Driving Worlds",
+  "summary": "For world models of real cities, grounding has so far covered only appearance, by conditioning video generation on street-view images. Yet signal changes, traffic flows, and the reactions of drivers to one another never appear in a static street-view image, so these models capture how a city looks but not how its traffic moves. We present Seoul Drive Model, a programmable driving world model that grounds both the streets and the traffic of Seoul by coupling a city-scale traffic simulation with video generation. In a simulation built on lane-level road maps, signal data, and traffic measurements, an LLM server agent turns each natural-language what-if request into an executable program and corrects it based on the simulated outcome, while client agents drive the surrounding vehicles and react only to what they observe. A video generator conditioned on the simulated state and street-view images renders this world from any vehicle, starting at any moment, and the Consensus Cache stores vehicle and scene appearance so that independently generated views show one consistent world. Grounding traffic as well as streets turns a world model into a tool for what-if questions about a real city, such as how drivers would make way for an approaching ambulance.",
+  "numComments": 3,
+  "isAuthorParticipating": false
+ },
+ {
+  "paper": {
+   "id": "2612.11533",
+   "authors": [
+    {
+     "_id": "6b17abe58e1feba890ddd3ae",
+     "name": "Haiquan Lu",
+     "hidden": false
+    },
+    {
+     "_id": "6b17abe58e1feba890ddd3af",
+     "user": {
+      "_id": "65811eeaa2284a018e51f1ba",
+      "avatarUrl": "https://cdn-avatars.huggingface.co/v1/production/uploads/noauth/dH8UZj6Kk5HJkI1DItCNm.jpeg",
+      "isPro": false,
+      "fullname": "Zigeng Chen",
+      "user": "Zigeng",
+      "type": "user",
+      "name": "Zigeng"
+     },
+     "name": "Zigeng Chen",
+     "status": "claimed_verified",
+     "statusLastChangedAt": "2026-12-08T16:45:05.154Z",
+     "hidden": false
+    }
+   ],
+   "publishedAt": "2026-12-07T00:00:00.000Z",
+   "submittedOnDailyAt": "2026-12-08T00:00:00.000Z",
+   "title": "LoopMax: Aggressive Speculative Decoding for Looped Transformers",
+   "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths. However, this recurrence incurs higher decoding latency than standard Transformer models of comparable parameter size. Speculative decoding can mitigate this bottleneck by using a fast draft model whose outputs are verified in parallel by the target LLM, but mismatches between draft predictions and the full-depth target can shorten the accepted prefix and limit speedups. In this paper, we introduce LoopMax, a new speculative decoding framework designed specifically for looped Transformers. Our core idea is to reuse the target model's pretrained weights and final-loop prefix KV cache to draft multiple tokens in parallel at shallow depth. We also introduce speculative verification across recurrent depths in looped transformers, which allows the drafter to propose several blocks for a single full-depth verification pass and substantially increases the mean acceptance length. Across three looped transformers and seven benchmarks, LoopMax accelerates auto-regressive decoding by 9.9x on average, achieving 1.9x the speedup of DFlash and 2.8x that of LoopSpec. Its mean acceptance length exceeds 16 tokens, 2.8x and 3.5x those of DFlash and LoopSpec, respectively.",
+   "upvotes": 61,
+   "discussionId": "6b17abe58e1feba890ddd3b1",
+   "projectPage": "https://haiquanlu.github.io/LoopMax/",
+   "githubRepo": "https://github.com/haiquanlu/LoopMax",
+   "githubRepoAddedBy": "user",
+   "ai_summary": "LoopMax is a speculative decoding framework for looped Transformers that reuses pretrained weights and final-loop prefix KV cache to draft tokens in parallel at shallow depth and verifies across recurrent depths, yielding large decoding speedups and longer acceptance lengths.",
+   "ai_summary_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+   "githubStars": 29
+  },
+  "publishedAt": "2026-12-06T19:00:00.000Z",
+  "title": "LoopMax: Aggressive Speculative Decoding for Looped Transformers",
+  "summary": "Looped Transformers achieve strong performance with compact parameter sizes by repeatedly applying a shared stack of Transformer blocks across recurrent depths. However, this recurrence incurs higher decoding latency than standard Transformer models of comparable parameter size. Speculative decoding can mitigate this bottleneck by using a fast draft model whose outputs are verified in parallel by the target LLM, but mismatches between draft predictions and the full-depth target can shorten the accepted prefix and limit speedups. In this paper, we introduce LoopMax, a new speculative decoding framework designed specifically for looped Transformers. Our core idea is to reuse the target model's pretrained weights and final-loop prefix KV cache to draft multiple tokens in parallel at shallow depth. We also introduce speculative verification across recurrent depths in looped transformers, which allows the drafter to propose several blocks for a single full-depth verification pass and substantially increases the mean acceptance length. Across three looped transformers and seven benchmarks, LoopMax accelerates auto-regressive decoding by 9.9x on average, achieving 1.9x the speedup of DFlash and 2.8x that of LoopSpec. Its mean acceptance length exceeds 16 tokens, 2.8x and 3.5x those of DFlash and LoopSpec, respectively.",
+  "numComments": 4,
+  "isAuthorParticipating": false
+ }
+]

@@ -30,6 +30,37 @@ def _clean_repo(name: str) -> str:
     return name.rstrip(".").lower()
 
 
+_QUANT_SUFFIX = re.compile(r"(-(gguf|awq|gptq|mlx|fp8|fp16|bf16|int4|int8|4bit|8bit|exl2|onnx|nvfp4|w4a16)[\w.-]*)+$", re.I)
+_GENERIC_NAMES = {"paper", "papers", "model", "models", "agent", "agents", "demo", "website", "dotfiles",
+                  "project", "projects", "survey", "benchmark", "dataset", "toolkit", "framework"}
+
+
+def name_key(name: str | None) -> str | None:
+    """A project's short name (repo name, model name, paper title head) as a link key.
+
+    Lets `PramaLLC/BEN3` on GitHub meet `PramaLLC/BEN3` on HF, and the paper
+    "MiniMax-M4: Scaling..." meet the repo `MiniMax-AI/MiniMax-M4`. Quantized
+    re-uploads (`-GGUF`, `-AWQ`, ...) map to their base model.
+    """
+    if not name:
+        return None
+    n = _QUANT_SUFFIX.sub("", name.strip()).lower()
+    n = re.sub(r"[\s_]+", "-", n)
+    short = len(n) < 5 and not (len(n) == 4 and re.search(r"\d", n) and re.search(r"[a-z]", n))
+    if short or n in _GENERIC_NAMES or n.startswith("awesome"):
+        return None
+    return f"name:{n}"
+
+
+def _short_name(item: Item) -> str | None:
+    if item.kind in ("github", "hf_model"):
+        return (item.title or item.external_id).split("/")[-1]
+    if item.kind in ("arxiv", "hf_paper") and item.title and ":" in item.title:
+        head = item.title.split(":", 1)[0].strip()
+        return head if len(head) <= 40 and " " not in head.strip() else None
+    return None
+
+
 def keys_for(item: Item) -> set[str]:
     keys: set[str] = set()
     if item.source == "github":
@@ -40,6 +71,10 @@ def keys_for(item: Item) -> set[str]:
         keys.add(f"arxiv:{item.external_id.removeprefix('paper:')}")
     elif item.kind == "hf_model":
         keys.add(f"hf:{item.external_id.removeprefix('model:').lower()}")
+
+    nk = name_key(_short_name(item))
+    if nk:
+        keys.add(nk)
 
     text = f"{item.url or ''} {(item.body or '')[:3000]}"
     for owner, repo in _GH.findall(text):

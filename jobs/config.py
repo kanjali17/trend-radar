@@ -21,9 +21,10 @@ class Settings:
     # Directory to save raw API responses (used to refresh test fixtures).
     raw_dump_dir: str = field(default_factory=lambda: _env("RAW_DUMP_DIR"))
 
-    # Clustering: cosine similarity needed to join a topic. Tuned on live data.
+    # Clustering: cosine similarity needed to join a topic. 0.70 was the lowest value
+    # without false merges in a sweep over one day of live data (scripts/tune_cluster.py).
     cluster_threshold: float = field(
-        default_factory=lambda: float(_env("CLUSTER_THRESHOLD", "0.75"))
+        default_factory=lambda: float(_env("CLUSTER_THRESHOLD", "0.70"))
     )
     # How far back the pipeline looks when clustering and scoring.
     window_days: int = 8

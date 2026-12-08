@@ -1,0 +1,5 @@
+{"kind": "Listing", "data": {"after": null, "children": [
+ {"kind": "t3", "data": {"name": "t3_1abcde", "id": "1abcde", "title": "MiniMax-M4 weights are up, first impressions", "selftext": "Running it on 2x3090. https://huggingface.co/MiniMaxAI/MiniMax-M4", "permalink": "/r/LocalLLaMA/comments/1abcde/minimaxm4_weights_are_up/", "url": "https://www.reddit.com/r/LocalLLaMA/comments/1abcde/minimaxm4_weights_are_up/", "author": "someuser", "score": 812, "num_comments": 233, "created_utc": 1796700000, "stickied": false, "over_18": false}},
+ {"kind": "t3", "data": {"name": "t3_1fghij", "id": "1fghij", "title": "[P] I built a tiny KV cache offloader", "selftext": "", "permalink": "/r/LocalLLaMA/comments/1fghij/p_tiny_kv/", "url_overridden_by_dest": "https://github.com/someone/kvoff", "author": "dev2", "score": 140, "num_comments": 31, "created_utc": 1796690000, "stickied": false, "over_18": false}},
+ {"kind": "t3", "data": {"name": "t3_1sticky", "title": "Weekly thread", "permalink": "/r/LocalLLaMA/comments/1sticky/", "author": "mod", "score": 5, "num_comments": 2, "created_utc": 1796600000, "stickied": true, "over_18": false}}
+]}}
