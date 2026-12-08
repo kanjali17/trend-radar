@@ -49,8 +49,15 @@ jobs:
       - name: Migrate and run (live)
         if: env.MODE == 'live' && env.SUPABASE_DB_URL != ''
         run: |
-          python scripts/migrate.py
-          python -m jobs.run_trends --model-cache ~/.cache/fastembed
+          set -o pipefail
+          python scripts/migrate.py 2>&1 | tee run.log
+          python -m jobs.run_trends --model-cache ~/.cache/fastembed 2>&1 | tee -a run.log
+
+      - name: Surface the error as an annotation
+        if: failure()
+        run: |
+          msg=$(grep -v "^ " run.log | grep -iE "error|exception|fatal|failed" | tail -n 8 | cut -c1-400 | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=trends run failed::${msg:-see log}"
 
       - name: Dry run (no database)
         if: env.MODE == 'dry-run'
