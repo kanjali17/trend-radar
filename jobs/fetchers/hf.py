@@ -46,9 +46,8 @@ def parse_papers(payload: list) -> list[Item]:
         if not arxiv_id:
             continue
         summary = paper.get("ai_summary") or paper.get("summary") or entry.get("summary") or ""
-        body = summary
-        if paper.get("githubRepo"):
-            body = f"{paper['githubRepo']}\n{body}"
+        links = {paper.get("githubRepo"), paper.get("projectPage")} - {None, ""}
+        body = "\n".join(sorted(links) + [summary]).strip()
         authors = paper.get("authors") or []
         items.append(
             Item(
@@ -60,7 +59,10 @@ def parse_papers(payload: list) -> list[Item]:
                 author=(authors[0].get("name") if authors else None),
                 likes=paper.get("upvotes") or 0,
                 comments=entry.get("numComments") or 0,
-                posted_at=parse_ts(entry.get("publishedAt") or paper.get("publishedAt")),
+                stars=paper.get("githubStars"),
+                # When it hit the daily papers list, not the arXiv date: that is the attention signal.
+                posted_at=parse_ts(paper.get("submittedOnDailyAt") or entry.get("publishedAt")
+                                   or paper.get("publishedAt")),
             )
         )
     return items

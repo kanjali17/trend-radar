@@ -1,0 +1,42 @@
+name: tune-clustering
+
+on:
+  workflow_dispatch:
+    inputs:
+      thresholds:
+        description: comma-separated cosine thresholds
+        default: "0.55,0.6,0.65,0.7,0.75,0.8"
+
+permissions:
+  contents: write
+
+jobs:
+  tune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      RAW_DUMP_DIR: raw
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-minilm-l6-v2
+      - run: pip install -r jobs/requirements.txt
+      - run: python scripts/tune_cluster.py --thresholds "${{ inputs.thresholds }}" --out tune.md --model-cache ~/.cache/fastembed
+      - name: Publish to the dry-run-output branch
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp -r tune.md raw /tmp/out/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan dry-run-output
+          git rm -rq --cached . && git clean -fdxq -e .git
+          cp -r /tmp/out/. .
+          git add -A && git commit -qm "tune ${{ github.run_id }}" && git push -f origin dry-run-output

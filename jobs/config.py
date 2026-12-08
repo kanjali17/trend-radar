@@ -31,5 +31,5 @@ class Settings:
 
 SUBREDDITS = ["MachineLearning", "LocalLLaMA", "singularity"]
 ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV"]
-HN_MIN_POINTS = 20
+HN_MIN_POINTS = 10
 GITHUB_MIN_STARS = 40
