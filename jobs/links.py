@@ -35,12 +35,16 @@ _GENERIC_NAMES = {"paper", "papers", "model", "models", "agent", "agents", "demo
                   "project", "projects", "survey", "benchmark", "dataset", "toolkit", "framework"}
 
 
-def name_key(name: str | None) -> str | None:
+def name_key(name: str | None, owner: str | None = None) -> str | None:
     """A project's short name (repo name, model name, paper title head) as a link key.
 
     Lets `PramaLLC/BEN3` on GitHub meet `PramaLLC/BEN3` on HF, and the paper
     "MiniMax-M4: Scaling..." meet the repo `MiniMax-AI/MiniMax-M4`. Quantized
     re-uploads (`-GGUF`, `-AWQ`, ...) map to their base model.
+
+    Plain dictionary-like names ("mirage", "loopmap") collide across unrelated
+    projects, so they only link when the owners also start alike
+    (facebook/loopmap on HF and facebookresearch/loopmap on GitHub).
     """
     if not name:
         return None
@@ -49,7 +53,16 @@ def name_key(name: str | None) -> str | None:
     short = len(n) < 5 and not (len(n) == 4 and re.search(r"\d", n) and re.search(r"[a-z]", n))
     if short or n in _GENERIC_NAMES or n.startswith("awesome"):
         return None
+    if re.fullmatch(r"[a-z]+", n):
+        return f"name:{n}@{owner.lower()[:4]}" if owner else None
     return f"name:{n}"
+
+
+def _owner(item: Item) -> str | None:
+    if item.kind in ("github", "hf_model"):
+        full = item.title or item.external_id.removeprefix("model:")
+        return full.split("/")[0] if "/" in full else None
+    return None
 
 
 def _short_name(item: Item) -> str | None:
@@ -72,7 +85,7 @@ def keys_for(item: Item) -> set[str]:
     elif item.kind == "hf_model":
         keys.add(f"hf:{item.external_id.removeprefix('model:').lower()}")
 
-    nk = name_key(_short_name(item))
+    nk = name_key(_short_name(item), _owner(item))
     if nk:
         keys.add(nk)
 

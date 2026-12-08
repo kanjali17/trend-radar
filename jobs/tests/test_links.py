@@ -4,7 +4,7 @@ from jobs.tests.conftest import mk
 
 def test_github_item_key_and_body_links():
     it = mk("github", "Acme/FastThing", "Acme/FastThing", body="See https://arxiv.org/abs/2512.01234v2")
-    assert keys_for(it) == {"gh:acme/fastthing", "arxiv:2512.01234", "name:fastthing"}
+    assert keys_for(it) == {"gh:acme/fastthing", "arxiv:2512.01234", "name:fastthing@acme"}
 
 
 def test_hn_link_to_repo_and_hf_model():
@@ -46,3 +46,12 @@ def test_multiword_paper_heads_and_generic_names_are_not_keys():
     paper = mk("arxiv", "2612.2", "Seoul Drive Model: Turning Streets into Worlds")
     assert not any(k.startswith("name:") for k in keys_for(paper))
     assert not any(k.startswith("name:") for k in keys_for(mk("github", "a/dotfiles", "a/dotfiles")))
+
+
+def test_plain_names_need_matching_owner():
+    hf_model = mk("hf", "model:facebook/loopmap", "facebook/loopmap")
+    repo = mk("github", "facebookresearch/loopmap", "facebookresearch/loopmap")
+    assert keys_for(hf_model) & keys_for(repo) == {"name:loopmap@face"}
+    other = mk("hf", "model:Cactus-Compute/mirage", "Cactus-Compute/mirage")
+    paper = mk("arxiv", "2612.3", "MIRAGE: Unlocking Proactive Video Understanding")
+    assert not (keys_for(other) & keys_for(paper))

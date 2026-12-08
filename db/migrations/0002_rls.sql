@@ -15,3 +15,8 @@ end $$;
 -- Topics on only one source stay hidden from the app (spec: hard rules).
 drop policy if exists "public read" on topics;
 create policy "public read" on topics for select to anon, authenticated using (source_count >= 2);
+
+-- The anon role needs table privileges as well as policies (new Supabase projects
+-- can be created with "grant API access automatically" turned off).
+grant usage on schema public to anon, authenticated;
+grant select on all tables in schema public to anon, authenticated;

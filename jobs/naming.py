@@ -64,7 +64,10 @@ def name_topic(items: list[Item], norm: dict[tuple[str, str], float]) -> tuple[s
     if lead.kind == "github":
         return _pretty_repo(lead.external_id), _first_sentence(lead.body) or discussion_title
     if lead.kind == "hf_model":
-        return _pretty_repo(lead.title or lead.external_id), discussion_title or _first_sentence(lead.body)
+        papers = [it for it in items if it.kind in ("hf_paper", "arxiv") and it.title]
+        paper_title = clean_title(papers[0].title, 140) if papers else None
+        return _pretty_repo(lead.title or lead.external_id), (
+            discussion_title or paper_title or _first_sentence(lead.body))
     if lead.kind in ("hf_paper", "arxiv"):
         name, tail = _paper_name(lead.title or "")
         return name, tail or discussion_title or _first_sentence(lead.body)
