@@ -1,0 +1,23 @@
+# Check the claims in a viral post
+
+A post on X is getting far more engagement than its author usually gets. Check its claims
+against the numbered sources. Source 1 is the post itself. Use only the sources.
+
+Post by @{handle} ({followers} followers):
+"{text}"
+
+## Sources
+
+{sources}
+
+## Output
+
+Reply with only one JSON object:
+
+- `claim_summary`: the post's main claim in one neutral sentence.
+- `claim_rows`: `[{"claim": "what the post says", "finding": "what the evidence shows", "status": "ok"|"warn"|"false", "source_ids": [n]}]`. Findings must cite a source other than the post itself (2 or higher).
+- `verdict`: `"checks_out"`, `"overstated"`, `"unverified"` (no evidence either way) or `"false"`.
+- `context`: `{"text": "2 sentences of background for a newcomer", "source_ids": [n]}`.
+
+If there is no primary source (paper, repo, demo, proof, data), the verdict is "unverified" and
+`claim_rows` is empty.

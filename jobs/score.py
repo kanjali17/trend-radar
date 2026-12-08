@@ -105,3 +105,30 @@ def velocity_and_status(heat: float, previous: float | None) -> tuple[float, str
     if velocity < -STATUS_BAND:
         return velocity, "fading"
     return velocity, "peaking"
+
+
+# ---------------------------------------------------------------- breakouts
+
+BREAKOUT_FLOOR = 50.0          # min denominator: tiny accounts can't get infinite ratios
+FIRST_HOURS = 6.0
+
+
+def engagement_total(item: Item) -> float:
+    return float((item.likes or 0) + (item.reposts or 0) + (item.comments or 0))
+
+
+def engagement_first_6h(item: Item, now: datetime) -> float:
+    """We only see current totals. Posts younger than 6h count in full; older posts are
+    scaled linearly to their first 6 hours (a conservative estimate, since early hours are hottest)."""
+    total = engagement_total(item)
+    if not item.posted_at:
+        return total
+    age_h = max((now - item.posted_at).total_seconds() / 3600, 0.25)
+    return total if age_h <= FIRST_HOURS else total * FIRST_HOURS / age_h
+
+
+def breakout_ratio(eng_6h: float, followers: int | None, author_median: float | None,
+                   floor: float = BREAKOUT_FLOOR) -> float:
+    """engagement_in_first_6h / max(author_followers × 0.01, author_median_engagement, floor)."""
+    denom = max((followers or 0) * 0.01, author_median or 0.0, floor)
+    return eng_6h / denom

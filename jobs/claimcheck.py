@@ -1,0 +1,105 @@
+"""Claim checks for breakout posts (spec section 5, "Breakout posts" step 4)."""
+from __future__ import annotations
+
+import html
+import json
+import logging
+import re
+from pathlib import Path
+
+import httpx
+
+from .budget import Budget
+from .explain import SourceRow, fetch_primary_text, numbered
+from .fetchers.base import USER_AGENT
+from .models import Item
+from .schemas import ClaimCheckOut, clean_claimcheck, parse_claimcheck
+from .xai import XAI, parse_json, render
+
+log = logging.getLogger(__name__)
+PROMPT = Path(__file__).parent / "prompts" / "claimcheck.md"
+PRIMARY_HOSTS = ("github.com", "arxiv.org", "huggingface.co", "doi.org", "openreview.net", "paperswithcode.com")
+SKIP_HOSTS = ("x.com", "twitter.com", "t.co", "pic.x.com")
+_URL = re.compile(r"https?://[^\s)>\]]+")
+
+
+def page_text(url: str, client: httpx.Client) -> tuple[str | None, str]:
+    """Title and readable text of a web page (best effort)."""
+    try:
+        r = client.get(url)
+        if r.status_code != 200 or "html" not in r.headers.get("content-type", ""):
+            return None, ""
+        doc = r.text
+    except httpx.HTTPError:
+        return None, ""
+    title = re.search(r"<title[^>]*>(.*?)</title>", doc, re.S | re.I)
+    doc = re.sub(r"<(script|style|nav|footer|header)[^>]*>.*?</\1>", " ", doc, flags=re.S | re.I)
+    text = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", doc))).strip()
+    return (html.unescape(title.group(1).strip()) if title else None), text[:4000]
+
+
+def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> list[SourceRow]:
+    rows = [SourceRow("x_post", (post.title or "")[:200], "X", f"@{post.author}", post.url, post.posted_at,
+                      f"{post.likes or 0:,} likes", text=post.body or "")]
+    seen = set()
+    for url in _URL.findall(post.body or ""):
+        url = url.rstrip(".,;")
+        host = re.sub(r"^www\.", "", httpx.URL(url).host or "")
+        if not host or any(host == h or host.endswith("." + h) for h in SKIP_HOSTS) or url in seen:
+            continue
+        seen.add(url)
+        primary = any(host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+        row = SourceRow("primary" if primary else "discussion", None, host, None, url, None, None)
+        if primary:
+            row.text = fetch_primary_text(row, client, github_token)
+            if row.text == "":
+                row.title, row.text = page_text(url, client)
+        else:
+            row.title, row.text = page_text(url, client)
+        row.title = row.title or url
+        if row.text:
+            rows.append(row)
+        if len(rows) >= 5:
+            break
+    return rows
+
+
+def check(xai: XAI | None, budget: Budget, post: Item, sources: list[SourceRow]) -> ClaimCheckOut:
+    """Run the LLM claim check. Without a primary source or without budget, the verdict is unverified."""
+    has_primary = any(s.kind == "primary" for s in sources)
+    if not xai or not xai.enabled or not budget.can_spend(0.02):
+        return ClaimCheckOut(verdict="unverified")
+    prompt = render(PROMPT.read_text(),handle=post.author, followers=f"{post.author_followers or 0:,}",
+                                       text=(post.body or "")[:1000], sources=numbered(sources))
+    out = None
+    for attempt in (1, 2):
+        res = xai.respond(prompt if attempt == 1 else prompt + "\n\nReply with JSON only.", max_output_tokens=1500)
+        budget.record(f"claimcheck:{post.external_id}", res.cost_usd)
+        try:
+            out = parse_claimcheck(parse_json(res.text))
+            break
+        except (ValueError, TypeError):
+            continue
+    if out is None:
+        return ClaimCheckOut(verdict="unverified")
+    if not has_primary:
+        out.claim_rows, out.verdict = [], "unverified"
+    return out
+
+
+def finalize(out: ClaimCheckOut, sources: list[SourceRow]) -> ClaimCheckOut:
+    pos_to_id = {i: s.id for i, s in enumerate(sources, 1)}
+    for r in out.claim_rows:
+        r.source_ids = [pos_to_id[i] for i in r.source_ids] if all(i in pos_to_id for i in r.source_ids) else []
+    if out.context:
+        c = out.context.source_ids
+        out.context.source_ids = [pos_to_id[i] for i in c] if all(i in pos_to_id for i in c) else []
+    return clean_claimcheck(out, {s.id for s in sources}, sources[0].id)
+
+
+def context_json(out: ClaimCheckOut) -> str | None:
+    return json.dumps(out.context.model_dump()) if out.context else None
+
+
+def http_client() -> httpx.Client:
+    return httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": USER_AGENT})

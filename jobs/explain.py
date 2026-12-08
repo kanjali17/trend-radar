@@ -1,0 +1,287 @@
+"""Explainers (spec section 5): sources, X takes, primary-source text, one generation call.
+
+Runs for the top ~10 visible topics, only when a topic has no explainer yet or its heat jumped
+more than 15 points since the last one, and never more often than every 12 hours per topic.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import re
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import httpx
+
+from .budget import Budget
+from .fetchers.base import USER_AGENT
+from .models import Item
+from .schemas import INTEREST_TAGS, clean_explainer, parse_explainer
+from .score import raw_engagement
+from .xai import XAI, parse_json, render
+
+log = logging.getLogger(__name__)
+PROMPTS = Path(__file__).parent / "prompts"
+TOP_N = 10
+HEAT_JUMP = 15
+CACHE_HOURS = 12
+MAX_X_POSTS = 12
+_STATUS = re.compile(r"^https?://(?:x|twitter)\.com/([A-Za-z0-9_]{1,15})/status/(\d+)")
+
+SITE = {"github": "GitHub", "hf_model": "Hugging Face", "hf_paper": "Hugging Face Papers", "arxiv": "arXiv",
+        "hn": "Hacker News", "reddit": "Reddit", "rss": "Blog", "x": "X"}
+
+
+@dataclass
+class SourceRow:
+    kind: str                     # origin | primary | discussion | x_post
+    title: str | None
+    site: str
+    author: str | None
+    url: str
+    published_at: datetime | None
+    engagement: str | None
+    text: str = ""                # what the LLM sees; not stored
+    id: int | None = None
+
+
+def engagement_label(it: Item) -> str | None:
+    k = it.kind
+    if k == "github":
+        return f"{it.stars:,} stars" if it.stars else None
+    if k == "hf_model":
+        return f"{it.likes:,} likes" if it.likes else None
+    if k == "hf_paper":
+        return f"{it.likes:,} upvotes" if it.likes else None
+    if k == "hn":
+        return f"{it.score or 0:,} points · {it.comments or 0:,} comments"
+    if k == "reddit":
+        return f"{it.score or 0:,} upvotes · {it.comments or 0:,} comments"
+    return None
+
+
+PRIMARY_KINDS = ("github", "hf_model", "hf_paper", "arxiv", "rss")
+
+
+def build_sources(items: list[Item]) -> list[SourceRow]:
+    """Sort a topic's items into origin / primary / discussion sources (spec step 1)."""
+    def row(it: Item, kind: str) -> SourceRow:
+        return SourceRow(kind, it.title, SITE.get(it.kind, it.source), it.author, it.url, it.posted_at,
+                         engagement_label(it), text=f"{it.title or ''}\n{(it.body or '')[:1500]}")
+
+    primaries = [it for it in items if it.kind in PRIMARY_KINDS]
+    discussions = sorted((it for it in items if it.kind in ("hn", "reddit")),
+                         key=lambda it: -(raw_engagement(it) or 0))[:4]
+    dated = [it for it in primaries + discussions if it.posted_at]
+    origin = min(dated, key=lambda it: it.posted_at) if dated else None
+    rows: list[SourceRow] = []
+    if origin:
+        rows.append(row(origin, "origin"))
+    rank = {"github": 0, "hf_model": 1, "arxiv": 2, "hf_paper": 3, "rss": 4}
+    for it in sorted(primaries, key=lambda it: rank.get(it.kind, 9))[:4]:
+        if it is not origin:
+            rows.append(row(it, "primary"))
+    for it in discussions:
+        if it is not origin:
+            rows.append(row(it, "discussion"))
+    return rows
+
+
+def fetch_primary_text(src: SourceRow, client: httpx.Client, github_token: str = "") -> str:
+    """README / model card / abstract for a primary source; falls back to the item text."""
+    url = src.url
+    try:
+        if m := re.match(r"https://github\.com/([^/]+/[^/#?]+)", url):
+            headers = {"Accept": "application/vnd.github.raw+json"}
+            if github_token:
+                headers["Authorization"] = f"Bearer {github_token}"
+            r = client.get(f"https://api.github.com/repos/{m.group(1)}/readme", headers=headers)
+            if r.status_code == 200:
+                return r.text[:5000]
+        elif m := re.match(r"https://huggingface\.co/(?!papers/)([^/]+/[^/#?]+)", url):
+            r = client.get(f"https://huggingface.co/{m.group(1)}/raw/main/README.md")
+            if r.status_code == 200:
+                return re.sub(r"^---.*?---", "", r.text, flags=re.S)[:5000]
+    except httpx.HTTPError as exc:
+        log.info("primary text fetch failed for %s: %s", url, exc)
+    return src.text
+
+
+def x_takes(xai: XAI, budget: Budget, name: str, one_liner: str | None, keywords: list[str],
+            since: datetime) -> list[SourceRow]:
+    """xAI X Search for opinionated posts. Only posts whose URL appears in the API's citations are kept."""
+    if not budget.can_spend(0.25):
+        return []
+    prompt = render((PROMPTS / "x_takes.md").read_text(),
+        name=name, one_liner=one_liner or "", keywords=", ".join(keywords) or name, max_posts=MAX_X_POSTS)
+    tool = {"type": "x_search", "from_date": since.date().isoformat()}
+    res = xai.respond(prompt, tools=[tool], max_turns=2, max_output_tokens=3000)
+    budget.record(f"x_search:{name}", res.cost_usd)
+    try:
+        posts = parse_json(res.text)
+    except ValueError:
+        log.warning("x_takes: no JSON for %s", name)
+        return []
+    cited = {_canon(u) for u in res.citations if _STATUS.match(u)}
+    rows = []
+    for p in posts if isinstance(posts, list) else []:
+        url = _canon(str(p.get("url", "")))
+        if not url or url not in cited:
+            continue
+        handle = (p.get("handle") or _STATUS.match(url).group(1)).lstrip("@")
+        likes = p.get("likes")
+        rows.append(SourceRow("x_post", (p.get("text") or "")[:280], "X", f"@{handle}", url, None,
+                              f"{likes:,} likes" if isinstance(likes, int) else None,
+                              text=f"@{handle} ({p.get('role') or 'X user'}) [{p.get('side')}]: {p.get('text')}"))
+    return rows[:MAX_X_POSTS]
+
+
+def _canon(url: str) -> str:
+    m = _STATUS.match(url.strip())
+    return f"https://x.com/{m.group(1)}/status/{m.group(2)}" if m else ""
+
+
+def numbered(sources: list[SourceRow]) -> str:
+    out = []
+    for i, s in enumerate(sources, 1):
+        meta = " · ".join(x for x in [s.site, s.kind, s.published_at.date().isoformat() if s.published_at else None,
+                                      s.engagement] if x)
+        out.append(f"[{i}] {s.title or s.url}\n({meta}) {s.url}\n{s.text.strip()[:2500]}")
+    return "\n\n".join(out)
+
+
+def generate(xai: XAI, budget: Budget, topic: dict, sources: list[SourceRow]):
+    """One generation call returning strict JSON; retry once on invalid JSON. Ids are 1-based positions."""
+    prompt = render((PROMPTS / "explain.md").read_text(),
+        name=topic["name"], category=topic.get("category") or "", one_liner=topic.get("one_liner") or "",
+        sources=numbered(sources), interests=", ".join(INTEREST_TAGS))
+    for attempt in (1, 2):
+        if not budget.can_spend(0.02):
+            return None
+        res = xai.respond(prompt + ("" if attempt == 1 else "\n\nYour last reply was not valid JSON. Reply with JSON only."),
+                          max_output_tokens=3500)
+        budget.record(f"explain:{topic['slug']}", res.cost_usd)
+        try:
+            return parse_explainer(parse_json(res.text))
+        except (ValueError, TypeError) as exc:
+            log.warning("explainer JSON invalid for %s (attempt %d): %s", topic["slug"], attempt, exc)
+    return None
+
+
+def finalize(out, sources: list[SourceRow]):
+    """Map 1-based positions to stored source ids and drop unsourced elements."""
+    pos_to_id = {i: s.id for i, s in enumerate(sources, 1)}
+    remap = lambda ids: [pos_to_id[i] for i in ids if i in pos_to_id] if all(i in pos_to_id for i in ids) else []  # noqa: E731
+    for coll in (out.summary, out.eli5, out.legit_rows):
+        for el in coll:
+            el.source_ids = remap(el.source_ids)
+    for t in out.takes:
+        t.source_id = pos_to_id.get(t.source_id, -1)
+    for e in out.timeline:
+        e.source_id = pos_to_id.get(e.source_id, -1)
+    valid = {s.id for s in sources}
+    return clean_explainer(out, valid, {s.id for s in sources if s.kind == "x_post"},
+                           {s.url for s in sources}, {s.id for s in sources if s.kind in ("origin", "primary")})
+
+
+# ---------------------------------------------------------------- database
+
+def pick_topics(conn, now: datetime) -> list[dict]:
+    sql = """
+    with ranked as (
+      select t.id, t.slug, t.name, t.one_liner, t.category, t.heat_score, e.generated_at,
+             (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
+              order by s.taken_at desc limit 1) as heat_then
+      from topics t left join explainers e on e.topic_id = t.id
+      where t.source_count >= 2 order by t.heat_score desc limit %s)
+    select id, slug, name, one_liner, category from ranked
+    where generated_at is null
+       or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
+    """
+    with conn.cursor() as cur:
+        cur.execute(sql, (TOP_N, now - timedelta(hours=CACHE_HOURS), HEAT_JUMP))
+        cols = [d.name for d in cur.description]
+        return [dict(zip(cols, r)) for r in cur.fetchall()]
+
+
+def topic_items(conn, topic_id: int) -> list[Item]:
+    from .store import ITEM_FIELDS
+
+    with conn.cursor() as cur:
+        cur.execute(f"select i.id, {', '.join('i.' + f for f in ITEM_FIELDS)} from items i "
+                    "join topic_items ti on ti.item_id = i.id where ti.topic_id = %s", (topic_id,))
+        out = []
+        for r in cur.fetchall():
+            it = Item(**dict(zip(ITEM_FIELDS, r[1:])))
+            it.id = r[0]
+            out.append(it)
+        return out
+
+
+def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, related: list[int]) -> None:
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("delete from sources where topic_id = %s", (topic_id,))
+        for s in sources:
+            cur.execute(
+                "insert into sources (topic_id, kind, title, site, author, url, published_at, engagement) "
+                "values (%s,%s,%s,%s,%s,%s,%s,%s) returning id",
+                (topic_id, s.kind, s.title, s.site, s.author, s.url, s.published_at, s.engagement))
+            s.id = cur.fetchone()[0]
+        out = finalize(out, sources)
+        if not out.summary:
+            raise ValueError("no sourced summary sentences survived validation")
+        j = lambda xs: json.dumps([x.model_dump() for x in xs])  # noqa: E731
+        cur.execute(
+            """insert into explainers (topic_id, summary, eli5, affects, action, action_label, action_url,
+                 action_meta, action_reason, legit_verdict, legit_confidence, legit_rows, takes, timeline,
+                 glossary, related_topic_ids, model, cost_usd, generated_at)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,now())
+               on conflict (topic_id) do update set summary=excluded.summary, eli5=excluded.eli5,
+                 affects=excluded.affects, action=excluded.action, action_label=excluded.action_label,
+                 action_url=excluded.action_url, action_meta=excluded.action_meta,
+                 action_reason=excluded.action_reason, legit_verdict=excluded.legit_verdict,
+                 legit_confidence=excluded.legit_confidence, legit_rows=excluded.legit_rows,
+                 takes=excluded.takes, timeline=excluded.timeline, glossary=excluded.glossary,
+                 related_topic_ids=excluded.related_topic_ids, model=excluded.model,
+                 cost_usd=excluded.cost_usd, generated_at=now()""",
+            (topic_id, j(out.summary), j(out.eli5), out.affects, out.action, out.action_label, out.action_url,
+             out.action_meta, out.action_reason, out.legit_verdict, out.legit_confidence, j(out.legit_rows),
+             j(out.takes), j(out.timeline), j(out.glossary), related, "grok-4.3", round(cost, 4)))
+        cur.execute("update topics set interest_tags = %s where id = %s", (out.interest_tags, topic_id))
+
+
+def related_topics(conn, topic_id: int, k: int = 4) -> list[int]:
+    with conn.cursor() as cur:
+        cur.execute(
+            "select o.id from topics t, topics o where t.id = %s and o.id <> t.id and o.source_count >= 2 "
+            "and o.centroid is not null order by o.centroid <=> t.centroid limit %s", (topic_id, k))
+        return [r[0] for r in cur.fetchall()]
+
+
+def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
+    done, failed = [], []
+    client = httpx.Client(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT})
+    for topic in pick_topics(conn, now):
+        if not budget.can_spend(0.3):
+            break
+        spent_before = budget.spent
+        try:
+            items = topic_items(conn, topic["id"])
+            sources = build_sources(items)
+            for s in sources:
+                if s.kind in ("origin", "primary"):
+                    s.text = fetch_primary_text(s, client, github_token)
+            keywords = sorted({w for it in items for w in re.findall(r"[A-Za-z][\w.-]{3,}", it.title or "")})[:8]
+            sources += x_takes(xai, budget, topic["name"], topic.get("one_liner"), keywords, now - timedelta(days=7))
+            out = generate(xai, budget, topic, sources)
+            if out is None:
+                raise ValueError("no valid explainer JSON")
+            save(conn, topic["id"], sources, out, budget.spent - spent_before, related_topics(conn, topic["id"]))
+            done.append(topic["slug"])
+        except Exception as exc:  # one topic failing must not stop the others
+            conn.rollback()
+            log.exception("explainer failed for %s", topic["slug"])
+            failed.append(f"{topic['slug']}: {exc}"[:200])
+    return {"explained": done, "failed": failed, "cost_usd": round(budget.spent, 4)}

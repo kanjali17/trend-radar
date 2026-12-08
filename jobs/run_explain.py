@@ -1,0 +1,49 @@
+"""Explainers for the top trends (runs after each trends job). Needs XAI_API_KEY.
+
+    python -m jobs.run_explain
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import sys
+from datetime import datetime, timezone
+
+from .budget import Budget, month_start, monthly_budget
+from .config import Settings
+from .store import PostgresStore
+from .xai import XAI
+
+log = logging.getLogger("run_explain")
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    settings = Settings()
+    xai = XAI()
+    if not xai.enabled:
+        log.warning("XAI_API_KEY not set; skipping explainers")
+        return 0
+    if not settings.db_url:
+        log.error("SUPABASE_DB_URL is not set")
+        return 2
+    store = PostgresStore(settings.db_url)
+    now = datetime.now(timezone.utc)
+    run_id = store.start_job("explain", now)
+    budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
+                    run_cap=float(os.environ.get("EXPLAIN_RUN_CAP_USD", "2.0")))
+    from . import explain
+
+    try:
+        result = explain.run(store.conn, xai, budget, settings.github_token, now)
+    except Exception as exc:
+        store.finish_job(run_id, False, 0, repr(exc)[:2000], budget.spent)
+        raise
+    store.finish_job(run_id, True, len(result["explained"]), "; ".join(result["failed"]) or None, budget.spent)
+    print(json.dumps(result, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

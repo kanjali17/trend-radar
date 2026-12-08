@@ -128,8 +128,12 @@ class MemoryStore:
         self.job_runs.append({"job": job, "started_at": now})
         return len(self.job_runs)
 
-    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None:
-        self.job_runs[run_id - 1].update(ok=ok, items_fetched=items_fetched, error=error)
+    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None,
+                   cost_usd: float = 0.0) -> None:
+        self.job_runs[run_id - 1].update(ok=ok, items_fetched=items_fetched, error=error, cost_usd=cost_usd)
+
+    def month_to_date_cost(self, since: datetime) -> float:
+        return sum(r.get("cost_usd", 0.0) for r in self.job_runs if r["started_at"] >= since)
 
 
 class PostgresStore:
@@ -231,10 +235,18 @@ class PostgresStore:
         self.conn.commit()
         return run_id
 
-    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None:
+    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None,
+                   cost_usd: float = 0.0) -> None:
         self.conn.rollback()
         with self.conn.cursor() as cur:
             cur.execute(
-                "update job_runs set finished_at = now(), ok = %s, items_fetched = %s, cost_usd = 0, "
-                "error = %s where id = %s", (ok, items_fetched, error, run_id))
+                "update job_runs set finished_at = now(), ok = %s, items_fetched = %s, cost_usd = %s, "
+                "error = %s where id = %s", (ok, items_fetched, round(cost_usd, 4), error, run_id))
         self.conn.commit()
+
+    def month_to_date_cost(self, since: datetime) -> float:
+        with self.conn.cursor() as cur:
+            cur.execute("select coalesce(sum(cost_usd), 0) from job_runs where started_at >= %s", (since,))
+            (total,) = cur.fetchone()
+        self.conn.commit()
+        return float(total)

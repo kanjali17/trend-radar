@@ -58,7 +58,6 @@ def test_new_item_joins_existing_topic(monkeypatch):
 
 
 def test_one_failed_fetcher_does_not_stop_the_run(monkeypatch):
-    from jobs import fetchers
 
     def boom(settings):
         raise RuntimeError("down")
