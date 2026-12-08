@@ -11,6 +11,9 @@ on:
         options: [live, dry-run]
         default: live
 
+permissions:
+  contents: write   # dry runs push their report to the dry-run-output branch
+
 concurrency:
   group: trends
   cancel-in-progress: false
@@ -54,6 +57,17 @@ jobs:
         env:
           RAW_DUMP_DIR: raw
         run: python -m jobs.run_trends --dry-run --runs 2 --report report.md --model-cache ~/.cache/fastembed
+
+      - name: Publish dry-run report to the dry-run-output branch
+        if: env.MODE == 'dry-run' && always()
+        run: |
+          mkdir -p /tmp/out && cp -r report.md raw /tmp/out/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan dry-run-output
+          git rm -rq --cached . && git clean -fdxq -e .git
+          cp -r /tmp/out/. .
+          git add -A && git commit -qm "dry run ${{ github.run_id }}" && git push -f origin dry-run-output
 
       - uses: actions/upload-artifact@v4
         if: env.MODE == 'dry-run' && always()
