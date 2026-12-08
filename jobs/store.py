@@ -53,6 +53,15 @@ class Store(Protocol):
     def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None: ...
 
 
+def _vec(value) -> np.ndarray | None:
+    """pgvector returns a Vector object (or ndarray, depending on version)."""
+    if value is None:
+        return None
+    if hasattr(value, "to_numpy"):
+        value = value.to_numpy()
+    return np.asarray(value, dtype=np.float32)
+
+
 def _in_window(it: Item, since: datetime) -> bool:
     t = it.fetched_at or it.posted_at
     return t is not None and t >= since
@@ -153,7 +162,7 @@ class PostgresStore:
             for row in cur.fetchall():
                 it = Item(**dict(zip(ITEM_FIELDS, row[1:1 + len(ITEM_FIELDS)])))
                 it.id, it.fetched_at = row[0], row[-2]
-                it.embedding = np.asarray(row[-1], dtype=np.float32) if row[-1] is not None else None
+                it.embedding = _vec(row[-1])
                 items[it.id] = it
             ids = list(items)
             cur.execute("select item_id, topic_id from topic_items where item_id = any(%s)", (ids,))
@@ -169,7 +178,7 @@ class PostgresStore:
                     id=r[0], slug=r[1], name=r[2], one_liner=r[3], category=r[4], first_seen=r[5],
                     heat_score=r[6] or 0.0, velocity=r[7] or 0.0, status=r[8], source_count=r[9] or 0,
                     interest_tags=list(r[10] or []),
-                    centroid=np.asarray(r[11], dtype=np.float32) if r[11] is not None else None,
+                    centroid=_vec(r[11]),
                     updated_at=r[12])
             cur.execute(
                 "select distinct on (topic_id) topic_id, heat_score from snapshots "

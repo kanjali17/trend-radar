@@ -1,0 +1,56 @@
+"""Integration test for PostgresStore. Runs only when TEST_DATABASE_URL is set (CI sets it)."""
+import os
+import subprocess
+import sys
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+from jobs import run_trends
+from jobs.config import Settings
+from jobs.embed import HashEmbedder
+from jobs.replay import load_raw
+from jobs.tests.conftest import NOW
+
+DSN = os.environ.get("TEST_DATABASE_URL")
+pytestmark = pytest.mark.skipif(not DSN, reason="TEST_DATABASE_URL not set")
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture
+def store():
+    import psycopg
+
+    env = {**os.environ, "SUPABASE_DB_URL": DSN}
+    with psycopg.connect(DSN, autocommit=True) as conn:
+        for role in ("anon", "authenticated"):
+            conn.execute(f"do $$ begin create role {role} nologin; exception when duplicate_object then null; end $$")
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "migrate.py")], check=True, env=env)
+    with psycopg.connect(DSN, autocommit=True) as conn:
+        conn.execute("truncate items, topics, topic_items, snapshots, job_runs restart identity cascade")
+    from jobs.store import PostgresStore
+
+    return PostgresStore(DSN)
+
+
+def test_rerun_creates_no_duplicates(store, monkeypatch):
+    items = load_raw(Path(__file__).parent / "fixtures")
+    monkeypatch.setattr(run_trends, "fetch_all", lambda s, only=None: (items, {"replay": "ok"}))
+    settings = Settings(cluster_threshold=0.5)
+    first = run_trends.run_once(store, settings, HashEmbedder(), now=NOW)
+    second = run_trends.run_once(store, settings, HashEmbedder(), now=NOW + timedelta(hours=3))
+    assert first["new_topics"] > 0 and second["new_topics"] == 0
+    with store.conn.cursor() as cur:
+        cur.execute("select count(*), count(distinct slug) from topics")
+        n_topics, n_slugs = cur.fetchone()
+        cur.execute("select count(*), count(distinct item_id) from topic_items")
+        links, linked = cur.fetchone()
+        cur.execute("select count(*) from items")
+        (n_items,) = cur.fetchone()
+        cur.execute("select count(*) from snapshots")
+        (snaps,) = cur.fetchone()
+    store.conn.rollback()
+    assert n_topics == n_slugs == first["new_topics"]
+    assert n_items == len(items) and links == linked == n_items
+    assert snaps == 2 * n_topics
