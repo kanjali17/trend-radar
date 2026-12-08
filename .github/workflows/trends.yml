@@ -28,6 +28,8 @@ jobs:
       REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
       REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
       REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT || 'trend-radar/0.1' }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}
       MODE: ${{ inputs.mode || 'live' }}
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +54,12 @@ jobs:
           set -o pipefail
           python scripts/migrate.py 2>&1 | tee run.log
           python -m jobs.run_trends --model-cache ~/.cache/fastembed 2>&1 | tee -a run.log
+
+      - name: Explainers for the top trends (skips without XAI_API_KEY)
+        if: env.MODE == 'live' && env.SUPABASE_DB_URL != ''
+        run: |
+          set -o pipefail
+          python -m jobs.run_explain 2>&1 | tee -a run.log
 
       - name: Surface the error as an annotation
         if: failure()
