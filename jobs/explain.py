@@ -249,6 +249,9 @@ def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, relate
              out.action_meta, out.action_reason, out.legit_verdict, out.legit_confidence, j(out.legit_rows),
              j(out.takes), j(out.timeline), j(out.glossary), related, "grok-4.3", round(cost, 4)))
         cur.execute("update topics set interest_tags = %s where id = %s", (out.interest_tags, topic_id))
+        if out.legit_verdict != "too_early":       # log the first real verdict for the scorecard
+            cur.execute("insert into verdict_log (topic_id, verdict, confidence) values (%s,%s,%s) "
+                        "on conflict (topic_id) do nothing", (topic_id, out.legit_verdict, out.legit_confidence))
 
 
 def related_topics(conn, topic_id: int, k: int = 4) -> list[int]:
@@ -279,6 +282,7 @@ def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | 
             if out is None:
                 raise ValueError("no valid explainer JSON")
             save(conn, topic["id"], sources, out, budget.spent - spent_before, related_topics(conn, topic["id"]))
+            conn.commit()
             done.append(topic["slug"])
         except Exception as exc:  # one topic failing must not stop the others
             conn.rollback()

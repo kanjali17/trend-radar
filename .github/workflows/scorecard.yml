@@ -1,0 +1,32 @@
+name: scorecard
+
+on:
+  schedule:
+    - cron: "30 6 * * 1"   # Mondays 06:30 UTC
+  workflow_dispatch:
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      GITHUB_TOKEN: ${{ secrets.GH_SEARCH_TOKEN || github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs/requirements.txt
+      - run: pip install -r jobs/requirements.txt
+      - name: Migrate and review
+        run: |
+          set -o pipefail
+          python scripts/migrate.py 2>&1 | tee run.log
+          python -m jobs.run_scorecard 2>&1 | tee -a run.log
+      - name: Surface the error as an annotation
+        if: failure()
+        run: |
+          msg=$(grep -v "^ " run.log | grep -iE "error|exception|fatal|failed" | tail -n 8 | cut -c1-400 | sed ':a;N;$!ba;s/\n/%0A/g')
+          echo "::error title=scorecard run failed::${msg:-see log}"

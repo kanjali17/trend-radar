@@ -112,6 +112,7 @@ def main() -> int:
                 with conn.transaction(), conn.cursor() as cur:
                     cur.execute("update breakouts set breakout_ratio = %s, hourly_engagement = %s where id = %s",
                                 (ratio, json.dumps((hourly + [eng])[-24:]), bid))
+                conn.commit()
                 updated += 1
                 continue
             if len(today) + created >= PER_DAY:
@@ -136,6 +137,7 @@ def main() -> int:
                 cur.execute("update breakouts set claim_summary=%s, verdict=%s, claim_rows=%s, context=%s where id=%s",
                             (out.claim_summary, out.verdict, json.dumps([r.model_dump() for r in out.claim_rows]),
                              claimcheck.context_json(out), bid))
+            conn.commit()
             created += 1
         store.finish_job(run_id, True, len(items), None, budget.spent)
         print(json.dumps({"fetched": len(items), "created": created, "updated": updated, "cost_usd": round(budget.spent, 4)}))
