@@ -1,0 +1,138 @@
+"""3-hourly trends job: ingest -> embed -> cluster -> score -> snapshot.
+
+    python -m jobs.run_trends                 # live: writes to Supabase (SUPABASE_DB_URL)
+    python -m jobs.run_trends --dry-run       # in-memory store, prints the topic table
+    python -m jobs.run_trends --dry-run --runs 2 --report out.md   # also checks re-run idempotency
+"""
+from __future__ import annotations
+
+import argparse
+import logging
+import sys
+import traceback
+from datetime import datetime, timezone
+
+from .config import Settings
+from .embed import MiniLMEmbedder
+from .fetchers import FETCHERS
+from .models import Item
+from .pipeline import compute
+from .store import MemoryStore, PostgresStore, Store
+
+log = logging.getLogger("run_trends")
+
+
+def fetch_all(settings: Settings, only: list[str] | None = None) -> tuple[list[Item], dict[str, str]]:
+    items: list[Item] = []
+    status: dict[str, str] = {}
+    for name, fetch in FETCHERS.items():
+        if only and name not in only:
+            continue
+        try:
+            batch = fetch(settings)
+            items.extend(batch)
+            status[name] = f"ok ({len(batch)} items)"
+        except Exception as exc:  # one broken source must not stop the run
+            log.exception("fetcher %s failed", name)
+            status[name] = f"FAILED: {type(exc).__name__}: {exc}"[:300]
+    return items, status
+
+
+def run_once(store: Store, settings: Settings, embedder, now: datetime | None = None,
+             only: list[str] | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
+    run_id = store.start_job("trends", now)
+    fetched = 0
+    try:
+        items, status = fetch_all(settings, only)
+        fetched = len(items)
+        if not items:
+            raise RuntimeError(f"every fetcher failed: {status}")
+        store.upsert_items(items, now)
+        state = store.load_state(now, settings.window_days)
+        changes = compute(state, embedder, settings.cluster_threshold, now)
+        if changes.embeddings:
+            store.save_embeddings(changes.embeddings)
+        store.apply(changes)
+        failed = [k for k, v in status.items() if v.startswith("FAILED")]
+        store.finish_job(run_id, True, fetched, "; ".join(f"{k}: {status[k]}" for k in failed) or None)
+        return {"status": status, "new_topics": len(changes.new_topics),
+                "updated_topics": len(changes.topic_updates), "fetched": fetched}
+    except Exception:
+        store.finish_job(run_id, False, fetched, traceback.format_exc()[-2000:])
+        raise
+
+
+def report_memory(store: MemoryStore, runs: list[dict]) -> str:
+    topics = list(store.topics.values())
+    visible = sorted((t for t in topics if t.visible), key=lambda t: -t.heat_score)
+    slugs = [t.slug for t in topics]
+    pairs = list(store.topic_items)
+    lines = ["# Trend Radar Phase 1 dry run", ""]
+    for i, r in enumerate(runs, 1):
+        lines.append(f"**Run {i}:** fetched {r['fetched']} items, {r['new_topics']} new topics, "
+                     f"{r['updated_topics']} updated")
+        for src, s in r["status"].items():
+            lines.append(f"- {src}: {s}")
+        lines.append("")
+    items_by_key = len(store.by_key)
+    lines += [
+        "## Checks",
+        f"- Items stored: {len(store.items)} (unique source+id keys: {items_by_key})",
+        f"- Topics: {len(topics)} total, **{len(visible)} multi-source (visible)**",
+        f"- Duplicate slugs: {len(slugs) - len(set(slugs))}",
+        f"- Items in more than one topic: {len(pairs) - len({iid for _, iid in pairs})}",
+        "",
+        "## Visible topics (source_count >= 2), by heat",
+        "",
+        "| # | Heat | Status | Category | Sources | Name | One-liner | Items |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    members: dict[int, list[Item]] = {}
+    for tid, iid in pairs:
+        members.setdefault(tid, []).append(store.items[iid])
+    for n, t in enumerate(visible, 1):
+        ms = members.get(t.id, [])
+        srcs = ",".join(sorted({m.source for m in ms}))
+        sample = "<br>".join(f"{m.source}: {(m.title or '')[:70]}" for m in ms[:5])
+        lines.append(f"| {n} | {t.heat_score:.0f} | {t.status} | {t.category} | {srcs} | {t.name} | "
+                     f"{(t.one_liner or '')[:90]} | {sample} |")
+    return "\n".join(lines).replace("\\", "/")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="use an in-memory store")
+    parser.add_argument("--runs", type=int, default=1, help="repeat to check idempotency")
+    parser.add_argument("--report", help="write a markdown report here (dry run)")
+    parser.add_argument("--only", nargs="*", help="limit to these fetchers")
+    parser.add_argument("--model-cache", default=None)
+    args = parser.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+
+    settings = Settings()
+    embedder = MiniLMEmbedder(cache_dir=args.model_cache)
+    if args.dry_run:
+        store: Store = MemoryStore()
+    else:
+        if not settings.db_url:
+            log.error("SUPABASE_DB_URL is not set. Use --dry-run or add the secret.")
+            return 2
+        store = PostgresStore(settings.db_url)
+
+    results = []
+    for _ in range(args.runs):
+        results.append(run_once(store, settings, embedder, only=args.only))
+        log.info("run result: %s", results[-1])
+
+    if isinstance(store, MemoryStore):
+        report = report_memory(store, results)
+        print(report)
+        if args.report:
+            with open(args.report, "w") as fh:
+                fh.write(report)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

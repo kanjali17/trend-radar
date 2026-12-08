@@ -1,0 +1,264 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1280px;height:720px;overflow:hidden;background:#0a0f1d;font-family:Inter,sans-serif;color:#e7ecf5}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:#0a0f1d}
+.a{position:absolute}
+.mono{font-family:'DejaVu Sans Mono',monospace}
+.card{background:#10172a;border:1px solid #1c2540;border-radius:12px}
+.muted{color:#8a96b3}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.b-ver{background:rgba(61,220,132,.12);color:#3ddc84;border:1px solid rgba(61,220,132,.35)}
+.b-mix{background:rgba(255,190,70,.12);color:#ffbe46;border:1px solid rgba(255,190,70,.35)}
+.b-hype{background:rgba(255,92,92,.12);color:#ff6b6b;border:1px solid rgba(255,92,92,.35)}
+.b-early{background:rgba(138,150,179,.12);color:#a9b3cc;border:1px solid rgba(138,150,179,.35)}
+.chip{height:32px;border-radius:999px;border:1px solid #24304f;font-size:13px;display:flex;align-items:center;justify-content:center;color:#a9b3cc;background:#10172a}
+.chip.on{background:#4f8cff;border-color:#4f8cff;color:#fff;font-weight:600}
+.src{width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;color:#0a0f1d;margin-right:4px}
+.seg{display:flex;background:#121a2e;border:1px solid #1f2a47;border-radius:8px;padding:3px;font-size:12px}
+.seg span{padding:5px 10px;border-radius:6px;color:#8a96b3}
+.seg span.on{background:#24304f;color:#fff}
+.sec{font-size:12px;font-weight:700;letter-spacing:.12em;color:#6f7ca0;text-transform:uppercase}
+.btn{height:36px;padding:0 16px;border-radius:8px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.ico{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+</style></head>
+<body><div id="stage"></div>
+<script>
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const ez=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const E=(t,a,b)=>ez(p(t,a,b));
+const fade=(t,a,b,d=.3)=>Math.min(E(t,a,a+d),1-E(t,b-d,b));
+const kf=(t,keys)=>{if(t<=keys[0][0])return keys[0].slice(1);for(let i=1;i<keys.length;i++){const[k0,...v0]=keys[i-1],[k1,...v1]=keys[i];if(t<=k1){const e=ez(p(t,k0,k1));return v0.map((v,j)=>v+(v1[j]-v)*e)}}return keys[keys.length-1].slice(1)};
+function rng(s){return()=>{s=(s*9301+49297)%233280;return s/233280}}
+function series(seed,n,end){const r=rng(seed);const a=[];let v=.15+r()*.15;for(let i=0;i<n;i++){v+= (end-v)/(n-i)*1.1+(r()-.5)*.12;a.push(clamp(v,.03,.98))}return a}
+function spark(vals,w,h,col,id){const pts=vals.map((v,i)=>`${(i/(vals.length-1)*w).toFixed(1)},${(h-v*h).toFixed(1)}`).join(' ');
+return `<svg width="${w}" height="${h}" style="overflow:visible"><defs><linearGradient id="g${id}" x1="0" x2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset="1" stop-color="${col}"/></linearGradient></defs><polyline id="${id}" points="${pts}" fill="none" stroke="url(#g${id})" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`}
+
+const S=document.getElementById('stage');
+const g=id=>document.getElementById(id);
+function op(id,v){g(id).style.opacity=v}
+const BADGE={v:['b-ver','Verified'],m:['b-mix','Mixed'],h:['b-hype','Mostly hype'],e:['b-early','Too early'],ok:['b-ver','Checks out'],over:['b-mix','Overstated'],unv:['b-early','Unverified']};
+const badge=(k,extra='')=>`<span class="badge ${BADGE[k][0]}" style="${extra}">${BADGE[k][1]}</span>`;
+const heatCol=h=>h>90?'#ff8a3d':h>80?'#ff9f5a':h>70?'#d9a0ff':'#7fb0ff';
+const ACT={t:['Try it','#4f8cff'],r:['Read it','#b48cff'],s:['Skip','#8a96b3']};
+const act=k=>`<span class="badge" style="background:${ACT[k][1]}22;color:${ACT[k][1]};border:1px solid ${ACT[k][1]}55;font-size:11px;padding:3px 9px">${k=='t'?'▶ ':k=='r'?'▤ ':'– '}${ACT[k][0]}</span>`;
+const cite=(n,id='')=>`<span ${id?`id="${id}"`:''} style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 5px;border-radius:5px;background:#1d2c55;color:#8fb2ff;font-size:11px;font-weight:700;vertical-align:2px;margin-left:3px">${n}</span>`;
+const LIST_A=[
+ ['Open-weight reasoning models','Free models that think step by step before answering',91,'▲ 2','#3ddc84','v','t',0],
+ ['Browser automation agents','AI that clicks through websites to finish tasks',86,'NEW','#4f8cff','m','r',0],
+ ['AI chip startup mega-round','A chip startup raised a record round to rival GPUs',79,'▲ 3','#3ddc84','v','s',0],
+ ['1-bit quantization','Shrinking models with surprisingly small quality loss',76,'▲ 5','#3ddc84','m','r',0],
+ ['Leaderboard scoring dispute','Labs arguing over how a popular benchmark is scored',70,'▼ 1','#ff6b6b','e','s',0],
+];
+const LIST_B=[
+ ['Tiny on-device vision models','Small models that understand photos on your phone',97,'NEW','#4f8cff','m','t',1],
+ ['Open-weight reasoning models','Free models that think step by step before answering',91,'▲ 2','#3ddc84','v','t',1],
+ ['Browser automation agents','AI that clicks through websites to finish tasks',86,'NEW','#4f8cff','m','r',1],
+ ['Structured outputs in LLM APIs','Models that reliably return valid JSON for your app',66,'▲ 2','#3ddc84','v','t',1],
+];
+function cardHTML(d,i,pre){const[n,one,h,mv,mc,b,a,af]=d;
+return `<div class="a card" id="${pre}c${i}" style="left:40px;top:${240+i*84}px;width:840px;height:74px">
+<div class="a mono" style="left:20px;top:13px;font-size:18px;font-weight:700">#${i+1}</div>
+<div class="a" style="left:18px;top:43px;font-size:11px;font-weight:700;color:${mc}">${mv}</div>
+<div class="a" style="left:78px;top:14px;font-size:15px;font-weight:600;white-space:nowrap">${n}${af?'<span style="color:#3ddc84;font-size:11px;font-weight:700;margin-left:10px">● Affects you</span>':''}</div>
+<div class="a muted" style="left:78px;top:41px;font-size:12.5px;width:380px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${one}</div>
+<div class="a" style="left:478px;top:20px">${spark(series(i*7+(pre=='b'?50:3),20,h/100),110,34,heatCol(h),pre+'s'+i)}</div>
+<div class="a mono" style="left:612px;top:13px;font-size:19px;font-weight:700;color:${heatCol(h)}">${h}</div>
+<div class="a" style="left:612px;top:44px;width:64px;height:5px;border-radius:3px;background:#1c2540"><div style="width:${h}%;height:5px;border-radius:3px;background:linear-gradient(90deg,#4f8cff,${heatCol(h)})"></div></div>
+<div class="a" style="left:706px;top:10px">${badge(b,'font-size:11px;padding:3px 9px')}</div>
+<div class="a" style="left:706px;top:40px">${act(a)}</div></div>`}
+const BO=[
+ ['SK','Sam K.','@student_mathdev','2,140','I\'m 16 and I just used AI to solve a famous unsolved math problem. Proof is fully checked.','48.2K','9.1K','2.4M','41x','over','#ff8a3d'],
+ ['DR','Dev R.','@gpu_poor_dev','8,400','Ran a 70B model on a $600 used GPU at 20 tokens/sec. Full setup below.','12.6K','2.3K','910K','14x','unv','#4f8cff'],
+ ['LM','Lena M.','@oss_maintainer','3,350','Our open-source coding agent just passed 50K GitHub stars in 7 days.','9.8K','1.7K','640K','11x','ok','#3ddc84'],
+];
+const boCard=(d,i)=>{const[ini,nm,h,f,txt,l,r,v,x,b,col]=d;return `<div class="a card" id="bo${i}" style="left:0;top:${26+i*134}px;width:340px;height:124px;padding:12px 14px">
+<div style="display:flex;align-items:center;gap:8px"><span style="width:28px;height:28px;border-radius:50%;background:${col}33;color:${col};font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center">${ini}</span><div style="line-height:1.2"><div style="font-size:13px;font-weight:700">${nm} <span class="muted" style="font-weight:400;font-size:11.5px">${h}</span></div><div class="muted" style="font-size:11px">${f} followers ${i!=1?'<span style="color:#ffbe46;font-weight:700">· Small account</span>':''}</div></div></div>
+<div style="font-size:12.5px;line-height:1.4;margin-top:8px;height:35px;overflow:hidden">${txt}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:7px"><span class="muted" style="font-size:11px">♥ ${l} · ↻ ${r} · ${v} views · <b style="color:#ff8a3d">${x}</b></span>${badge(b,'font-size:10.5px;padding:2px 8px')}</div></div>`};
+
+S.innerHTML=`
+<div id="home" class="a" style="left:0;top:0;width:1280px;height:720px">
+ <div id="hero" class="a card" style="left:40px;top:72px;width:1200px;height:112px;background:linear-gradient(120deg,#131c36,#10172a 60%);border-color:#2a3760">
+  <div class="a" style="left:24px;top:18px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#ff8a3d">● FASTEST RISING</div>
+  <div class="a" style="left:24px;top:38px;font-size:24px;font-weight:700">Tiny on-device vision models <span style="color:#3ddc84;font-size:12px;font-weight:700;margin-left:8px;vertical-align:4px">● Affects you</span></div>
+  <div class="a muted" style="left:24px;top:76px;font-size:14px">Small models that understand photos fully on your phone, no cloud needed</div>
+  <div class="a" style="left:660px;top:24px">${spark(series(11,24,.97),300,62,'#ff8a3d','hs')}</div>
+  <div class="a mono" style="left:1000px;top:18px;font-size:38px;font-weight:700;color:#ff8a3d">97</div>
+  <div class="a muted" style="left:1002px;top:68px;font-size:11px;letter-spacing:.1em">HEAT</div>
+  <div class="a" style="left:1080px;top:24px">${badge('m')}</div><div class="a" style="left:1080px;top:60px">${act('t')}</div>
+ </div>
+ <div id="chips" class="a" style="left:0;top:196px">
+  <div class="a chip" id="chAll" style="left:40px;width:52px">All</div>
+  <div class="a chip" id="chFor" style="left:100px;width:80px">For you</div>
+  <div class="a chip" style="left:188px;width:76px">Models</div>
+  <div class="a chip" style="left:272px;width:64px">Tools</div>
+  <div class="a chip" style="left:344px;width:90px">Research</div>
+  <div class="a chip" style="left:442px;width:104px">Companies</div>
+  <div class="a chip" style="left:554px;width:72px">Drama</div>
+ </div>
+ <div id="listA" class="a" style="left:0;top:0">${LIST_A.map((d,i)=>cardHTML(d,i,'a')).join('')}</div>
+ <div id="listB" class="a" style="left:0;top:0">${LIST_B.map((d,i)=>cardHTML(d,i,'b')).join('')}</div>
+ <div id="rail" class="a" style="left:900px;top:236px;width:340px;height:440px">
+  <div class="sec" style="display:flex;justify-content:space-between"><span>⚡ Breakout posts</span><span style="letter-spacing:.05em">24h</span></div>
+  ${BO.map(boCard).join('')}
+ </div>
+ <div id="score" class="a" style="left:0;top:56px;width:1280px;height:664px"></div>
+</div>
+<div id="top" class="a" style="left:0;top:0;width:1280px;height:56px;border-bottom:1px solid #1c2540;background:#0a0f1d">
+ <div class="a" style="left:32px;top:16px;font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px"><span style="width:22px;height:22px;border-radius:50%;border:2px solid #4f8cff;display:inline-flex;align-items:center;justify-content:center"><span style="width:8px;height:8px;border-radius:50%;background:#ff8a3d"></span></span>Trend Radar</div>
+ <div class="a" style="left:210px;top:19px;display:flex;gap:22px;font-size:13.5px;font-weight:600"><span id="nRad" style="color:#fff">Radar</span><span id="nSc" style="color:#8a96b3">Scorecard</span><span style="color:#8a96b3">My concepts</span></div>
+ <div class="a muted" style="left:520px;top:21px;font-size:12px;display:flex;align-items:center;gap:6px"><span id="live" style="width:7px;height:7px;border-radius:50%;background:#3ddc84"></span>Updated 14 min ago</div>
+ <div class="a" style="left:760px;top:11px;width:240px;height:34px;border-radius:8px;background:#121a2e;border:1px solid #1f2a47;color:#66718f;font-size:13px;display:flex;align-items:center;padding:0 12px">⌕&nbsp; Search trends, terms, authors…</div>
+ <div class="a seg" style="left:1012px;top:12px"><span>24h</span><span class="on">7d</span><span>30d</span></div>
+ <div class="a" style="left:1148px;top:12px;height:32px;padding:0 12px;border-radius:8px;border:1px solid #1f2a47;background:#121a2e;font-size:12.5px;color:#c9d1e6;display:flex;align-items:center">⚙ Interests</div>
+</div>
+<div id="dim" class="a" style="left:0;top:0;width:1280px;height:720px;background:#050810;opacity:0"></div>
+<div id="bpanel" class="a" style="left:500px;top:0;width:780px;height:720px;background:#0d1426;border-left:1px solid #26335a;overflow:hidden;box-shadow:-30px 0 60px rgba(0,0,0,.5)"><div id="bpc" class="a" style="left:0;top:0;width:780px;height:1100px"></div></div>
+<div id="panel" class="a" style="left:500px;top:0;width:780px;height:720px;background:#0d1426;border-left:1px solid #26335a;overflow:hidden;box-shadow:-30px 0 60px rgba(0,0,0,.5)"><div id="pc" class="a" style="left:0;top:0;width:780px;height:1600px"></div></div>
+<div id="cap" class="a" style="left:0;top:648px;width:1280px;text-align:center"><span id="capt" style="display:inline-block;padding:12px 22px;border-radius:12px;background:rgba(8,12,24,.93);border:1px solid #2a3760;font-size:19px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)"></span></div>
+<div id="title" class="a" style="left:0;top:0;width:1280px;height:720px;background:radial-gradient(ellipse at 50% 40%,#16224a,#0a0f1d 70%);text-align:center"></div>
+<svg id="cur" class="a" width="26" height="26" viewBox="0 0 26 26" style="left:0;top:0;overflow:visible"><circle id="rip" cx="2" cy="2" r="0" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M2 2 L2 20 L7 15.5 L10.5 23 L13.5 21.7 L10 14.5 L16.5 14.5 Z" fill="#fff" stroke="#0a0f1d" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+
+g('title').innerHTML=`<div id="tt" style="padding-top:240px"><div style="display:inline-flex;align-items:center;gap:18px;font-size:64px;font-weight:800;letter-spacing:-.02em"><span style="width:58px;height:58px;border-radius:50%;border:5px solid #4f8cff;display:inline-flex;align-items:center;justify-content:center"><span style="width:20px;height:20px;border-radius:50%;background:#ff8a3d"></span></span>Trend Radar</div><div id="tsub" class="muted" style="font-size:24px;margin-top:18px"></div><div style="font-size:13px;margin-top:40px;color:#6f7ca0;letter-spacing:.12em">MOCKUP · SAMPLE DATA</div></div>`;
+
+// Breakout post panel
+const bars=[3,4,6,9,15,24,38,55,71,86,95,100];
+const crow=(i,claim,real,ok,c)=>`<div id="br${i}" class="a" style="left:36px;top:${0+i*62}px;width:708px;height:54px;border-radius:10px;background:#10172a;border:1px solid #1c2540"><div class="a" style="left:14px;top:17px;font-size:13px;width:280px">“${claim}”</div><div class="a" style="left:306px;top:16px"><span class="ico" style="background:${ok?'rgba(61,220,132,.15)':'rgba(255,190,70,.15)'};color:${ok?'#3ddc84':'#ffbe46'}">${ok?'✓':'!'}</span></div><div class="a" style="left:340px;top:9px;font-size:13px;color:#c9d1e6;width:330px;line-height:1.4">${real}${cite(c)}</div></div>`;
+const srow=(id,n,t,site,meta)=>`<div id="${id}" style="display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:8px;margin-bottom:4px">${cite(n)}<span style="font-size:13.5px;font-weight:600">${t}</span><span class="muted" style="font-size:12px">${site} · ${meta}</span><span style="margin-left:auto;color:#8fb2ff;font-size:13px">Open ↗</span></div>`;
+g('bpc').innerHTML=`
+<div class="a sec" style="left:36px;top:30px;color:#ff8a3d">⚡ Breakout post</div>
+<div class="a card" style="left:36px;top:58px;width:708px;height:170px;padding:18px 20px;background:#111a31">
+ <div style="display:flex;align-items:center;gap:10px"><span style="width:40px;height:40px;border-radius:50%;background:#ff8a3d33;color:#ff8a3d;font-weight:800;display:inline-flex;align-items:center;justify-content:center">SK</span><div><div style="font-weight:700;font-size:15px">Sam K. <span class="muted" style="font-weight:400;font-size:13px">@student_mathdev · 9h</span></div><div class="muted" style="font-size:12px">2,140 followers <span style="color:#ffbe46;font-weight:700">· Small account</span></div></div><span class="btn" style="margin-left:auto;background:#e7ecf5;color:#0a0f1d">Open on 𝕏 ↗</span></div>
+ <div style="font-size:17px;line-height:1.5;margin-top:14px">I'm 16 and I just used AI to solve a famous unsolved math problem. Proof is fully checked.</div>
+ <div class="muted" style="font-size:12.5px;margin-top:10px">♥ 48.2K &nbsp;·&nbsp; ↻ 9.1K &nbsp;·&nbsp; 2.4M views</div>
+</div>
+<div class="a sec" style="left:36px;top:256px">Why it's breaking out</div>
+<div class="a" style="left:36px;top:282px;font-size:30px;font-weight:800;color:#ff8a3d">41x <span style="font-size:14px;color:#a9b3cc;font-weight:500">their usual reach</span></div>
+<div class="a" style="left:400px;top:262px;width:344px;height:70px;display:flex;align-items:flex-end;gap:6px">${bars.map((b,i)=>`<span id="bb${i}" style="flex:1;height:${b*.7}px;border-radius:3px 3px 0 0;background:linear-gradient(#ff8a3d,#4f8cff);transform-origin:bottom"></span>`).join('')}</div>
+<div class="a muted" style="left:400px;top:338px;font-size:11px">Engagement per hour since posting</div>
+<div class="a sec" style="left:36px;top:378px">Claim check</div>
+<div class="a" style="left:36px;top:402px;display:flex;align-items:center;gap:12px"><span class="badge b-mix" style="font-size:14px;padding:7px 14px">Overstated · real result, smaller than claimed</span></div>
+<div class="a muted" style="left:50px;top:450px;font-size:11px;font-weight:700;letter-spacing:.1em">WHAT THE POST CLAIMS</div>
+<div class="a muted" style="left:376px;top:450px;font-size:11px;font-weight:700;letter-spacing:.1em">WHAT'S VERIFIED</div>
+<div class="a" style="left:0;top:474px;width:780px">
+ ${crow(0,'Solved a famous unsolved problem','Disproved a lesser-known conjecture with a counterexample. Not a Millennium Prize problem.',0,'2')}
+ ${crow(1,'Proof is fully checked','Formal proof in Lean compiles with only standard axioms',1,'3')}
+ ${crow(2,'Experts agree','One independent researcher reproduced the result',1,'4')}
+</div>
+<div class="a sec" style="left:36px;top:680px">Sources</div>
+<div class="a" style="left:36px;top:704px;width:708px">${srow('bs1',1,'Original post','𝕏','2.4M views')}${srow('bs2',2,'Proof and counterexample','GitHub','repo')}${srow('bs3',3,'Lean verification log','GitHub','build passing')}${srow('bs4',4,'Independent check by a researcher','𝕏','380K views')}</div>`;
+
+// Trend panel
+const chart=series(23,30,.97);
+const tk=(side,txt,who,role)=>`<div class="card" style="padding:12px 14px;margin-bottom:10px;height:78px;border-color:${side?'#244a3a':'#4a2b2b'}"><div style="font-size:13px;line-height:1.45">${txt}</div><div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span class="muted">${who} · ${role}</span><span style="color:#8fb2ff">Open post ↗</span></div></div>`;
+const row=(i,claim,real,ok,c)=>`<div id="lr${i}" class="a" style="left:36px;top:${96+i*54}px;width:708px;height:46px;border-radius:10px;background:#10172a;border:1px solid #1c2540"><div class="a" style="left:14px;top:14px;font-size:13px;width:290px">“${claim}”</div><div class="a" style="left:316px;top:12px"><span class="ico" style="background:${ok?'rgba(61,220,132,.15)':'rgba(255,190,70,.15)'};color:${ok?'#3ddc84':'#ffbe46'}">${ok?'✓':'!'}</span></div><div class="a" style="left:350px;top:14px;font-size:13px;color:#c9d1e6;width:350px">${real}${cite(c)}</div></div>`;
+const sgrp=(t)=>`<div class="muted" style="font-size:11px;font-weight:700;letter-spacing:.1em;margin:14px 0 6px">${t}</div>`;
+g('pc').innerHTML=`
+<div class="a" style="left:36px;top:30px;display:flex;gap:8px"><span class="badge" style="background:#18223d;color:#9fb6ff;border:1px solid #2a3760">Models</span><span class="badge" style="background:rgba(255,138,61,.12);color:#ff8a3d;border:1px solid rgba(255,138,61,.4)">▲ Rising</span><span class="badge" style="background:rgba(61,220,132,.1);color:#3ddc84;border:1px solid rgba(61,220,132,.35)">● Affects you</span></div>
+<div class="a" style="left:36px;top:66px;font-size:28px;font-weight:700">Tiny on-device vision models</div>
+<div class="a muted" style="left:36px;top:110px;font-size:13px">Heat <b class="mono" style="color:#ff8a3d;font-size:15px">97</b> &nbsp;·&nbsp; First seen 7 days ago &nbsp;·&nbsp; 7 sources</div>
+<div class="a" style="left:640px;top:26px"><span class="btn" style="border:1px solid #2a3760;color:#c9d1e6">☆ Follow</span></div>
+<div class="a" style="left:36px;top:150px;width:708px;height:1px;background:#1c2540"></div>
+<div class="a sec" style="left:36px;top:172px">What is it?</div>
+<div class="a" style="left:540px;top:166px;display:flex;align-items:center;gap:10px;font-size:13px;color:#a9b3cc">Explain like I'm new<span style="width:40px;height:22px;border-radius:11px;background:#24304f;position:relative;display:inline-block"><span style="position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff"></span></span></div>
+<div class="a" style="left:36px;top:200px;width:708px;font-size:16px;line-height:1.65">Small vision-language models now describe photos and read text fully on a phone, with no cloud calls.${cite(1,'cite1')}${cite(2)} Builders care because private, offline camera apps just became practical.${cite(6)}</div>
+<div class="a sec" style="left:36px;top:300px">Should I care?</div>
+<div id="care" class="a card" style="left:36px;top:326px;width:708px;height:136px;padding:16px 18px;background:#111a31;border-color:#2a3760">
+ <div style="font-size:13px;color:#a9b3cc">Matters to: <b style="color:#e7ecf5">mobile and computer vision developers</b>, anyone building camera or accessibility apps</div>
+ <div style="display:flex;align-items:center;gap:14px;margin-top:16px"><span class="badge" style="background:#4f8cff22;color:#7fb0ff;border:1px solid #4f8cff55;font-size:13px;padding:6px 12px">▶ Try it</span><div style="line-height:1.35"><div style="font-size:14px;font-weight:600">Run the open demo app on your phone</div><div class="muted" style="font-size:12px">About 10 minutes to set up · needs a recent phone</div></div><span id="demoBtn" class="btn" style="margin-left:auto;background:#4f8cff;color:#fff">Open demo ↗</span></div>
+ <div class="muted" style="font-size:12px;margin-top:12px">Or read: the model paper, 12 min ${cite(2)}</div>
+</div>
+<div class="a sec" style="left:36px;top:490px">Heat · last 30 days</div>
+<div class="a" style="left:40px;top:516px">${spark(chart,700,70,'#ff8a3d','hline')}</div>
+<div id="legit" class="a" style="left:0;top:620px;width:780px;height:330px">
+ <div class="a sec" style="left:36px;top:0">Is it real?</div>
+ <div class="a" style="left:36px;top:26px;display:flex;align-items:center;gap:12px"><span class="badge b-mix" style="font-size:14px;padding:7px 14px">Mixed · real progress, oversold</span><span class="muted" style="font-size:13px">Confidence: medium</span></div>
+ <div class="a muted" style="left:50px;top:72px;font-size:11px;font-weight:700;letter-spacing:.1em">WHAT PEOPLE ARE SAYING</div>
+ <div class="a muted" style="left:386px;top:72px;font-size:11px;font-weight:700;letter-spacing:.1em">WHAT THE SOURCE SHOWS</div>
+ ${row(0,'Runs on any phone','Needs about 4 GB RAM; recent phones only','',3)}
+ ${row(1,'Matches big cloud models','Close on reading text; behind on reasoning','',2)}
+ ${row(2,'Works fully offline','Confirmed: weights run locally',1,3)}
+ ${row(3,'Fully open source','Weights are open; training data is not','',2)}
+</div>
+<div id="takes" class="a" style="left:0;top:960px;width:780px;height:240px">
+ <div class="a sec" style="left:36px;top:0">Key takes</div>
+ <div class="a" style="left:36px;top:30px;width:346px"><div style="font-size:13px;font-weight:700;color:#3ddc84;margin-bottom:10px">▲ Bullish</div>
+  <div id="tk0">${tk(1,'“Offline photo understanding changes accessibility apps overnight.”','@app_builder','Founder')}</div>
+  <div id="tk1">${tk(1,'“Finally a vision model I can ship without a server bill.”','@indie_dev','Developer')}</div></div>
+ <div class="a" style="left:398px;top:30px;width:346px"><div style="font-size:13px;font-weight:700;color:#ff6b6b;margin-bottom:10px">▼ Skeptical</div>
+  <div id="tk2">${tk(0,'“The benchmarks were picked carefully. Try messy real photos.”','@eval_researcher','Researcher')}</div>
+  <div id="tk3">${tk(0,'“Most phones people own can’t run it yet.”','@tech_writer','Journalist')}</div></div>
+</div>
+<div id="srcs" class="a" style="left:36px;top:1200px;width:708px">
+ <div class="sec">Sources</div>
+ ${sgrp('WHERE IT STARTED')}${srow('ts1',1,'Model release announcement','Lab blog','Dec 1')}
+ ${sgrp('PRIMARY SOURCE')}${srow('ts2',2,'Paper: small VLMs on device','arXiv','Dec 1')}${srow('ts3',3,'Weights and demo app','Hugging Face','Dec 1')}
+ ${sgrp('BEST DISCUSSIONS')}${srow('ts4',4,'Show HN thread','Hacker News','612 comments')}${srow('ts5',5,'Benchmarks thread','r/LocalLLaMA','1.4K comments')}
+ ${sgrp('NOTABLE POSTS ON X')}${srow('ts6',6,'@app_builder','𝕏','210K views')}${srow('ts7',7,'@eval_researcher','𝕏','95K views')}
+</div>`;
+
+// Scorecard
+const SC=[['Agentic IDE plugins','m','Stuck','#3ddc84','Stars up 4x; 3 major integrations'],['Text diffusion models','h','Faded','#ff6b6b','Discussion down 90%; no new releases'],['Long-context benchmarks','v','Stuck','#3ddc84','Adopted by 2 major eval suites'],['AI phone assistants','e','Too early','#a9b3cc','Still demos only'],['Synthetic data startups','m','Faded','#ff6b6b','1 shut down, 1 pivoted']];
+const tile=(n,l,c)=>`<div class="card" style="flex:1;height:96px;padding:16px 20px"><div class="mono" style="font-size:34px;font-weight:700;color:${c}">${n}</div><div class="muted" style="font-size:13px;margin-top:2px">${l}</div></div>`;
+g('score').innerHTML=`<div class="a" style="left:40px;top:24px;font-size:26px;font-weight:700">Hype scorecard <span class="muted" style="font-size:15px;font-weight:500">· trends from 30 days ago, revisited</span></div>
+<div id="tiles" class="a" style="left:40px;top:76px;width:1200px;display:flex;gap:16px">${tile('9','stuck','#3ddc84')}${tile('4','faded','#ff6b6b')}${tile('2','still too early','#a9b3cc')}${tile('11 / 15','original verdicts held up','#ff8a3d')}</div>
+<div class="a card" style="left:40px;top:196px;width:1200px;height:322px;overflow:hidden">
+ <div style="display:flex;padding:14px 22px;font-size:11px;font-weight:700;letter-spacing:.1em;color:#6f7ca0;border-bottom:1px solid #1c2540"><span style="width:340px">TREND</span><span style="width:200px">VERDICT THEN</span><span style="width:200px">OUTCOME NOW</span><span>EVIDENCE</span></div>
+ ${SC.map(([n,b,o,c,e],i)=>`<div id="scr${i}" style="display:flex;align-items:center;padding:0 22px;height:56px;border-bottom:1px solid #161f38;font-size:14px"><span style="width:340px;font-weight:600">${n}</span><span style="width:200px">${badge(b,'font-size:11px;padding:3px 9px')}</span><span style="width:200px;color:${c};font-weight:700">${o}</span><span class="muted" style="font-size:13px">${e}</span></div>`).join('')}
+</div>`;
+
+// measured targets
+const R=id=>{const r=g(id).getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+const C1=R('cite1'),DB=R('demoBtn'),NS=R('nSc');
+
+const CAPS=[[4.6,10.4,'The Radar: trends ranked by heat, each with a legit badge and what to do'],[10.8,15.7,'Breakout posts: viral posts, often from small accounts, with a claim check'],[17.0,21.5,'Open a viral post: why it\'s breaking out, with a link to the original'],[21.9,26.4,'Claim check: what the post says vs. what\'s verified, with sources'],[28.4,31.9,'For you: trends that match the interests you picked'],[33.4,37.4,'What is it? A two-sentence summary where every sentence is cited'],[37.6,41.5,'Should I care? Who it affects, plus one action: try it, read it, or skip it'],[43.2,47.4,'Every citation jumps to its source: where it started, the paper, discussions, posts on X'],[48.8,52.4,'Is it real? The hype vs. what the source shows, row by row'],[53.6,56.7,'Key takes from both sides, each linked to the original post'],[59.4,64.4,'Weekly Hype scorecard: did last month\'s hype hold up?']];
+const CUR=[[5.6,700,560],[9.6,620,420],[11.4,1070,330],[15.8,1070,330],[16.6,1070,330],[19.5,1180,110],[21.4,1180,110],[22.5,900,600],[26.4,900,600],[26.9,250,420],[27.4,250,420],[28.0,140,212],[28.6,140,212],[32.2,420,278],[32.8,420,278],[38.4,DB[0],DB[1]],[41.0,DB[0],DB[1]],[41.6,C1[0],C1[1]],[42.2,C1[0],C1[1]],[43.4,900,560],[56.6,900,560],[57.0,250,440],[57.4,250,440],[58.4,NS[0],NS[1]],[60,NS[0],NS[1]],[61,700,600]];
+const CLICKS=[16.0,26.9,28.2,32.6,41.8,57.0,58.6];
+function setTime(t){
+ const showEnd=t>65;const tIn=E(t,0.1,0.8),tOut=1-E(t,3.0,3.5),endIn=E(t,65.2,65.9);
+ g('title').style.opacity=showEnd?endIn:tOut;g('tt').style.opacity=showEnd?1:tIn;g('tt').style.transform=`translateY(${(1-(showEnd?endIn:tIn))*16}px)`;
+ g('tsub').textContent=showEnd?'What is trending in AI, whether it is real, and whether you should care.':'UI/UX walkthrough';
+ op('top',E(t,3.4,3.9));
+ const scOn=E(t,58.7,59.2);const homeOp=1-scOn;
+ op('hero',E(t,3.9,4.5)*homeOp);g('hero').style.transform=`translateY(${(1-E(t,3.9,4.5))*12}px)`;
+ g('hs').style.strokeDashoffset=1-E(t,4.2,5.4);
+ op('chips',E(t,4.3,4.8)*homeOp);
+ const filt=t>=28.25;g('chAll').className='a chip'+(filt?'':' on');g('chFor').className='a chip'+(filt?' on':'');
+ LIST_A.forEach((d,i)=>{const a=4.5+i*0.13;const e=E(t,a,a+.45);const c=g('ac'+i);c.style.opacity=e*(1-E(t,28.25,28.5));c.style.transform=`translateY(${(1-e)*14}px)`;g('as'+i).style.strokeDashoffset=1-E(t,a+.2,a+1.0)});
+ LIST_B.forEach((d,i)=>{const a=28.5+i*0.12;const e=E(t,a,a+.4);const c=g('bc'+i);c.style.opacity=e;c.style.transform=`translateY(${(1-e)*14}px)`;g('bs'+i).style.strokeDashoffset=1-E(t,a+.1,a+.8);const hl=i==0&&t>32.2&&t<33.2;c.style.borderColor=hl?'#4f8cff':'#1c2540';c.style.background=hl?'#141e38':'#10172a'});
+ op('listA',homeOp);op('listB',homeOp);
+ op('rail',E(t,5.0,5.5)*homeOp);
+ BO.forEach((d,i)=>{const a=5.3+i*.18;const c=g('bo'+i);const e=E(t,a,a+.4);c.style.transform=`translateX(${(1-e)*20}px)`;c.style.opacity=e;const hl=i==0&&t>11.2&&t<16.6;c.style.borderColor=hl?'#ff8a3d':'#1c2540';c.style.boxShadow=hl?'0 0 0 3px rgba(255,138,61,.15)':''});
+ // scorecard
+ op('score',scOn);g('score').style.visibility=scOn<.01?'hidden':'visible';
+ SC.forEach((r,i)=>op('scr'+i,E(t,59.3+i*.15,59.6+i*.15)));
+ g('nRad').style.color=scOn>.5?'#8a96b3':'#fff';g('nSc').style.color=scOn>.5?'#fff':'#8a96b3';
+ g('live').style.opacity=.5+.5*Math.sin(t*4);
+ // breakout panel
+ const bo=E(t,16.1,16.7)*(1-E(t,27.0,27.5));
+ g('bpanel').style.transform=`translateX(${(1-bo)*800}px)`;
+ const bsc=kf(t,[[21.5,0],[22.6,360],[24.6,360],[25.6,480]])[0];g('bpc').style.transform=`translateY(${-bsc}px)`;
+ bars.forEach((b,i)=>{g('bb'+i).style.transform=`scaleY(${E(t,17.0+i*.08,17.4+i*.08)})`});
+ for(let i=0;i<3;i++){const a=22.7+i*.35;op('br'+i,E(t,a,a+.3));g('br'+i).style.transform=`translateX(${(1-E(t,a,a+.3))*20}px)`}
+ // trend panel
+ const po=E(t,32.7,33.3)*(1-E(t,57.1,57.6));
+ g('panel').style.transform=`translateX(${(1-po)*800}px)`;
+ op('dim',Math.max(bo,po)*.6);
+ const sc=kf(t,[[41.9,0],[43.1,990],[47.6,990],[48.8,560],[52.6,560],[53.6,880],[57,880]])[0];
+ g('pc').style.transform=`translateY(${-sc}px)`;
+ g('hline').style.strokeDashoffset=1-E(t,33.4,35);
+ const hlS=fade(t,43.1,46.8,.4);g('ts1').style.background=`rgba(79,140,255,${hlS*.2})`;g('ts1').style.boxShadow=hlS>.01?`0 0 0 ${hlS*2}px rgba(79,140,255,.6)`:'';
+ for(let i=0;i<4;i++){const a=49.0+i*.3;op('lr'+i,E(t,a,a+.3));g('lr'+i).style.transform=`translateX(${(1-E(t,a,a+.3))*20}px)`}
+ for(let i=0;i<4;i++){const a=53.7+(i%2)*.15+(i>1?.08:0);op('tk'+i,E(t,a,a+.35))}
+ const dhl=t>38.4&&t<41.2;g('demoBtn').style.boxShadow=dhl?'0 0 0 4px rgba(79,140,255,.3)':'';
+ // caption
+ let ct='',co=0;CAPS.forEach(([a,b,s])=>{if(t>=a&&t<=b){ct=s;co=fade(t,a,b,.3)}});g('capt').textContent=ct;op('cap',co);g('cap').style.transform=`translateY(${(1-co)*8}px)`;
+ const[cx,cy]=kf(t,CUR);const cv=E(t,5.4,5.8)*(1-E(t,61,61.5));g('cur').style.left=cx+'px';g('cur').style.top=cy+'px';op('cur',cv);
+ let rr=0,ro=0;CLICKS.forEach(c=>{if(t>=c&&t<c+.45){const q=(t-c)/.45;rr=4+q*22;ro=1-q}});g('rip').setAttribute('r',rr);g('rip').setAttribute('opacity',ro);
+ g('cur').style.transform=CLICKS.some(c=>t>=c&&t<c+.12)?'scale(.85)':'';
+}
+window.setTime=setTime;setTime(0);
+</script></body></html>

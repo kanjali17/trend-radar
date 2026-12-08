@@ -1,0 +1,64 @@
+name: trends
+
+on:
+  schedule:
+    - cron: "15 */3 * * *"   # every 3 hours
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live writes to Supabase; dry-run uses an in-memory store and uploads a report"
+        type: choice
+        options: [live, dry-run]
+        default: live
+
+concurrency:
+  group: trends
+  cancel-in-progress: false
+
+jobs:
+  trends:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      GITHUB_TOKEN: ${{ secrets.GH_SEARCH_TOKEN || github.token }}
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT || 'trend-radar/0.1' }}
+      MODE: ${{ inputs.mode || 'live' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-minilm-l6-v2
+      - run: pip install -r jobs/requirements.txt
+
+      - name: Skip live run without a database
+        if: env.MODE == 'live' && env.SUPABASE_DB_URL == ''
+        run: echo "::warning::SUPABASE_DB_URL secret is not set; skipping. Add it under Settings > Secrets > Actions."
+
+      - name: Migrate and run (live)
+        if: env.MODE == 'live' && env.SUPABASE_DB_URL != ''
+        run: |
+          python scripts/migrate.py
+          python -m jobs.run_trends --model-cache ~/.cache/fastembed
+
+      - name: Dry run (no database)
+        if: env.MODE == 'dry-run'
+        env:
+          RAW_DUMP_DIR: raw
+        run: python -m jobs.run_trends --dry-run --runs 2 --report report.md --model-cache ~/.cache/fastembed
+
+      - uses: actions/upload-artifact@v4
+        if: env.MODE == 'dry-run' && always()
+        with:
+          name: dry-run
+          path: |
+            report.md
+            raw/

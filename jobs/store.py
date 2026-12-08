@@ -1,0 +1,231 @@
+"""Storage. The pipeline loads a window of state, computes, then saves a ChangeSet.
+
+PostgresStore talks to Supabase Postgres directly (SUPABASE_DB_URL) so that a
+whole cluster+score step commits in one transaction. MemoryStore backs dry runs
+and tests with the same semantics (upsert by (source, external_id), unique slugs).
+"""
+from __future__ import annotations
+
+import copy
+import itertools
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Protocol
+
+import numpy as np
+
+from .models import Item, Topic
+
+ITEM_FIELDS = ("source", "external_id", "url", "title", "body", "author", "author_followers",
+               "likes", "reposts", "comments", "score", "stars", "views", "posted_at")
+
+
+@dataclass
+class State:
+    items: dict[int, Item]
+    assigned: dict[int, int]                 # item id -> topic id
+    topics: dict[int, Topic]
+    prev_heat: dict[int, float]              # topic id -> last snapshot heat
+    slugs: set[str]
+
+
+@dataclass
+class NewTopic:
+    topic: Topic
+    item_ids: list[int]
+
+
+@dataclass
+class ChangeSet:
+    now: datetime
+    embeddings: dict[int, np.ndarray] = field(default_factory=dict)
+    new_topics: list[NewTopic] = field(default_factory=list)
+    memberships: list[tuple[int, int]] = field(default_factory=list)   # (topic id, item id)
+    topic_updates: list[Topic] = field(default_factory=list)
+
+
+class Store(Protocol):
+    def upsert_items(self, items: list[Item], now: datetime) -> int: ...
+    def load_state(self, now: datetime, window_days: int) -> State: ...
+    def save_embeddings(self, embeddings: dict[int, np.ndarray]) -> None: ...
+    def apply(self, changes: ChangeSet) -> None: ...
+    def start_job(self, job: str, now: datetime) -> int: ...
+    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None: ...
+
+
+def _in_window(it: Item, since: datetime) -> bool:
+    t = it.fetched_at or it.posted_at
+    return t is not None and t >= since
+
+
+class MemoryStore:
+    def __init__(self):
+        self.items: dict[int, Item] = {}
+        self.by_key: dict[tuple[str, str], int] = {}
+        self.topics: dict[int, Topic] = {}
+        self.topic_items: set[tuple[int, int]] = set()
+        self.snapshots: list[tuple[int, datetime, float]] = []
+        self.job_runs: list[dict] = []
+        self._ids = itertools.count(1)
+        self._topic_ids = itertools.count(1)
+
+    def upsert_items(self, items: list[Item], now: datetime) -> int:
+        for it in items:
+            it = copy.copy(it)
+            it.fetched_at = now
+            existing_id = self.by_key.get(it.key)
+            if existing_id is None:
+                it.id = next(self._ids)
+                self.items[it.id] = it
+                self.by_key[it.key] = it.id
+            else:
+                old = self.items[existing_id]
+                for f in ITEM_FIELDS:
+                    setattr(old, f, getattr(it, f))
+                old.fetched_at = now
+        return len(items)
+
+    def load_state(self, now: datetime, window_days: int) -> State:
+        since = now - timedelta(days=window_days)
+        items = {i: copy.copy(it) for i, it in self.items.items() if _in_window(it, since)}
+        assigned = {iid: tid for tid, iid in self.topic_items if iid in items}
+        prev: dict[int, float] = {}
+        for tid, _, heat in sorted(self.snapshots, key=lambda s: s[1]):
+            prev[tid] = heat
+        topic_ids = set(assigned.values())
+        return State(items, assigned, {t: copy.copy(self.topics[t]) for t in topic_ids},
+                     prev, {t.slug for t in self.topics.values()})
+
+    def save_embeddings(self, embeddings: dict[int, np.ndarray]) -> None:
+        for iid, vec in embeddings.items():
+            self.items[iid].embedding = vec
+
+    def apply(self, changes: ChangeSet) -> None:
+        taken = {t.slug for t in self.topics.values()}
+        for nt in changes.new_topics:
+            if nt.topic.slug in taken:
+                raise ValueError(f"duplicate slug {nt.topic.slug}")
+            nt.topic.id = next(self._topic_ids)
+            taken.add(nt.topic.slug)
+            self.topics[nt.topic.id] = copy.copy(nt.topic)
+            self.topic_items.update((nt.topic.id, iid) for iid in nt.item_ids)
+            self.snapshots.append((nt.topic.id, changes.now, nt.topic.heat_score))
+        self.topic_items.update(changes.memberships)
+        for t in changes.topic_updates:
+            self.topics[t.id] = copy.copy(t)
+            self.snapshots.append((t.id, changes.now, t.heat_score))
+
+    def start_job(self, job: str, now: datetime) -> int:
+        self.job_runs.append({"job": job, "started_at": now})
+        return len(self.job_runs)
+
+    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None:
+        self.job_runs[run_id - 1].update(ok=ok, items_fetched=items_fetched, error=error)
+
+
+class PostgresStore:
+    def __init__(self, dsn: str):
+        import psycopg
+        from pgvector.psycopg import register_vector
+
+        # prepare_threshold=None: Supabase's transaction pooler can't hold prepared statements.
+        self.conn = psycopg.connect(dsn, autocommit=False, prepare_threshold=None)
+        register_vector(self.conn)
+
+    def upsert_items(self, items: list[Item], now: datetime) -> int:
+        cols = ", ".join(ITEM_FIELDS)
+        placeholders = ", ".join(["%s"] * len(ITEM_FIELDS))
+        updates = ", ".join(f"{c} = excluded.{c}" for c in ITEM_FIELDS if c not in ("source", "external_id"))
+        sql = (f"insert into items ({cols}, fetched_at) values ({placeholders}, %s) "
+               f"on conflict (source, external_id) do update set {updates}, fetched_at = excluded.fetched_at")
+        with self.conn.cursor() as cur:
+            cur.executemany(sql, [tuple(getattr(it, c) for c in ITEM_FIELDS) + (now,) for it in items])
+        self.conn.commit()
+        return len(items)
+
+    def load_state(self, now: datetime, window_days: int) -> State:
+        since = now - timedelta(days=window_days)
+        with self.conn.cursor() as cur:
+            cur.execute(
+                f"select id, {', '.join(ITEM_FIELDS)}, fetched_at, embedding from items "
+                f"where coalesce(fetched_at, posted_at) >= %s", (since,))
+            items = {}
+            for row in cur.fetchall():
+                it = Item(**dict(zip(ITEM_FIELDS, row[1:1 + len(ITEM_FIELDS)])))
+                it.id, it.fetched_at = row[0], row[-2]
+                it.embedding = np.asarray(row[-1], dtype=np.float32) if row[-1] is not None else None
+                items[it.id] = it
+            ids = list(items)
+            cur.execute("select item_id, topic_id from topic_items where item_id = any(%s)", (ids,))
+            assigned = dict(cur.fetchall())
+            topic_ids = list(set(assigned.values()))
+            cur.execute(
+                "select id, slug, name, one_liner, category, first_seen, heat_score, velocity, status, "
+                "source_count, interest_tags, centroid, updated_at from topics where id = any(%s)",
+                (topic_ids,))
+            topics = {}
+            for r in cur.fetchall():
+                topics[r[0]] = Topic(
+                    id=r[0], slug=r[1], name=r[2], one_liner=r[3], category=r[4], first_seen=r[5],
+                    heat_score=r[6] or 0.0, velocity=r[7] or 0.0, status=r[8], source_count=r[9] or 0,
+                    interest_tags=list(r[10] or []),
+                    centroid=np.asarray(r[11], dtype=np.float32) if r[11] is not None else None,
+                    updated_at=r[12])
+            cur.execute(
+                "select distinct on (topic_id) topic_id, heat_score from snapshots "
+                "where topic_id = any(%s) order by topic_id, taken_at desc", (topic_ids,))
+            prev = dict(cur.fetchall())
+            cur.execute("select slug from topics")
+            slugs = {r[0] for r in cur.fetchall()}
+        self.conn.commit()
+        return State(items, assigned, topics, prev, slugs)
+
+    def save_embeddings(self, embeddings: dict[int, np.ndarray]) -> None:
+        with self.conn.cursor() as cur:
+            cur.executemany("update items set embedding = %s where id = %s",
+                            [(vec, iid) for iid, vec in embeddings.items()])
+        self.conn.commit()
+
+    def apply(self, changes: ChangeSet) -> None:
+        now = changes.now
+        with self.conn.transaction(), self.conn.cursor() as cur:
+            for nt in changes.new_topics:
+                t = nt.topic
+                cur.execute(
+                    "insert into topics (slug, name, one_liner, category, first_seen, heat_score, velocity, "
+                    "status, source_count, interest_tags, centroid, updated_at) "
+                    "values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id",
+                    (t.slug, t.name, t.one_liner, t.category, t.first_seen, t.heat_score, t.velocity,
+                     t.status, t.source_count, t.interest_tags, t.centroid, now))
+                t.id = cur.fetchone()[0]
+                cur.executemany(
+                    "insert into topic_items (topic_id, item_id) values (%s, %s) on conflict do nothing",
+                    [(t.id, iid) for iid in nt.item_ids])
+                cur.execute("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
+                            "on conflict do nothing", (t.id, now, t.heat_score))
+            cur.executemany(
+                "insert into topic_items (topic_id, item_id) values (%s, %s) on conflict do nothing",
+                changes.memberships)
+            for t in changes.topic_updates:
+                cur.execute(
+                    "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "
+                    "status=%s, source_count=%s, centroid=%s, updated_at=%s where id=%s",
+                    (t.slug, t.name, t.one_liner, t.category, t.heat_score, t.velocity, t.status,
+                     t.source_count, t.centroid, now, t.id))
+                cur.execute("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
+                            "on conflict do nothing", (t.id, now, t.heat_score))
+
+    def start_job(self, job: str, now: datetime) -> int:
+        with self.conn.cursor() as cur:
+            cur.execute("insert into job_runs (job, started_at) values (%s, %s) returning id", (job, now))
+            run_id = cur.fetchone()[0]
+        self.conn.commit()
+        return run_id
+
+    def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None:
+        self.conn.rollback()
+        with self.conn.cursor() as cur:
+            cur.execute(
+                "update job_runs set finished_at = now(), ok = %s, items_fetched = %s, cost_usd = 0, "
+                "error = %s where id = %s", (ok, items_fetched, error, run_id))
+        self.conn.commit()

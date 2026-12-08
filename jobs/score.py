@@ -1,0 +1,107 @@
+"""Heat score, velocity and status (spec section 5, "Heat score")."""
+from __future__ import annotations
+
+from bisect import bisect_left, bisect_right
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+
+from .models import Item
+
+BASELINE_FLOOR = 0.5          # min mean-daily engagement, avoids divide-by-zero
+NO_SIGNAL_WEIGHT = 0.3        # arXiv has no engagement numbers; count each paper as this
+STATUS_BAND = 5.0
+# GitHub repos and HF models stay on their trending lists for days; they count as
+# active while we keep seeing them, so their activity time is fetched_at.
+STICKY_KINDS = {"github", "hf_model"}
+
+
+def raw_engagement(item: Item) -> float | None:
+    k = item.kind
+    if k in ("hn", "reddit"):
+        return float((item.score or 0) + (item.comments or 0))
+    if k == "github":
+        return float(item.stars or 0)
+    if k == "hf_model":
+        return float(item.score or item.likes or 0)
+    if k == "hf_paper":
+        return float((item.likes or 0) + (item.comments or 0))
+    return None
+
+
+def normalized_engagement(items: list[Item]) -> dict[tuple[str, str], float]:
+    """Percentile of each item's engagement within its own kind, in (0, 1]."""
+    by_kind: dict[str, list[float]] = {}
+    for it in items:
+        v = raw_engagement(it)
+        if v is not None:
+            by_kind.setdefault(it.kind, []).append(v)
+    for vals in by_kind.values():
+        vals.sort()
+    out: dict[tuple[str, str], float] = {}
+    for it in items:
+        v = raw_engagement(it)
+        if v is None:
+            out[it.key] = NO_SIGNAL_WEIGHT
+            continue
+        vals = by_kind[it.kind]
+        # mid-rank percentile handles ties fairly
+        lo, hi = bisect_left(vals, v), bisect_right(vals, v)
+        out[it.key] = ((lo + hi) / 2) / len(vals) if len(vals) > 1 else 1.0
+        out[it.key] = max(out[it.key], 1.0 / (2 * len(vals)))
+    return out
+
+
+def activity_time(item: Item) -> datetime | None:
+    if item.kind in STICKY_KINDS:
+        return item.fetched_at or item.posted_at
+    return item.posted_at or item.fetched_at
+
+
+@dataclass
+class TopicHeat:
+    engagement_24h: float
+    baseline_7d: float
+    source_count: int
+    heat_raw: float
+
+
+def topic_heat(items: list[Item], norm: dict[tuple[str, str], float], now: datetime) -> TopicHeat:
+    day_ago, week_start = now - timedelta(hours=24), now - timedelta(days=8)
+    e24 = prev = 0.0
+    for it in items:
+        t = activity_time(it)
+        if t is None:
+            continue
+        w = norm.get(it.key, 0.0)
+        if t >= day_ago:
+            e24 += w
+        elif t >= week_start:
+            prev += w
+    baseline = max(prev / 7.0, BASELINE_FLOOR)
+    sources = len({it.source for it in items})
+    heat_raw = (e24 / baseline) * (1 + 0.25 * (sources - 1))
+    return TopicHeat(e24, baseline, sources, heat_raw)
+
+
+def percentile_scores(raw: dict[int, float], reference: list[float]) -> dict[int, float]:
+    """Map raw heat to 0-100 by percentile rank against `reference` (active visible topics)."""
+    ref = sorted(reference)
+    out = {}
+    for tid, v in raw.items():
+        if v <= 0 or not ref:
+            out[tid] = 0.0
+            continue
+        rank = bisect_right(ref, v)
+        out[tid] = round(100.0 * rank / len(ref), 1)
+    return out
+
+
+def velocity_and_status(heat: float, previous: float | None) -> tuple[float, str]:
+    velocity = 0.0 if previous is None else round(heat - previous, 1)
+    if previous is None:
+        return velocity, "rising"   # brand-new topic
+    if velocity > STATUS_BAND:
+        return velocity, "rising"
+    if velocity < -STATUS_BAND:
+        return velocity, "fading"
+    return velocity, "peaking"
