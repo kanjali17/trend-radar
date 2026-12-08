@@ -1,0 +1,98 @@
+export type Category = "Models" | "Tools" | "Research" | "Companies" | "Drama";
+export const CATEGORIES: Category[] = ["Models", "Tools", "Research", "Companies", "Drama"];
+export type Verdict = "verified" | "mixed" | "mostly_hype" | "too_early";
+export type ClaimVerdict = "checks_out" | "overstated" | "unverified" | "false";
+export type Action = "try" | "read" | "skip";
+export type Range = "24h" | "7d" | "30d";
+
+export const INTERESTS = [
+  "python", "llm-apps", "computer-vision", "robotics", "mobile", "infra", "startups", "research", "policy",
+] as const;
+export type Interest = (typeof INTERESTS)[number];
+
+export interface Cited { text: string; source_ids: number[] }
+export interface LegitRow { claim: string; finding: string; status: "ok" | "warn" | "false"; source_ids: number[] }
+export interface Take { side: "bull" | "bear"; text: string; author: string; role?: string | null; source_id: number }
+export interface TimelineEvent { date: string; event: string; source_id: number }
+export interface GlossaryTerm { term: string; definition: string }
+
+export interface Explainer {
+  topic_id: number;
+  summary: Cited[] | null;
+  eli5: Cited[] | null;
+  affects: string | null;
+  action: Action | null;
+  action_label: string | null;
+  action_url: string | null;
+  action_meta: string | null;
+  action_reason: string | null;
+  legit_verdict: Verdict | null;
+  legit_confidence: "low" | "medium" | "high" | null;
+  legit_rows: LegitRow[] | null;
+  takes: Take[] | null;
+  timeline: TimelineEvent[] | null;
+  glossary: GlossaryTerm[] | null;
+  related_topic_ids: number[] | null;
+  generated_at: string;
+}
+
+export interface Source {
+  id: number;
+  topic_id: number | null;
+  breakout_id: number | null;
+  kind: "origin" | "primary" | "discussion" | "x_post";
+  title: string | null;
+  site: string | null;
+  author: string | null;
+  url: string;
+  published_at: string | null;
+  engagement: string | null;
+  captured_at: string;
+  available: boolean;
+}
+
+export interface TopicRow {
+  id: number;
+  slug: string;
+  name: string;
+  one_liner: string | null;
+  category: Category | null;
+  first_seen: string;
+  heat_score: number;
+  velocity: number;
+  status: "rising" | "peaking" | "fading" | null;
+  source_count: number;
+  interest_tags: string[];
+  updated_at: string;
+}
+
+export interface TopicCard extends TopicRow {
+  spark: { t: string; h: number }[];
+  legit: Verdict;
+  action: Action | null;
+  topTake: Take | null;
+  glossaryTerms: string[];
+}
+
+export interface BreakoutCard {
+  id: number;
+  breakout_ratio: number;
+  verdict: ClaimVerdict | null;
+  claim_summary: string | null;
+  context: string | null;
+  claim_rows: LegitRow[] | null;
+  hourly_engagement: number[] | null;
+  topic_id: number | null;
+  detected_at: string;
+  item: {
+    url: string;
+    title: string | null;
+    body: string | null;
+    author: string | null;
+    author_followers: number | null;
+    likes: number | null;
+    reposts: number | null;
+    views: number | null;
+    posted_at: string | null;
+  };
+}

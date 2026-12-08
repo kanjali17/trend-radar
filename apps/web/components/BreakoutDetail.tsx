@@ -1,0 +1,109 @@
+import Link from "next/link";
+import { VerdictBadge } from "./ui";
+import { Chips } from "./Cite";
+import { fmtDate, fmtNum, hostOf, timeAgo } from "@/lib/format";
+import type { BreakoutDetail } from "@/lib/data";
+
+const ICON: Record<string, [string, string]> = {
+  ok: ["✓", "bg-green/15 text-green"], warn: ["!", "bg-amber/15 text-amber"], false: ["✕", "bg-red/15 text-red"],
+};
+
+export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
+  const { breakout: b } = d;
+  const it = b.item;
+  const num: Record<number, number> = {};
+  d.sources.forEach((s, i) => (num[s.id] = i + 1));
+  const rows = (b.claim_rows ?? []).filter((r) => r.source_ids?.length && r.source_ids.every((id) => num[id]));
+  const verdict = rows.length ? b.verdict ?? "unverified" : "unverified";
+  const bars = (b.hourly_engagement ?? []).slice(0, 12);
+  const max = Math.max(1, ...bars);
+  const handle = it.author ? `@${it.author.replace(/^@/, "")}` : "";
+  const context = parseContext(b.context, num);
+  const deleted = d.sources.some((s) => s.kind === "x_post" && !s.available && s.url === it.url);
+
+  return (
+    <article className="fade-in">
+      <div className="sec text-orange">⚡ Breakout post</div>
+      <div className="card mt-3 bg-[#111a31] p-5">
+        <div className="flex items-center gap-3">
+          <span className="inline-flex size-10 items-center justify-center rounded-full bg-orange/20 font-extrabold text-orange">{handle.slice(1, 3).toUpperCase()}</span>
+          <div>
+            <div className="text-[15px] font-bold">{handle} <span className="text-[13px] font-normal text-muted">· {timeAgo(it.posted_at)}</span></div>
+            <div className="text-xs text-muted">{fmtNum(it.author_followers)} followers{(it.author_followers ?? 0) < 10_000 && <span className="font-bold text-amber"> · Small account</span>}</div>
+          </div>
+          <a href={it.url} target="_blank" rel="noopener noreferrer" className="ml-auto h-9 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-bg">Open on 𝕏 ↗</a>
+        </div>
+        {deleted ? (
+          <p className="mt-4 text-sm text-amber">Post no longer available (captured {fmtDate(b.detected_at)})</p>
+        ) : (
+          <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">{it.body ?? it.title}</p>
+        )}
+        <div className="mt-3 text-[12.5px] text-muted">♥ {fmtNum(it.likes)} · ↻ {fmtNum(it.reposts)} · {fmtNum(it.views)} views</div>
+      </div>
+
+      <section className="mt-8 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <h2 className="sec">Why it&apos;s breaking out</h2>
+          <div className="mt-2 text-3xl font-extrabold text-orange">{Math.round(b.breakout_ratio)}x <span className="text-sm font-medium text-grey">their usual reach</span></div>
+        </div>
+        {bars.length > 1 && (
+          <div className="flex h-[70px] w-[320px] items-end gap-1.5" title="Engagement per hour since posting">
+            {bars.map((v, i) => (
+              <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${(v / max) * 100}%`, background: "linear-gradient(#ff8a3d,#4f8cff)" }} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-8">
+        <h2 className="sec mb-3">Claim check</h2>
+        <div className="mb-3 flex items-center gap-3"><VerdictBadge v={verdict} /></div>
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted">Unverified: no proof or paper linked{b.claim_summary ? `. The claim: “${b.claim_summary}”` : "."}</p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {rows.map((r, i) => (
+              <div key={i} className="grid gap-2 rounded-[10px] border border-line bg-card px-3.5 py-3 text-[13px] md:grid-cols-[1fr_28px_1fr] md:gap-3">
+                <span>“{r.claim}”</span>
+                <span className={`inline-flex size-[22px] items-center justify-center rounded-full text-[13px] font-extrabold ${ICON[r.status]?.[1]}`}>{ICON[r.status]?.[0]}</span>
+                <span className="text-ink2">{r.finding}<Chips ids={r.source_ids} num={num} /></span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {d.sources.length > 0 && (
+        <section className="mt-8">
+          <h2 className="sec mb-3">Sources</h2>
+          {d.sources.map((s) => (
+            <div id={`src-${s.id}`} key={s.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
+              <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 text-[11px] font-bold text-[#8fb2ff]">{num[s.id]}</span>
+              <span className="min-w-0 flex-1"><span className="font-semibold">{s.title ?? hostOf(s.url)}</span>
+                <span className="ml-2 text-xs text-muted">{s.site ?? hostOf(s.url)}{s.published_at && ` · ${fmtDate(s.published_at)}`}</span></span>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#8fb2ff]">Open ↗</a>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {(context || d.topic) && (
+        <section className="mt-8">
+          <h2 className="sec mb-3">Context</h2>
+          {context && <p className="text-[14px] leading-relaxed text-ink2">{context.text}<Chips ids={context.source_ids} num={num} /></p>}
+          {d.topic && <Link href={`/t/${d.topic.slug}`} className="mt-3 inline-block text-sm text-blue">Related trend: {d.topic.name} →</Link>}
+        </section>
+      )}
+    </article>
+  );
+}
+
+/** context is stored as JSON {text, source_ids}; unsourced context is not shown. */
+function parseContext(raw: string | null, num: Record<number, number>) {
+  if (!raw) return null;
+  try {
+    const c = JSON.parse(raw) as { text?: string; source_ids?: number[] };
+    if (c.text && c.source_ids?.length && c.source_ids.every((id) => num[id])) return { text: c.text, source_ids: c.source_ids };
+  } catch {}
+  return null;
+}
