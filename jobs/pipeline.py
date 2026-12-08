@@ -9,7 +9,7 @@ from .cluster import ExistingTopic, NewItem, centroid_of, cluster
 from .embed import Embedder
 from .links import keys_for
 from .models import Item, Topic
-from .naming import categorize, name_topic, slugify
+from .naming import categorize, guess_interests, name_topic, slugify
 from .store import ChangeSet, NewTopic, State
 
 log = logging.getLogger(__name__)
@@ -92,6 +92,8 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
     reference = [raw[k] for k, (_, t) in heat_inputs.items() if t.visible and raw[k] > 0]
     heats = score.percentile_scores(raw, reference)
     for key, (items, topic) in heat_inputs.items():
+        if not topic.interest_tags:
+            topic.interest_tags = guess_interests(items, topic.category, topic.name, topic.one_liner)
         topic.heat_score = heats[key]
         prev = state.prev_heat.get(topic.id) if topic.id is not None else None
         topic.velocity, topic.status = score.velocity_and_status(topic.heat_score, prev)

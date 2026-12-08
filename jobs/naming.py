@@ -102,3 +102,29 @@ def slugify(name: str, taken: set[str]) -> str:
         n += 1
     taken.add(slug)
     return slug
+
+
+# Free, rule-based interest tags so "For you" works before (or without) the LLM explainer.
+# The explainer's tags replace these once it runs.
+_INTERESTS = {
+    "python": r"\bpython|pytorch|jax\b|numpy|pip install|\.py\b|jupyter",
+    "llm-apps": r"\bllms?\b|\bagents?\b|agentic|\brag\b|chatbot|prompt|assistant|mcp\b|tool[- ]use|copilot|coding",
+    "computer-vision": r"\bimage|\bvideo|vision|visual|segment|detection|3d\b|diffusion|render|camera|pixel|depth",
+    "robotics": r"robot|embodied|manipulat|locomotion|driving|autonomous|\bvla\b|world action",
+    "mobile": r"\bmobile|android|\bios\b|on-device|edge device|phone|smartphone",
+    "infra": r"\bgpus?\b|cuda|kernel|inference|serving|quantiz|kv[- ]cache|memory|\bssd\b|throughput|latency|"
+             r"distributed|cluster|training system|compiler|offload",
+    "startups": r"startup|funding|raises|series [abc]|launch hn|yc\b|founder|acquisition|valuation",
+    "policy": r"policy|regulat|\blaw\b|safety|copyright|lawsuit|government|\beu\b|ban\b|alignment",
+}
+_INTEREST_RE = {k: re.compile(v, re.I) for k, v in _INTERESTS.items()}
+
+
+def guess_interests(items: list[Item], category: str | None, name: str = "", one_liner: str | None = None) -> list[str]:
+    text = " ".join([name, one_liner or ""] + [f"{it.title or ''} {(it.body or '')[:300]}" for it in items])
+    tags = [k for k, rx in _INTEREST_RE.items() if rx.search(text)]
+    if category == "Research" or any(it.kind in ("arxiv", "hf_paper") for it in items):
+        tags.append("research")
+    if any(it.kind == "github" for it in items) and "python" not in tags and re.search(r"\bpython\b", text, re.I):
+        tags.append("python")
+    return sorted(set(tags))

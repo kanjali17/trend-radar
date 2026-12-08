@@ -222,9 +222,12 @@ class PostgresStore:
             for t in changes.topic_updates:
                 cur.execute(
                     "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "
-                    "status=%s, source_count=%s, centroid=%s, updated_at=%s where id=%s",
+                    "status=%s, source_count=%s, centroid=%s, updated_at=%s, "
+                    # keep tags the explainer wrote; fill rule-based ones only when empty
+                    "interest_tags = case when cardinality(interest_tags) = 0 then %s else interest_tags end "
+                    "where id=%s",
                     (t.slug, t.name, t.one_liner, t.category, t.heat_score, t.velocity, t.status,
-                     t.source_count, t.centroid, now, t.id))
+                     t.source_count, t.centroid, now, t.interest_tags, t.id))
                 cur.execute("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
                             "on conflict do nothing", (t.id, now, t.heat_score))
 

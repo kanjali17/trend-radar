@@ -27,3 +27,13 @@ def test_slugify_unique():
     taken = {"fastthing"}
     assert slugify("FastThing", taken) == "fastthing-2"
     assert slugify("FastThing", taken) == "fastthing-3"
+
+
+def test_guess_interests():
+    from jobs.models import Item
+    from jobs.naming import guess_interests
+
+    items = [Item(source="arxiv", external_id="1", url="u", title="Sparse attention KV-cache offload to SSD"),
+             Item(source="github", external_id="a/b", url="u2", title="a/b", body="A Python library for agents")]
+    assert guess_interests(items, "Research") == ["infra", "llm-apps", "python", "research"]
+    assert guess_interests([Item(source="hn", external_id="2", url="u", title="Show HN: my bakery")], "Tools") == []
