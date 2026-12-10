@@ -56,14 +56,14 @@ test("groupByCategory follows category order, keeps rank inside groups, puts unc
   assert.deepEqual(groupByCategory([], CATS), []);
 });
 
-test("buildFeedItems builds absolute links and the description from one-liner and first sentence", () => {
+test("buildFeedItems builds absolute links and the description from one-liner and first sentence with its citations", () => {
   const [item] = buildFeedItems([trend("gpt 6", "Models")], "https://x.example");
   assert.equal(item.title, "GPT 6");
   assert.equal(item.link, "https://x.example/t/gpt%206");
-  assert.equal(item.description, "One liner. First sentence.");
+  assert.equal(item.description, 'One liner. First sentence. <a href="https://a.example/x">[1]</a>');
   assert.equal(item.pubDate, "Thu, 10 Dec 2026 08:00:00 GMT");
   const [bare] = buildFeedItems([trend("b", null, { one_liner: null, updated_at: "nope" })], "https://x.example");
-  assert.equal(bare.description, "First sentence.");
+  assert.equal(bare.description, 'First sentence. <a href="https://a.example/x">[1]</a>');
   assert.equal(bare.pubDate, null);
 });
 

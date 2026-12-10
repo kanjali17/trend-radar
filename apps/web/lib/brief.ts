@@ -83,14 +83,23 @@ export function xmlEscape(s: string): string {
 
 export interface FeedItem { title: string; link: string; description: string; pubDate: string | null }
 
-/** One feed item per trend: name, then the one-liner and the first sourced sentence as the description. */
+/** HTML (escaped again by renderFeed): the one-liner, then the first sourced sentence with links to its sources. */
+function feedDescription(t: BriefTrend): string {
+  const parts: string[] = [];
+  if (t.one_liner?.trim()) parts.push(xmlEscape(t.one_liner.trim()));
+  const s = t.sentences[0];
+  if (s) parts.push(xmlEscape(s.text) + s.cites.map((c) => ` <a href="${xmlEscape(c.url)}">[${c.n}]</a>`).join(""));
+  return parts.join(" ");
+}
+
+/** One feed item per trend: name, then the one-liner and the first sourced sentence (with its citations) as the description. */
 export function buildFeedItems(trends: BriefTrend[], origin: string): FeedItem[] {
   return trends.map((t) => {
     const date = new Date(t.updated_at);
     return {
       title: t.name,
       link: `${origin}/t/${encodeURIComponent(t.slug)}`,
-      description: [t.one_liner?.trim(), t.sentences[0]?.text].filter(Boolean).join(" "),
+      description: feedDescription(t),
       pubDate: Number.isNaN(date.getTime()) ? null : date.toUTCString(),
     };
   });
