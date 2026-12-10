@@ -176,13 +176,13 @@ export function WhatIsIt(props: {
   );
 }
 
-export function GlossaryList({ glossary, topic, area }: { glossary: GlossaryTerm[]; topic: { slug: string; name: string }; area: string }) {
+export function GlossaryList({ glossary, topic, area, num }: { glossary: GlossaryTerm[]; topic: { slug: string; name: string }; area: string; num: Record<number, number> }) {
   return (
     <dl className="grid gap-2 sm:grid-cols-2">
       {glossary.map((g) => (
         <div key={g.term} className="rounded-lg border border-line bg-card p-3 text-[13px]">
           <dt className="font-semibold"><Term g={g} topic={topic} area={area} /></dt>
-          <dd className="mt-1 text-muted">{g.definition}</dd>
+          <dd className="mt-1 text-muted">{g.definition}<Chips ids={g.source_ids ?? []} num={num} /></dd>
         </div>
       ))}
     </dl>
