@@ -81,3 +81,26 @@ export function matchesQuery(t: TopicCard, q: string): boolean {
     .filter(Boolean).join(" ").toLowerCase();
   return q.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
 }
+
+export type Sort = "top" | "rising";
+
+/** Validate the `sort` search param; anything unknown means Top. */
+export function parseSort(v: string | null | undefined): Sort {
+  return v === "rising" ? "rising" : "top";
+}
+
+/** Top: by heat, highest first. Ties keep their input order. */
+export function sortTop<T extends Pick<TopicCard, "heat_score">>(topics: T[]): T[] {
+  return [...topics].sort((a, b) => b.heat_score - a.heat_score);
+}
+
+/** Rising: only topics gaining heat (velocity > 0), fastest first; ties go to the hotter topic. */
+export function sortRising<T extends Pick<TopicCard, "heat_score" | "velocity">>(topics: T[]): T[] {
+  return topics
+    .filter((t) => Number.isFinite(t.velocity) && t.velocity > 0)
+    .sort((a, b) => b.velocity - a.velocity || b.heat_score - a.heat_score);
+}
+
+export function sortTopics<T extends Pick<TopicCard, "heat_score" | "velocity">>(topics: T[], sort: Sort): T[] {
+  return sort === "rising" ? sortRising(topics) : sortTop(topics);
+}
