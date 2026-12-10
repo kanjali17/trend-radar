@@ -1,0 +1,30 @@
+name: citation-audit
+
+# Manual only: dumps cited claims plus the text of their sources for the launch hand-check.
+on:
+  workflow_dispatch:
+    inputs:
+      explainers: { description: "Explainers to audit", default: "20" }
+      breakouts: { description: "Breakout claim checks to audit", default: "10" }
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "httpx==0.28.1" "psycopg[binary]>=3.2,<4"
+      - run: python scripts/audit_citations.py --explainers "$N_EX" --breakouts "$N_BO" --out audit.json
+        env:
+          N_EX: ${{ inputs.explainers }}
+          N_BO: ${{ inputs.breakouts }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: citation-audit
+          path: audit.json
+          retention-days: 14
