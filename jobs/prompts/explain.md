@@ -23,9 +23,11 @@ Reply with only one JSON object with these keys:
 - `action_label`: e.g. "Run the quickstart" or "Read the paper". `action_url`: one of the source URLs above.
 - `action_meta`: setup time ("~10 min setup") or reading time ("12 min read"). `action_reason`: one line, only when action is "skip". `action_source_ids`: the source numbers that back the reason, e.g. `[1, 4]`.
 - `legit_verdict`: `"verified"` (primary sources back the main claims), `"mixed"`, `"mostly_hype"`, or `"too_early"` (not enough primary evidence).
-- `legit_confidence`: `"low"`, `"medium"` or `"high"`.
-- `legit_rows`: 2–4 rows comparing hype to evidence: `[{"claim": "what people say", "finding": "what the primary source shows", "status": "ok"|"warn"|"false", "source_ids": [n]}]`. Cite the primary source for the finding.
-- `takes`: only from sources of kind `post` (community posts and comments): `[{"side": "bull"|"bear", "text": "short paraphrase or quote", "author": "the source's author", "role": "short description if the source says it, else null", "source_id": n}]`. Up to 3 per side, only opinions that are clearly in the source.
+- `legit_confidence`: `"low"`, `"medium"` or `"high"`. Use at most `"medium"` when the only evidence is the authors' own paper, repo or blog (no independent benchmark, reproduction or third-party test in the sources).
+- `legit_rows`: 2–4 rows comparing hype to evidence: `[{"claim": "what people say", "finding": "what the primary source shows", "status": "ok"|"warn"|"false", "source_ids": [n]}]`. Cite the primary source for the finding. Each `claim` must be something the origin post, a discussion or a post above actually says or asks; never invent a claim just so the source can refute it. A hedged question ("could this replace X?") stays a question. Fewer rows are better than made-up ones.
+
+Write details only if a cited source states them: no numbers, hardware requirements, features, partners or "in production" status carried over from earlier versions or general knowledge. If a source contradicts a popular claim (for example, it lists the hardware needed), say what the source says.
+- `takes`: only from sources of kind `post` (community posts and comments): `[{"side": "bull"|"bear", "text": "short paraphrase or quote", "author": "the source's author", "role": "short description if the source says it, else null", "source_id": n}]`. Up to 3 per side, only opinions that are clearly in the source and about this topic. Keep the author's hedging (a question stays a question). If the author works on the project (their comment says so), put that in `role`.
 - `timeline`: dated events `[{"date": "YYYY-MM-DD", "event": "...", "source_id": n}]`, oldest first.
 - `glossary`: 2–5 terms a beginner would not know: `[{"term": "...", "definition": "one sentence", "source_ids": [n]}]`. Cite a source that uses the term.
 - `interest_tags`: any of {interests} that apply.

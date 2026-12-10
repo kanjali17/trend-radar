@@ -98,11 +98,16 @@ Every Monday, topics and breakout claims from 27–37 days ago are re-measured w
 last week, HN threads that mention them, and GitHub star growth. Each gets **stuck**, **faded** or **too early**. The first
 verdict for each topic is logged from week 1 (`verdict_log`), so the page can report "verdicts held up: N of M".
 
-**Verdict accuracy:** the first reviews land 30 days after verdict logging started. This section will report the
-running N of M from `/scorecard`, plus the hand-checked match rate from the launch quality check (20 explainers and
-10 claim checks compared against their sources).
+**Verdict accuracy:** the first scorecard reviews land 30 days after verdict logging started (Jan 2027); `/scorecard`
+will then report the running "verdicts held up: N of M".
 
-> **Hand-checked match rate: TBD.** Not measured yet. Fill in once the 20 + 10 check is done; do not estimate.
+**Hand-checked match rate (Dec 10, 2026):** 10 explainers (all that existed; the pipeline writes them for the top 10
+topics) and 10 breakout claim checks, 113 generated claims, 39 cited sources. Every cited source opened (HTTP 200).
+Of the claims a reader can see, **88 of 89 are supported or partially supported by their cited source (98.9%)**, and
+74 of 89 are fully supported (83.1%); 4 more couldn't be judged from the fetched excerpt. The partial matches are
+mostly small added details (a feature or benchmark name the source doesn't mention). Full results and the fixes they
+led to: [docs/reviews/2026-12-10-citation-handcheck.md](docs/reviews/2026-12-10-citation-handcheck.md). Re-run with
+the manual `citation-audit` workflow.
 
 ## Monthly cost
 
