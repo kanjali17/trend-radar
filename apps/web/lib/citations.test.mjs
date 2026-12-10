@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  citedText, isCited, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer, shownAction,
+  citedText, isCited, normalizeExplainer, stripInlineCites, numberInOrder, numberSources, presentClaimCheck, presentExplainer, shownAction,
 } from "./citations.ts";
 
 const sources = [
@@ -158,4 +158,12 @@ test("claim summary shows only when cited", () => {
     assert.equal(q.claimSummary, null);
     assert.deepEqual(q.claimSummaryIds, []);
   }
+});
+
+test("stripInlineCites removes copied citation numbers but keeps other brackets", () => {
+  assert.equal(stripInlineCites("Faster than Adam [1, 2]."), "Faster than Adam.");
+  assert.equal(stripInlineCites("GPUs [3][4] and CPUs [1–2]."), "GPUs and CPUs.");
+  assert.equal(stripInlineCites("x[i] and [beta]"), "x[i] and [beta]");
+  assert.deepEqual(citedText("Narrow audience [1].", [10], num), { text: "Narrow audience.", ids: [10] });
+  assert.deepEqual(citedText(" [1] ", [10], num), { text: null, ids: [] });
 });

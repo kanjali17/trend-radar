@@ -27,9 +27,22 @@ def _id_list(v):
 SourceIds = Annotated[list[int], BeforeValidator(_id_list)]
 
 
+# Models sometimes copy the numbering into the prose ("... faster than Adam [1, 2]."). The UI adds its own chips.
+_INLINE_CITE = re.compile(r"\s*\[\d+(?:\s*[,;–-]\s*\d+)*\]")
+
+
+def strip_inline_cites(text: str) -> str:
+    return _INLINE_CITE.sub("", text).strip()
+
+
 class CitedText(BaseModel):
     text: str
     source_ids: list[int] = Field(default_factory=list)
+
+    @field_validator("text")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return strip_inline_cites(v)
 
 
 class Row(BaseModel):
@@ -37,6 +50,11 @@ class Row(BaseModel):
     finding: str
     status: Literal["ok", "warn", "false"] = "warn"
     source_ids: list[int] = Field(default_factory=list)
+
+    @field_validator("claim", "finding")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return strip_inline_cites(v)
 
 
 class TakeOut(BaseModel):
@@ -65,6 +83,11 @@ class Term(BaseModel):
     definition: str
     source_ids: SourceIds = Field(default_factory=list)
 
+    @field_validator("definition")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return strip_inline_cites(v)
+
 
 class ExplainerOut(BaseModel):
     summary: list[CitedText] = Field(default_factory=list)
@@ -85,6 +108,11 @@ class ExplainerOut(BaseModel):
     glossary: list[Term] = Field(default_factory=list)
     interest_tags: list[str] = Field(default_factory=list)
 
+    @field_validator("affects", "action_reason")
+    @classmethod
+    def _no_inline_cites(cls, v: str | None) -> str | None:
+        return strip_inline_cites(v) if v else v
+
 
 class ClaimCheckOut(BaseModel):
     claim_summary: str | None = None
@@ -92,6 +120,11 @@ class ClaimCheckOut(BaseModel):
     claim_rows: list[Row] = Field(default_factory=list)
     verdict: Literal["checks_out", "overstated", "unverified", "false"] = "unverified"
     context: CitedText | None = None
+
+    @field_validator("claim_summary")
+    @classmethod
+    def _no_inline_cites(cls, v: str | None) -> str | None:
+        return strip_inline_cites(v) if v else v
 
 
 def _lenient(model, data: dict, list_fields: list[str]):
