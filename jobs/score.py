@@ -13,6 +13,13 @@ STATUS_BAND = 5.0
 # GitHub repos and HF models stay on their trending lists for days; they count as
 # active while we keep seeing them, so their activity time is fetched_at.
 STICKY_KINDS = {"github", "hf_model"}
+# arXiv and HF daily papers list the same papers, so together they are one source family
+# for the multi-source bonus, and a topic seen only there gets PAPER_ONLY_PENALTY.
+# Visibility (Topic.source_count >= 2) still counts raw sources.
+PAPER_KINDS = {"arxiv", "hf_paper"}
+PAPER_ONLY_PENALTY = 0.6
+# HN-style time decay on topic age: heat_raw / (age_hours + 2) ** GRAVITY.
+GRAVITY = 0.3
 
 
 def raw_engagement(item: Item) -> float | None:
@@ -57,15 +64,22 @@ def activity_time(item: Item) -> datetime | None:
     return item.posted_at or item.fetched_at
 
 
+def source_family(item: Item) -> str:
+    return "papers" if item.kind in PAPER_KINDS else item.source
+
+
 @dataclass
 class TopicHeat:
     engagement_24h: float
     baseline_7d: float
-    source_count: int
+    families: int
+    age_hours: float
     heat_raw: float
 
 
 def topic_heat(items: list[Item], norm: dict[tuple[str, str], float], now: datetime) -> TopicHeat:
+    """Age is measured from the earliest post among `items` (clipped to the 8-day window),
+    so a story that returns after a quiet spell scores as fresh again."""
     day_ago, week_start = now - timedelta(hours=24), now - timedelta(days=8)
     e24 = prev = 0.0
     for it in items:
@@ -78,9 +92,14 @@ def topic_heat(items: list[Item], norm: dict[tuple[str, str], float], now: datet
         elif t >= week_start:
             prev += w
     baseline = max(prev / 7.0, BASELINE_FLOOR)
-    sources = len({it.source for it in items})
-    heat_raw = (e24 / baseline) * (1 + 0.25 * (sources - 1))
-    return TopicHeat(e24, baseline, sources, heat_raw)
+    families = {source_family(it) for it in items}
+    heat_raw = (e24 / baseline) * (1 + 0.25 * (len(families) - 1))
+    if families == {"papers"}:
+        heat_raw *= PAPER_ONLY_PENALTY
+    start = min((t for it in items if (t := it.posted_at or it.fetched_at)), default=now)
+    age_h = max((now - max(start, week_start)).total_seconds() / 3600, 0.0)
+    heat_raw /= (age_h + 2) ** GRAVITY
+    return TopicHeat(e24, baseline, len(families), age_h, heat_raw)
 
 
 def percentile_scores(raw: dict[int, float], reference: list[float]) -> dict[int, float]:
@@ -97,9 +116,8 @@ def percentile_scores(raw: dict[int, float], reference: list[float]) -> dict[int
 
 
 def velocity_and_status(heat: float, previous: float | None) -> tuple[float, str]:
-    velocity = 0.0 if previous is None else round(heat - previous, 1)
-    if previous is None:
-        return velocity, "rising"   # brand-new topic
+    """A brand-new topic has no snapshot yet, so its previous heat counts as 0."""
+    velocity = round(heat - (previous or 0.0), 1)
     if velocity > STATUS_BAND:
         return velocity, "rising"
     if velocity < -STATUS_BAND:
