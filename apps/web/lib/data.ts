@@ -1,24 +1,55 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
-import type {
-  BreakoutCard, Explainer, Source, TopicCard, TopicRow, Verdict,
-} from "./types";
+import { normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer } from "./citations";
+import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 
 const TOPIC_COLS =
   "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at";
 
-type Q = { range: (a: number, b: number) => PromiseLike<{ data: unknown[] | null; error: unknown }> };
+/**
+ * Supabase results, loosely typed. The client has no generated DB types, so `data` is cast once
+ * here to the row shape the caller selected.
+ */
+type Res = { data: unknown; error: { message: string } | null };
+type Q = { range: (a: number, b: number) => PromiseLike<Res> };
+
+function fail(what: string, error: { message: string }): never {
+  throw new Error(`${what}: ${error.message}`);
+}
+
+/** Rows of a list query; throws on a database error so an outage is never cached as "no data". */
+function rows<T>(res: Res, what: string): T[] {
+  if (res.error) fail(what, res.error);
+  return (res.data ?? []) as T[];
+}
+
+/** One row (maybeSingle); null only when the row is genuinely missing. Throws on a database error. */
+function row<T>(res: Res, what: string): T | null {
+  if (res.error) fail(what, res.error);
+  return (res.data ?? null) as T | null;
+}
 
 /** PostgREST caps responses at 1000 rows; page through. */
-async function all<T>(query: () => Q, page = 1000, max = 20000): Promise<T[]> {
+async function all<T>(what: string, query: () => Q, page = 1000, max = 20000): Promise<T[]> {
   const out: T[] = [];
   for (let from = 0; from < max; from += page) {
-    const { data, error } = await query().range(from, from + page - 1);
-    if (error) throw error;
-    out.push(...((data ?? []) as T[]));
-    if (!data || data.length < page) break;
+    const data = rows<T>(await query().range(from, from + page - 1), what);
+    out.push(...data);
+    if (data.length < page) break;
   }
   return out;
+}
+
+/** Group rows by a key. */
+function groupBy<T, K>(xs: T[], key: (x: T) => K): Map<K, T[]> {
+  const m = new Map<K, T[]>();
+  for (const x of xs) {
+    const k = key(x);
+    const arr = m.get(k);
+    if (arr) arr.push(x);
+    else m.set(k, [x]);
+  }
+  return m;
 }
 
 function daysAgo(n: number) {
@@ -43,47 +74,51 @@ export async function getRadar(): Promise<RadarData> {
     return await loadRadar(supa);
   } catch (err) {
     console.error("getRadar failed", err);
+    cacheLife("seconds"); // the shortest cacheLife call wins: don't keep an outage around for minutes
     return { configured: true, error: true, topics: [], breakouts: [], lastUpdated: null };
   }
 }
 
-async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
+/** Explainer columns the Radar needs to apply the same citation rule as the Trend page. */
+const RADAR_EXPLAINER_COLS = "topic_id,summary,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,takes,glossary";
 
-  const topics = await all<TopicRow>(() =>
-    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).order("heat_score", { ascending: false }) as unknown as Q,
+async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
+  // Heat-0 topics are dead weight: never list them.
+  const topics = await all<TopicRow>("topics", () =>
+    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).gt("heat_score", 0).order("heat_score", { ascending: false }),
   );
   const ids = topics.map((t) => t.id);
-  const [snaps, explainers, run, breakouts] = await Promise.all([
+  const [snaps, explainers, srcs, run, breakouts] = await Promise.all([
     ids.length
-      ? all<{ topic_id: number; taken_at: string; heat_score: number }>(() =>
+      ? all<{ topic_id: number; taken_at: string; heat_score: number }>("snapshots", () =>
           supa.from("snapshots").select("topic_id,taken_at,heat_score").in("topic_id", ids)
-            .gte("taken_at", daysAgo(30)).order("taken_at") as unknown as Q)
+            .gte("taken_at", daysAgo(30)).order("taken_at"))
       : Promise.resolve([]),
     ids.length
-      ? all<Pick<Explainer, "topic_id" | "legit_verdict" | "action" | "takes" | "glossary">>(() =>
-          supa.from("explainers").select("topic_id,legit_verdict,action,takes,glossary").in("topic_id", ids) as unknown as Q)
+      ? all<Explainer>("explainers", () => supa.from("explainers").select(RADAR_EXPLAINER_COLS).in("topic_id", ids))
+      : Promise.resolve([]),
+    ids.length
+      ? all<Pick<Source, "id" | "topic_id" | "kind">>("sources", () =>
+          supa.from("sources").select("id,topic_id,kind").in("topic_id", ids).order("id"))
       : Promise.resolve([]),
     supa.from("job_runs").select("finished_at").eq("job", "trends").eq("ok", true)
       .order("finished_at", { ascending: false }).limit(1),
     getBreakouts(),
   ]);
 
-  const sparkBy = new Map<number, { t: string; h: number }[]>();
-  for (const s of snaps) {
-    const arr = sparkBy.get(s.topic_id) ?? [];
-    arr.push({ t: s.taken_at, h: s.heat_score });
-    sparkBy.set(s.topic_id, arr);
-  }
+  const sparkBy = groupBy(snaps, (s) => s.topic_id);
+  const srcBy = groupBy(srcs, (s) => s.topic_id);
   const exBy = new Map(explainers.map((e) => [e.topic_id, e]));
   const cards: TopicCard[] = topics.map((t) => {
-    const ex = exBy.get(t.id);
-    const takes = ex?.takes ?? [];
+    const ex = exBy.get(t.id) ?? null;
+    // Same rule as the Trend page (lib/citations.ts presentExplainer), so badge/action/take match it.
+    const p = presentExplainer(ex, numberSources(srcBy.get(t.id) ?? []).num);
     return {
       ...t,
-      spark: sparkBy.get(t.id) ?? [],
-      legit: (ex?.legit_verdict ?? "too_early") as Verdict,
-      action: ex?.action ?? null,
-      topTake: takes.find((k) => k.side === "bull") ?? takes[0] ?? null,
+      spark: (sparkBy.get(t.id) ?? []).map((s) => ({ t: s.taken_at, h: s.heat_score })),
+      legit: p.verdict,
+      action: p.action,
+      topTake: p.topTake,
       glossaryTerms: (ex?.glossary ?? []).map((g) => g.term),
     };
   });
@@ -91,7 +126,7 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     configured: true,
     topics: cards,
     breakouts,
-    lastUpdated: run.data?.[0]?.finished_at ?? null,
+    lastUpdated: rows<{ finished_at: string | null }>(run, "job_runs")[0]?.finished_at ?? null,
   };
 }
 
@@ -105,10 +140,27 @@ export async function getBreakouts(): Promise<BreakoutCard[]> {
   cacheTag("breakouts");
   const supa = db();
   if (!supa) return [];
-  const { data, error } = await supa.from("breakouts").select(BREAKOUT_COLS)
-    .gte("detected_at", daysAgo(1)).order("breakout_ratio", { ascending: false }).limit(10);
-  if (error) throw error;
-  return (data ?? []) as unknown as BreakoutCard[];
+  const list = rows<BreakoutCard>(
+    await supa.from("breakouts").select(BREAKOUT_COLS)
+      .gte("detected_at", daysAgo(1)).order("breakout_ratio", { ascending: false }).limit(10),
+    "breakouts",
+  );
+  if (!list.length) return [];
+  const srcs = rows<Pick<Source, "id" | "breakout_id">>(
+    await supa.from("sources").select("id,breakout_id").in("breakout_id", list.map((b) => b.id)).order("id"),
+    "breakout sources",
+  );
+  const srcBy = groupBy(srcs, (s) => s.breakout_id);
+  return list.map((b) => withClaimCheck(b, srcBy.get(b.id) ?? []));
+}
+
+/**
+ * Apply the Breakout page's rule (lib/citations.ts presentClaimCheck): keep only claim rows whose
+ * sources exist, and downgrade the verdict to "unverified" when none survive.
+ */
+function withClaimCheck(b: BreakoutCard, sources: Pick<Source, "id">[]): BreakoutCard {
+  const { rows: claim_rows, verdict } = presentClaimCheck(b, numberInOrder(sources));
+  return { ...b, claim_rows, verdict };
 }
 
 export interface TopicDetail {
@@ -126,29 +178,31 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   cacheTag(`topic:${slug}`);
   const supa = db();
   if (!supa) return null;
-  const { data: topic } = await supa.from("topics").select(TOPIC_COLS).eq("slug", slug).maybeSingle();
-  if (!topic) return null;
-  const t = topic as TopicRow;
-  const [ex, sources, snaps, brk] = await Promise.all([
+  const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).eq("slug", slug).maybeSingle(), "topic");
+  if (!t) return null;
+  const [ex, srcRes, snaps, brk] = await Promise.all([
     supa.from("explainers").select("*").eq("topic_id", t.id).maybeSingle(),
     supa.from("sources").select("*").eq("topic_id", t.id).order("id"),
-    all<{ taken_at: string; heat_score: number }>(() =>
+    all<{ taken_at: string; heat_score: number }>("snapshots", () =>
       supa.from("snapshots").select("taken_at,heat_score").eq("topic_id", t.id)
-        .gte("taken_at", daysAgo(30)).order("taken_at") as unknown as Q),
+        .gte("taken_at", daysAgo(30)).order("taken_at")),
     supa.from("breakouts").select("id,item:items(title,author)").eq("topic_id", t.id).limit(5),
   ]);
-  const explainer = (ex.data as Explainer | null) ?? null;
+  const sources = rows<Source>(srcRes, "sources");
+  // Unsourced elements dropped; verdict/action set by the same rule the Radar uses.
+  const explainer = normalizeExplainer(row<Explainer>(ex, "explainer"), numberSources(sources).num);
   const relIds = explainer?.related_topic_ids ?? [];
   const related = relIds.length
-    ? ((await supa.from("topics").select("id,slug,name,heat_score").in("id", relIds)).data ?? [])
+    ? rows<TopicDetail["related"][number]>(
+        await supa.from("topics").select("id,slug,name,heat_score").in("id", relIds), "related topics")
     : [];
   return {
     topic: t,
     explainer,
-    sources: (sources.data ?? []) as Source[],
+    sources,
     snapshots: snaps.map((s) => ({ t: s.taken_at, h: s.heat_score })),
-    related: related as TopicDetail["related"],
-    breakouts: ((brk.data ?? []) as unknown as { id: number; item: { title: string | null; author: string | null } }[])
+    related,
+    breakouts: rows<{ id: number; item: { title: string | null; author: string | null } | null }>(brk, "topic breakouts")
       .map((b) => ({ id: b.id, title: b.item?.title ?? null, author: b.item?.author ?? null })),
   };
 }
@@ -165,19 +219,19 @@ export async function getBreakout(id: number): Promise<BreakoutDetail | null> {
   cacheTag(`breakout:${id}`);
   const supa = db();
   if (!supa) return null;
-  const { data } = await supa.from("breakouts").select(BREAKOUT_COLS).eq("id", id).maybeSingle();
-  if (!data) return null;
-  const b = data as unknown as BreakoutCard;
-  const [sources, topic] = await Promise.all([
+  const b = row<BreakoutCard>(await supa.from("breakouts").select(BREAKOUT_COLS).eq("id", id).maybeSingle(), "breakout");
+  if (!b) return null;
+  const [srcRes, topicRes] = await Promise.all([
     supa.from("sources").select("*").eq("breakout_id", id).order("id"),
     b.topic_id
       ? supa.from("topics").select("slug,name").eq("id", b.topic_id).maybeSingle()
-      : Promise.resolve({ data: null }),
+      : Promise.resolve({ data: null, error: null }),
   ]);
+  const sources = rows<Source>(srcRes, "breakout sources");
   return {
-    breakout: b,
-    sources: (sources.data ?? []) as Source[],
-    topic: (topic.data as BreakoutDetail["topic"]) ?? null,
+    breakout: withClaimCheck(b, sources),
+    sources,
+    topic: row<NonNullable<BreakoutDetail["topic"]>>(topicRes, "breakout topic"),
   };
 }
 
@@ -192,7 +246,7 @@ export interface Review {
   breakout: { id: number; claim_summary: string | null } | null;
 }
 
-export async function getScorecard(): Promise<{ configured: boolean; reviews: Review[]; firstRun: string | null }> {
+export async function getScorecard(): Promise<{ configured: boolean; error?: boolean; reviews: Review[]; firstRun: string | null }> {
   "use cache";
   cacheLife("hours");
   cacheTag("scorecard");
@@ -204,11 +258,18 @@ export async function getScorecard(): Promise<{ configured: boolean; reviews: Re
       .gte("reviewed_at", daysAgo(35)).order("reviewed_at", { ascending: false }),
     supa.from("job_runs").select("started_at").eq("job", "trends").order("started_at").limit(1),
   ]);
-  return {
-    configured: true,
-    reviews: (rev.data ?? []) as unknown as Review[],
-    firstRun: first.data?.[0]?.started_at ?? null,
-  };
+  try {
+    return {
+      configured: true,
+      reviews: rows<Review>(rev, "verdict_reviews"),
+      firstRun: rows<{ started_at: string | null }>(first, "first job run")[0]?.started_at ?? null,
+    };
+  } catch (err) {
+    // Not thrown: /scorecard is prerendered, and a DB blip at build time must not fail the deploy.
+    console.error("getScorecard failed", err);
+    cacheLife("seconds"); // shortest cacheLife wins: an outage is not cached for hours
+    return { configured: true, error: true, reviews: [], firstRun: null };
+  }
 }
 
 export async function getLastUpdated(): Promise<string | null> {
@@ -218,6 +279,9 @@ export async function getLastUpdated(): Promise<string | null> {
   if (!supa) return null;
   const { data, error } = await supa.from("job_runs").select("finished_at").eq("job", "trends").eq("ok", true)
     .order("finished_at", { ascending: false }).limit(1);
-  if (error) return null;
-  return data?.[0]?.finished_at ?? null;
+  if (error) {
+    cacheLife("seconds"); // don't cache an outage as "never updated" for minutes
+    return null;
+  }
+  return (data as { finished_at: string | null }[] | null)?.[0]?.finished_at ?? null;
 }
