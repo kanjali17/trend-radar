@@ -59,7 +59,9 @@ class ChatLLM:
                                         headers={"Authorization": f"Bearer {self.api_key}"})
                 if resp.status_code == 429 or resp.status_code >= 500:
                     delay = 15 * (attempt + 1)
-                    log.warning("LLM %s on %s; retrying in %ss", resp.status_code, model, delay)
+                    # The body says whether a 429 is a per-minute limit, a daily quota or overload.
+                    log.warning("LLM %s on %s; retrying in %ss: %s", resp.status_code, model, delay,
+                                " ".join(resp.text[:240].split()))
                     time.sleep(delay)
                     continue
                 if resp.status_code >= 400:
