@@ -224,5 +224,5 @@ def test_llm_exception_does_not_raise(monkeypatch):
             raise RuntimeError("LLM rate-limited after retries")
 
     res = llm_naming.run(store, Boom([]), budget(), NOW)
-    assert res["named"] == 0 and res["calls"] == 2    # stops after two consecutive errors
+    assert res["named"] == 0 and res["calls"] == 1    # a rate limit stops the pass at once
     assert not any(t.llm_named for t in store.topics.values())

@@ -36,6 +36,7 @@ def setup(monkeypatch):
     ({"explained": [], "failed": ["a: LLM 400", "b: LLM 400"]}, False, 1),
     ({"explained": ["a"], "failed": ["b: LLM 400"]}, True, 0),
     ({"explained": [], "failed": []}, True, 0),
+    ({"explained": [], "failed": ["a: LLM rate-limited after retries"]}, True, 0),
 ])
 def test_job_ok_only_when_something_worked_or_nothing_failed(setup, result, ok, code):
     setup(result)
