@@ -60,7 +60,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
-        <span>{topic.source_count} sources</span>
+        <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
         <span className="ml-auto"><FollowButton slug={topic.slug} /></span>
       </div>
 
@@ -98,7 +98,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       <Section title="Is it real?">
         <div className="mb-3 flex items-center gap-3">
           <VerdictBadge v={verdict} />
-          {s.legit.length > 0 && ex?.legit_confidence && <span className="text-xs text-muted">{ex.legit_confidence} confidence</span>}
+          {s.legit.length > 0 && verdict !== "too_early" && ex?.legit_confidence && <span className="text-xs text-muted">{ex.legit_confidence} confidence</span>}
         </div>
         {s.legit.length === 0 ? (
           <p className="text-sm text-muted">Too early to judge: not enough primary sources yet.</p>
@@ -149,7 +149,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
                 <div className="bg-green" style={{ width: `${(bulls.length / Math.max(1, s.takes.length)) * 100}%` }} />
                 <div className="bg-amber" style={{ width: `${(bears.length / Math.max(1, s.takes.length)) * 100}%` }} />
               </div>
-              <div className="mt-1.5 text-[11px] text-muted">{bulls.length} bullish · {bears.length} skeptical · {authors.size} accounts</div>
+              <div className="mt-1.5 text-[11px] text-muted">{bulls.length} bullish · {bears.length} skeptical · {authors.size} {authors.size === 1 ? "person" : "people"}</div>
             </div>
           )}
         </Section>

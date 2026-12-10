@@ -19,8 +19,7 @@ function heldUp(r: Review): boolean | null {
   if (r.breakout) return r.outcome_now === "held";
   if (v === "verified") return r.outcome_now === "stuck";
   if (v === "mostly_hype") return r.outcome_now === "faded";
-  if (v === "mixed") return true;
-  return null;
+  return null;      // "mixed" makes no prediction to check
 }
 
 async function Scorecard() {
@@ -30,11 +29,12 @@ async function Scorecard() {
   const claims = reviews.filter((r) => r.breakout);
   const judged = reviews.map(heldUp).filter((x) => x !== null);
   const held = judged.filter(Boolean).length;
+  const count = (o: Review["outcome_now"]) => (topics.length ? topics.filter((r) => r.outcome_now === o).length : "—");
   const tiles = [
-    ["Stuck", topics.filter((r) => r.outcome_now === "stuck").length, "text-green"],
-    ["Faded", topics.filter((r) => r.outcome_now === "faded").length, "text-red"],
-    ["Still too early", topics.filter((r) => r.outcome_now === "too_early").length, "text-grey"],
-    ["Verdicts held up", judged.length ? `${held}/${judged.length}` : "–", "text-blue"],
+    ["Stuck", count("stuck"), "text-green"],
+    ["Faded", count("faded"), "text-red"],
+    ["Still too early", count("too_early"), "text-grey"],
+    ["Verdicts held up", judged.length ? `${held}/${judged.length}` : "—", "text-blue"],
   ] as const;
   const readyOn = firstRun ? new Date(new Date(firstRun).getTime() + 30 * 86400_000) : null;
 

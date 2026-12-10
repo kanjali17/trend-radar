@@ -21,7 +21,15 @@ export function TopBar({ lastUpdated }: { lastUpdated: string | null }) {
   const params = useSearchParams();
   const now = useNow();
   const [open, setOpen] = useState(false);
-  const [q, setQ] = useState(params.get("q") ?? "");
+  const urlQ = params.get("q") ?? "";
+  const [q, setQ] = useState(urlQ);
+  // Empty the box when the query is cleared elsewhere ("clear" link, navigating home).
+  // Only on clear: syncing every URL change would fight the debounced typing below.
+  const [seenQ, setSeenQ] = useState(urlQ);
+  if (urlQ !== seenQ) {
+    setSeenQ(urlQ);
+    if (urlQ === "") setQ("");
+  }
   const range = (params.get("range") as Range) ?? "7d";
 
   function update(next: Record<string, string | null>) {
@@ -59,8 +67,8 @@ export function TopBar({ lastUpdated }: { lastUpdated: string | null }) {
           <span className={stale ? "text-amber" : ""}>Updated {now ? timeAgo(lastUpdated, now) : "…"}</span>
         </div>
         <form className="ml-auto hidden md:block" onSubmit={(e) => { e.preventDefault(); update({ q: q.trim() || null }); }}>
-          <input value={q} onChange={(e) => { typed.current = true; setQ(e.target.value); }} placeholder="⌕  Search trends, terms, authors…"
-            className="h-[34px] w-44 rounded-lg lg:w-60 border border-[#1f2a47] bg-card2 px-3 text-[13px] text-ink placeholder:text-[#66718f] focus:border-blue focus:outline-none" />
+          <input value={q} type="search" aria-label="Search trends" onChange={(e) => { typed.current = true; setQ(e.target.value); }} placeholder="⌕  Search trends, terms, authors…"
+            className="h-[34px] w-44 rounded-lg lg:w-60 border border-[#1f2a47] bg-card2 px-3 text-[13px] text-ink placeholder:text-[#66718f] focus:border-blue" />
         </form>
         <div className="hidden shrink-0 rounded-lg border border-[#1f2a47] bg-card2 p-[3px] text-xs sm:flex" role="group" aria-label="Time range">
           {(["24h", "7d", "30d"] as Range[]).map((r) => (

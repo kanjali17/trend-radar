@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useRef } from "react";
 import { INTERESTS } from "@/lib/types";
 import { EMPTY, KEYS, useLocal } from "@/lib/local";
 
@@ -9,6 +10,16 @@ const LABELS: Record<string, string> = {
 
 export function InterestsSheet({ onClose }: { onClose: () => void }) {
   const [interests, setInterests] = useLocal<string[]>(KEYS.interests, EMPTY);
+  const done = useRef<HTMLButtonElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    const prev = document.activeElement as HTMLElement | null;
+    done.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); prev?.focus?.(); };
+  }, []);
   const toggle = (i: string) =>
     setInterests((prev) => (prev.includes(i) ? prev.filter((x) => x !== i) : [...prev, i]));
   return (
@@ -24,14 +35,14 @@ export function InterestsSheet({ onClose }: { onClose: () => void }) {
           {INTERESTS.map((i) => {
             const on = interests.includes(i);
             return (
-              <button key={i} onClick={() => toggle(i)}
+              <button key={i} onClick={() => toggle(i)} aria-pressed={on}
                 className={`h-9 rounded-full border px-4 text-[13px] ${on ? "border-blue bg-blue font-semibold text-white" : "border-line2 bg-card text-grey hover:border-blue/60"}`}>
                 {LABELS[i]}
               </button>
             );
           })}
         </div>
-        <button onClick={onClose} className="mt-6 h-10 w-full rounded-lg bg-blue text-sm font-semibold text-white">Done</button>
+        <button ref={done} onClick={onClose} className="mt-6 h-10 w-full rounded-lg bg-blue text-sm font-semibold text-white">Done</button>
         <p className="mt-3 text-center text-[11px] text-faint">Saved in this browser only.</p>
       </div>
     </div>

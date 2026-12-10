@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { VerdictBadge } from "./ui";
 import { Chips } from "./Cite";
-import { fmtDate, hostOf, timeAgo } from "@/lib/format";
+import { fmtDate, hostOf } from "@/lib/format";
+import { TimeAgo } from "./TimeAgo";
 import type { BreakoutDetail } from "@/lib/data";
 import { audienceLine, engagementLine, handleOf, postLinks, siteName } from "@/lib/posts";
 
@@ -16,7 +17,9 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
   d.sources.forEach((s, i) => (num[s.id] = i + 1));
   const rows = (b.claim_rows ?? []).filter((r) => r.source_ids?.length && r.source_ids.every((id) => num[id]));
   const verdict = rows.length ? b.verdict ?? "unverified" : "unverified";
-  const bars = (b.hourly_engagement ?? []).slice(0, 12);
+  // hourly_engagement holds running totals, one per hourly run; plot the gain per hour (last 12 hours).
+  const totals = b.hourly_engagement ?? [];
+  const bars = totals.slice(1).map((v, i) => Math.max(0, v - totals[i])).slice(-12);
   const max = Math.max(1, ...bars);
   const handle = handleOf(it);
   const aud = audienceLine(it);
@@ -30,7 +33,7 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
         <div className="flex items-center gap-3">
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-orange/20 font-extrabold text-orange">{handle.replace(/^@/, "").slice(0, 2).toUpperCase()}</span>
           <div>
-            <div className="text-[15px] font-bold">{handle} <span className="text-[13px] font-normal text-muted">· {timeAgo(it.posted_at)}</span></div>
+            <div className="text-[15px] font-bold">{handle} <span className="text-[13px] font-normal text-muted">· <TimeAgo iso={it.posted_at} /></span></div>
             <div className="text-xs text-muted">{aud.text}{aud.small && <span className="font-bold text-amber"> · {aud.tag}</span>}</div>
           </div>
           <a href={it.url} target="_blank" rel="noopener noreferrer" className="ml-auto h-9 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-bg">Open on {siteName(it)} ↗</a>
@@ -57,10 +60,10 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
       <section className="mt-8 flex flex-wrap items-end justify-between gap-6">
         <div>
           <h2 className="sec">Why it&apos;s breaking out</h2>
-          <div className="mt-2 text-3xl font-extrabold text-orange">{Math.round(b.breakout_ratio)}x <span className="text-sm font-medium text-grey">their usual reach</span></div>
+          <div className="mt-2 text-3xl font-extrabold text-orange">{Math.round(b.breakout_ratio)}x <span className="text-sm font-medium text-grey" title="Engagement in the first 6 hours compared with what this account usually gets">their usual reach</span></div>
         </div>
         {bars.length > 1 && (
-          <div className="flex h-[70px] w-[320px] items-end gap-1.5" title="Engagement per hour since posting">
+          <div className="flex h-[70px] w-[320px] items-end gap-1.5" title="Engagement gained per hour">
             {bars.map((v, i) => (
               <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${(v / max) * 100}%`, background: "linear-gradient(#ff8a3d,#4f8cff)" }} />
             ))}

@@ -17,7 +17,7 @@ export const handleOf = (it: PostItem) =>
 export function audienceLine(it: PostItem): { text: string; small: boolean; tag: string } {
   if (it.source === "hn") {
     const k = it.author_followers;
-    return { text: k == null ? "HN user" : `${fmtNum(k)} karma`, small: (k ?? 0) < 1_000, tag: "Low-karma account" };
+    return { text: k == null ? "HN user" : `${fmtNum(k)} karma`, small: (k ?? 0) < 1_000, tag: "Low karma" };
   }
   return { text: `${fmtNum(it.author_followers)} followers`, small: (it.author_followers ?? 0) < 10_000, tag: "Small account" };
 }

@@ -1,26 +1,63 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { Cited, GlossaryTerm } from "@/lib/types";
 import { KEYS, useLocal, type Concept } from "@/lib/local";
 
 const NO_CONCEPTS: Record<string, Concept> = {};
 
+/** Desktop: scroll to the numbered source and flash it. Mobile: open it in a bottom sheet. */
 export function CiteChip({ n, sourceId }: { n: number; sourceId: number }) {
+  const [sheet, setSheet] = useState<{ title: string; meta: string; url: string } | null>(null);
   return (
-    <button
-      onClick={() => {
-        const el = document.getElementById(`src-${sourceId}`);
-        if (!el) return;
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-        el.classList.remove("flash");
-        void el.offsetWidth;
-        el.classList.add("flash");
-      }}
-      className="ml-1 inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 align-[2px] text-[11px] font-bold text-[#8fb2ff] hover:bg-[#28407a]"
-      aria-label={`Source ${n}`}
-    >
-      {n}
-    </button>
+    <>
+      <button
+        onClick={() => {
+          const el = document.getElementById(`src-${sourceId}`);
+          if (!el) return;
+          if (window.matchMedia("(max-width: 767px)").matches) {
+            const link = el.querySelector<HTMLAnchorElement>("a[href^='http']");
+            const lines = el.innerText.split("\n").map((l) => l.trim()).filter((l) => l && !/^\d+$/.test(l) && !/Open ↗/.test(l));
+            setSheet({ title: lines[0] ?? "Source", meta: lines.slice(1).join(" · "), url: link?.href ?? "" });
+            return;
+          }
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.classList.remove("flash");
+          void el.offsetWidth;
+          el.classList.add("flash");
+        }}
+        className="ml-1 inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 align-[2px] text-[11px] font-bold text-[#8fb2ff] hover:bg-[#28407a]"
+        aria-label={`Source ${n}`}
+      >
+        {n}
+      </button>
+      {sheet && createPortal(<SourceSheet n={n} {...sheet} onClose={() => setSheet(null)} />, document.body)}
+    </>
+  );
+}
+
+function SourceSheet({ n, title, meta, url, onClose }: { n: number; title: string; meta: string; url: string; onClose: () => void }) {
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end bg-black/60" onClick={onClose}>
+      <div role="dialog" aria-label={`Source ${n}`} onClick={(e) => e.stopPropagation()}
+        className="sheet-up w-full rounded-t-2xl border-t border-line2 bg-panel p-5 pb-8">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line2" />
+        <div className="text-[11px] font-bold tracking-widest text-faint">SOURCE {n}</div>
+        <div className="mt-1 text-[15px] font-semibold leading-snug">{title}</div>
+        {meta && <div className="mt-1 text-xs text-muted">{meta}</div>}
+        {url && (
+          <a href={url} target="_blank" rel="noopener noreferrer"
+            className="mt-4 flex h-11 items-center justify-center rounded-lg bg-blue text-sm font-semibold text-white">Open source ↗</a>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -28,12 +65,22 @@ export function Chips({ ids, num }: { ids: number[]; num: Record<number, number>
   return <>{ids.filter((id) => num[id]).map((id) => <CiteChip key={id} n={num[id]} sourceId={id} />)}</>;
 }
 
-function Term({ g, topic, area }: { g: GlossaryTerm; topic: { slug: string; name: string }; area: string }) {
+function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topic: { slug: string; name: string }; area: string }) {
   const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("mousedown", onDown); };
+  }, [open]);
   const [, setConcepts] = useLocal<Record<string, Concept>>(KEYS.concepts, NO_CONCEPTS);
   return (
-    <span className="relative">
+    <span className="relative" ref={wrap}>
       <button
+        aria-expanded={open}
         className="border-b border-dashed border-blue/70 text-ink hover:text-white"
         onClick={() => {
           setOpen((o) => !o);
@@ -52,10 +99,10 @@ function Term({ g, topic, area }: { g: GlossaryTerm; topic: { slug: string; name
           });
         }}
       >
-        {g.term}
+        {label ?? g.term}
       </button>
       {open && (
-        <span className="absolute left-0 top-full z-30 mt-1 block w-72 rounded-lg border border-line2 bg-panel p-3 text-xs leading-relaxed text-ink2 shadow-xl">
+        <span role="tooltip" className="fade-in absolute left-0 top-full z-30 mt-1 block w-72 max-w-[80vw] rounded-lg border border-line2 bg-panel p-3 text-xs leading-relaxed text-ink2 shadow-xl">
           <b className="text-ink">{g.term}</b>: {g.definition}
           <span className="mt-1 block text-[10.5px] text-green">Saved to My concepts</span>
         </span>
@@ -64,21 +111,32 @@ function Term({ g, topic, area }: { g: GlossaryTerm; topic: { slug: string; name
   );
 }
 
-/** Text with glossary terms turned into popovers (first mention only). */
+const bare = (term: string) => term.replace(/\s*\([^)]*\)\s*$/, "").trim();
+
+/** Text with glossary terms turned into popovers (first mention only, earliest position first). */
 function WithTerms({ text, glossary, topic, area, used }: {
   text: string; glossary: GlossaryTerm[]; topic: { slug: string; name: string }; area: string; used: Set<string>;
 }) {
   const parts: React.ReactNode[] = [];
   let rest = text;
   let k = 0;
-  for (const g of glossary) {
-    if (used.has(g.term.toLowerCase())) continue;
-    const idx = rest.toLowerCase().indexOf(g.term.toLowerCase());
-    if (idx < 0) continue;
-    used.add(g.term.toLowerCase());
+  for (;;) {
+    const lower = rest.toLowerCase();
+    let best: { g: GlossaryTerm; idx: number } | null = null;
+    for (const g of glossary) {
+      const key = bare(g.term).toLowerCase();       // "ASR (Automatic Speech Recognition)" matches "ASR"
+      if (!key || used.has(key)) continue;
+      const idx = lower.indexOf(key);
+      if (idx < 0) continue;
+      if (!best || idx < best.idx || (idx === best.idx && key.length > bare(best.g.term).length)) best = { g, idx };
+    }
+    if (!best) break;
+    const { g, idx } = best;
+    const len = bare(g.term).length;
+    used.add(bare(g.term).toLowerCase());
     parts.push(rest.slice(0, idx));
-    parts.push(<Term key={k++} g={{ ...g, term: rest.slice(idx, idx + g.term.length) }} topic={topic} area={area} />);
-    rest = rest.slice(idx + g.term.length);
+    parts.push(<Term key={k++} g={g} label={rest.slice(idx, idx + len)} topic={topic} area={area} />);
+    rest = rest.slice(idx + len);
   }
   parts.push(rest);
   return <>{parts}</>;
