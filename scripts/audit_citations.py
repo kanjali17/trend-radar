@@ -69,7 +69,7 @@ def main() -> int:
     if not dsn:
         print("SUPABASE_DB_URL is not set", file=sys.stderr)
         return 1
-    with psycopg.connect(dsn) as conn, conn.cursor() as cur:
+    with psycopg.connect(dsn, options="-c default_transaction_read_only=on") as conn, conn.cursor() as cur:
         cur.execute(
             "select t.id, t.slug, t.name, e.summary, e.eli5, e.legit_rows, e.takes, e.affects, e.affects_source_ids, "
             "e.action_reason, e.action_source_ids, e.legit_verdict from explainers e join topics t on t.id = e.topic_id "
