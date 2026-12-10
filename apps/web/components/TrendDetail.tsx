@@ -61,7 +61,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
         <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
-        <span className="ml-auto"><FollowButton slug={topic.slug} /></span>
+        <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.heat_score} legit={verdict} /></span>
       </div>
 
       <Section title="What is it?">

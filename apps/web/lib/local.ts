@@ -15,8 +15,16 @@ function subscribe(cb: () => void) {
   };
 }
 
+function getRaw(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null; // storage blocked (privacy mode, sandboxed iframe): behave like an empty store
+  }
+}
+
 function read<T>(key: string, fallback: T): T {
-  const raw = window.localStorage.getItem(key);
+  const raw = getRaw(key);
   const hit = cache.get(key);
   if (hit && hit.raw === raw) return hit.value as T;
   let value: T = fallback;
@@ -36,7 +44,11 @@ export function useLocal<T>(key: string, fallback: T): [T, (next: T | ((prev: T)
     (next: T | ((prev: T) => T)) => {
       const prev = read(key, fallback);
       const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
-      window.localStorage.setItem(key, JSON.stringify(v));
+      try {
+        window.localStorage.setItem(key, JSON.stringify(v));
+      } catch {
+        return; // storage full or blocked: keep the old value rather than crash
+      }
       listeners.forEach((l) => l());
     },
     [key, fallback],
@@ -56,7 +68,34 @@ export const KEYS = {
   interests: "tr.interests",
   follows: "tr.follows",
   concepts: "tr.concepts",
+  /** Last radar view and the baseline for "Since your last visit" (lib/visits.ts VisitState). */
+  visit: "tr.visit",
+  /** Heat and verdict of each followed topic when the user last looked at it (lib/visits.ts SeenMap). */
+  seen: "tr.seen",
+  /** "done" once the first-run interests picker and tour were finished or skipped. */
+  onboarded: "tr.onboarded",
 } as const;
+
+let storageOk: boolean | null = null;
+/** Whether localStorage can actually be written (false in some privacy modes). Client only. */
+function canStore(): boolean {
+  if (storageOk == null) {
+    try {
+      const k = "tr.__probe";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      storageOk = true;
+    } catch {
+      storageOk = false;
+    }
+  }
+  return storageOk;
+}
+const noop = () => () => {};
+/** True after hydration when localStorage works; false during SSR and when storage is blocked. */
+export function useStorageAvailable(): boolean {
+  return useSyncExternalStore(noop, canStore, () => false);
+}
 
 export const EMPTY: never[] = [];
 

@@ -1,7 +1,7 @@
 // Run: node --test lib/*.test.mjs   (Node >= 22.18 strips TypeScript types natively)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { movementOf, parseRange, rankTopics } from "./radar.ts";
+import { movementOf, parseRange, parseSort, rankTopics, sortTopics } from "./radar.ts";
 
 const H = 3600_000;
 const NOW = Date.parse("2026-12-10T12:00:00Z");
@@ -56,4 +56,24 @@ test("unknown range behaves like the default instead of marking everything NEW",
 test("affects reflects chosen interests", () => {
   const r = rankTopics([topic(1, 10, { tags: ["python"] }), topic(2, 5, { tags: ["robotics"] })], "24h", ["python"], NOW);
   assert.deepEqual(r.map((t) => t.affects), [true, false]);
+});
+
+test("parseSort accepts rising only, else top", () => {
+  assert.equal(parseSort("rising"), "rising");
+  for (const v of [null, undefined, "", "top", "RISING", "heat"]) assert.equal(parseSort(v), "top");
+});
+
+test("sortTopics: top by heat, rising by velocity > 0 only", () => {
+  const ts = [
+    { slug: "a", heat_score: 90, velocity: -3 },
+    { slug: "b", heat_score: 40, velocity: 12 },
+    { slug: "c", heat_score: 70, velocity: 0 },
+    { slug: "d", heat_score: 60, velocity: 12 },
+    { slug: "e", heat_score: 20, velocity: 30 },
+    { slug: "f", heat_score: 10, velocity: NaN },
+  ];
+  assert.deepEqual(sortTopics(ts, "top").map((t) => t.slug), ["a", "c", "d", "b", "e", "f"]);
+  // Equal velocity: the hotter topic first.
+  assert.deepEqual(sortTopics(ts, "rising").map((t) => t.slug), ["e", "d", "b"]);
+  assert.deepEqual(ts.map((t) => t.slug), ["a", "b", "c", "d", "e", "f"], "input not mutated");
 });
