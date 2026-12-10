@@ -41,3 +41,7 @@ When the LLM is rate-limited or down, the explainer pass stops at the first fail
 ## 2026-12-10: Agents merge their own PRs
 
 Agents merge their own PRs once CI is green and a separate review and QA pass, without asking the owner first. The owner asked for this, following the team rules of the Recall project.
+
+## 2026-12-10: "Matters to", the Skip reason, glossary definitions and claim summaries cite sources
+
+These four generated fields were shown with no citation, which broke the hard rule that every generated sentence cites a stored source. They now carry source ids end to end: `explainers.affects_source_ids`, `explainers.action_source_ids` (backs the Skip reason), a `source_ids` array on each glossary term, and `breakouts.claim_summary_source_ids` (migration 0008). The jobs drop any of them whose ids are not all stored sources, and a Skip whose reason is dropped loses the action. The web app applies the same rule in `lib/citations.ts`, and rows written before 0008 (null or missing ids) count as uncited, so they are hidden rather than shown bare. The explainer job regenerates those old explainers within its usual top-10 cap, picking them by `affects_source_ids is null`; new rows always write an array, never null. A claim summary that falls back to the post's own title cites the post.
