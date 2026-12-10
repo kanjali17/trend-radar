@@ -45,6 +45,7 @@ class SourceRow:
     engagement: str | None
     text: str = ""                # what the LLM sees; not stored
     id: int | None = None
+    evidence: bool = False        # from a paper/repo/docs/model card, so it can back a verdict
 
 
 def engagement_label(it: Item) -> str | None:
@@ -72,7 +73,8 @@ def build_sources(items: list[Item]) -> list[SourceRow]:
     """Sort a topic's items into origin / primary / discussion sources (spec step 1)."""
     def row(it: Item, kind: str) -> SourceRow:
         return SourceRow(kind, it.title, SITE.get(it.kind, it.source), it.author, it.url, it.posted_at,
-                         engagement_label(it), text=f"{it.title or ''}\n{(it.body or '')[:1500]}")
+                         engagement_label(it), text=f"{it.title or ''}\n{(it.body or '')[:1500]}",
+                         evidence=it.kind in PRIMARY_KINDS)
 
     primaries = [it for it in items if it.kind in PRIMARY_KINDS]
     discussions = sorted((it for it in items if it.kind in ("hn", "reddit")),
@@ -210,7 +212,7 @@ def finalize(out, sources: list[SourceRow]):
         e.source_id = pos_to_id.get(e.source_id, -1)
     valid = {s.id for s in sources}
     return clean_explainer(out, valid, {s.id for s in sources if s.kind in POST_KINDS},
-                           {s.url for s in sources}, {s.id for s in sources if s.kind in ("origin", "primary")})
+                           {s.url for s in sources}, {s.id for s in sources if s.evidence})
 
 
 # ---------------------------------------------------------------- database
@@ -278,9 +280,9 @@ def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, relate
              out.action_meta, out.action_reason, out.legit_verdict, out.legit_confidence, j(out.legit_rows),
              j(out.takes), j(out.timeline), j(out.glossary), related, model, round(cost, 4)))
         cur.execute("update topics set interest_tags = %s where id = %s", (out.interest_tags, topic_id))
-        if out.legit_verdict != "too_early":       # log the first real verdict for the scorecard
-            cur.execute("insert into verdict_log (topic_id, verdict, confidence) values (%s,%s,%s) "
-                        "on conflict (topic_id) do nothing", (topic_id, out.legit_verdict, out.legit_confidence))
+        # The first verdict, too_early included, is what the scorecard judges 30 days later.
+        cur.execute("insert into verdict_log (topic_id, verdict, confidence) values (%s,%s,%s) "
+                    "on conflict (topic_id) do nothing", (topic_id, out.legit_verdict, out.legit_confidence))
 
 
 def related_topics(conn, topic_id: int, k: int = 4) -> list[int]:

@@ -17,12 +17,13 @@ from jobs.xai import XAIResult, citations_of, cost_of, output_text, parse_json
 NOW = datetime(2026, 12, 8, 12, tzinfo=timezone.utc)
 
 
-def src(i, kind, url=None):
+def src(i, kind, url=None, evidence=None):
     return SourceRow(kind, f"s{i}", "X" if kind == "x_post" else "GitHub", "a",
-                     url or f"https://example.com/{i}", None, None, id=100 + i)
+                     url or f"https://example.com/{i}", None, None, id=100 + i,
+                     evidence=kind == "primary" if evidence is None else evidence)
 
 
-SOURCES = [src(1, "origin", "https://github.com/a/b"), src(2, "discussion"),
+SOURCES = [src(1, "origin", "https://github.com/a/b", evidence=True), src(2, "discussion"),
            src(3, "x_post", "https://x.com/u/status/1")]
 
 
@@ -57,6 +58,36 @@ def test_verdict_without_primary_source_is_too_early():
                            "legit_rows": [{"claim": "c", "finding": "f", "source_ids": [2]}]})
     out = finalize(out, SOURCES)
     assert (out.legit_verdict, out.legit_confidence) == ("too_early", "low")
+
+
+def _verdict_citing_first_source(items):
+    sources = build_sources(items)
+    for i, s in enumerate(sources, 1):
+        s.id = 100 + i
+    out = parse_explainer({"summary": [{"text": "x", "source_ids": [1]}],
+                           "legit_verdict": "verified", "legit_confidence": "high",
+                           "legit_rows": [{"claim": "beats GPT", "finding": "yes", "status": "ok", "source_ids": [1]}]})
+    return sources[0], finalize(out, sources)
+
+
+def test_discussion_origin_cannot_back_a_verdict():
+    origin, out = _verdict_citing_first_source([
+        Item(source="hn", external_id="1", url="https://news.ycombinator.com/item?id=1", title="X beats GPT",
+             score=300, comments=50, posted_at=NOW - timedelta(hours=10)),
+        Item(source="reddit", external_id="t3_z", url="https://reddit.com/r/x/t3_z", title="X beats GPT?",
+             score=100, comments=20, posted_at=NOW - timedelta(hours=5))])
+    assert (origin.kind, origin.site) == ("origin", "Hacker News")
+    assert (out.legit_verdict, out.legit_confidence) == ("too_early", "low")
+
+
+def test_primary_origin_backs_a_verdict():
+    origin, out = _verdict_citing_first_source([
+        Item(source="github", external_id="a/b", url="https://github.com/a/b", title="a/b", stars=900,
+             posted_at=NOW - timedelta(days=2)),
+        Item(source="hn", external_id="1", url="https://news.ycombinator.com/item?id=1", title="a/b is out",
+             score=300, comments=50, posted_at=NOW - timedelta(hours=10))])
+    assert (origin.kind, origin.site) == ("origin", "GitHub")
+    assert out.legit_verdict == "verified"
 
 
 def test_action_url_must_be_a_source():

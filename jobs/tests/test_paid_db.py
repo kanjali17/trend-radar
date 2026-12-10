@@ -80,8 +80,7 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     assert [s["text"] for s in summary] == ["A thing launched."]
     assert all(i in src_ids for s in summary for i in s["source_ids"])
     assert action is None                           # action_url wasn't a source
-    # verdict survives only if source [1] was an origin/primary source
-    assert (logged is not None) == (verdict != "too_early")
+    assert logged == (verdict,)                     # first verdict logged, too_early included
 
     # ---- scorecard: pretend the topics are 30 days old
     with conn.cursor() as cur:
