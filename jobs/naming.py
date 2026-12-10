@@ -2,8 +2,8 @@
 
 The default namer is rule-based and free: it prefers the primary source's own
 name (repo, model, paper title) and falls back to the best discussion title.
-An LLM namer can replace it later (spec: "one cheap LLM call"); the prompt lives
-in prompts/name_topic.md. It is not wired in Phase 1 to keep the pipeline free.
+The LLM namer (llm_naming.py, prompt in prompts/name_topic.md) runs after each trends job and
+replaces these names for visible topics; this module stays the fallback when there is no key.
 """
 from __future__ import annotations
 

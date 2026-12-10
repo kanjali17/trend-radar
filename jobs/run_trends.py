@@ -8,13 +8,17 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 import traceback
 from datetime import datetime, timezone
 
+from . import llm_naming
+from .budget import Budget, month_start, monthly_budget
 from .config import Settings
 from .embed import MiniLMEmbedder
 from .fetchers import FETCHERS
+from .llm import pick_llm
 from .models import Item
 from .pipeline import compute
 from .store import MemoryStore, PostgresStore, Store
@@ -38,8 +42,20 @@ def fetch_all(settings: Settings, only: list[str] | None = None) -> tuple[list[I
     return items, status
 
 
+def name_topics(store: Store, llm, now: datetime) -> tuple[dict, float]:
+    """LLM naming post-pass. Best effort: any failure leaves the rule-based names in place."""
+    budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
+                    run_cap=float(os.environ.get("NAMING_RUN_CAP_USD", "0.25")))
+    try:
+        return llm_naming.run(store, llm, budget, now), budget.spent
+    except Exception:
+        log.exception("LLM naming failed; keeping rule-based names")
+        return {"error": True}, budget.spent
+
+
 def run_once(store: Store, settings: Settings, embedder, now: datetime | None = None,
-             only: list[str] | None = None) -> dict:
+             only: list[str] | None = None, llm=None) -> dict:
+    """`llm` is the naming client (None = rule-based names only; tests never pass one)."""
     now = now or datetime.now(timezone.utc)
     run_id = store.start_job("trends", now)
     fetched = 0
@@ -54,10 +70,12 @@ def run_once(store: Store, settings: Settings, embedder, now: datetime | None = 
         if changes.embeddings:
             store.save_embeddings(changes.embeddings)
         store.apply(changes)
+        naming, cost = name_topics(store, llm, now)
         failed = [k for k, v in status.items() if v.startswith("FAILED")]
-        store.finish_job(run_id, True, fetched, "; ".join(f"{k}: {status[k]}" for k in failed) or None)
+        store.finish_job(run_id, True, fetched, "; ".join(f"{k}: {status[k]}" for k in failed) or None,
+                         cost_usd=cost)
         return {"status": status, "new_topics": len(changes.new_topics),
-                "updated_topics": len(changes.topic_updates), "fetched": fetched}
+                "updated_topics": len(changes.topic_updates), "fetched": fetched, "naming": naming}
     except Exception:
         store.finish_job(run_id, False, fetched, traceback.format_exc()[-2000:])
         raise
@@ -65,7 +83,7 @@ def run_once(store: Store, settings: Settings, embedder, now: datetime | None = 
 
 def report_memory(store: MemoryStore, runs: list[dict]) -> str:
     topics = list(store.topics.values())
-    visible = sorted((t for t in topics if t.visible), key=lambda t: -t.heat_score)
+    visible = sorted((t for t in topics if t.visible and not t.hidden), key=lambda t: -t.heat_score)
     slugs = [t.slug for t in topics]
     pairs = list(store.topic_items)
     lines = ["# Trend Radar Phase 1 dry run", ""]
@@ -112,6 +130,10 @@ def main(argv: list[str] | None = None) -> int:
 
     settings = Settings()
     embedder = MiniLMEmbedder(cache_dir=args.model_cache)
+    llm = pick_llm()
+    if not llm.enabled:
+        log.info("No LLM key (GEMINI_API_KEY); topics keep their rule-based names")
+        llm = None
     if args.dry_run:
         store: Store = MemoryStore()
     else:
@@ -122,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
 
     results = []
     for _ in range(args.runs):
-        results.append(run_once(store, settings, embedder, only=args.only))
+        results.append(run_once(store, settings, embedder, only=args.only, llm=llm))
         log.info("run result: %s", results[-1])
 
     if isinstance(store, MemoryStore):

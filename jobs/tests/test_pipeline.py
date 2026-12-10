@@ -67,3 +67,43 @@ def test_one_failed_fetcher_does_not_stop_the_run(monkeypatch):
     out = run_trends.run_once(store, Settings(), HashEmbedder(), now=NOW)
     assert out["status"]["hn"].startswith("FAILED")
     assert store.job_runs[0]["ok"] is True and "hn" in store.job_runs[0]["error"]
+
+
+def _snapshots(store, tid):
+    return [s for s in store.snapshots if s[0] == tid]
+
+
+def test_topic_that_went_quiet_decays_once(monkeypatch):
+    store = MemoryStore()
+    run(store, monkeypatch, batch(), NOW)
+    fast = next(t for t in store.topics.values() if t.name == "fastthing")
+    assert fast.heat_score > 5
+    later = NOW + timedelta(days=10)
+    run(store, monkeypatch, [mk("hn", "900", "Gardening robots part 2", score=40, hours_ago=-240)], later)
+    fast = store.topics[fast.id]
+    assert (fast.heat_score, fast.status) == (0.0, "fading")
+    assert _snapshots(store, fast.id)[-1] == (fast.id, later, 0.0)
+    n = len(_snapshots(store, fast.id))
+    run(store, monkeypatch, [mk("hn", "901", "Gardening robots part 3", score=40, hours_ago=-243)],
+        later + timedelta(hours=3))
+    assert len(_snapshots(store, fast.id)) == n          # already at 0: no new snapshot every run
+
+
+def test_returning_story_rejoins_its_topic(monkeypatch):
+    store = MemoryStore()
+    run(store, monkeypatch, batch(), NOW)
+    back = [mk("hn", "301", "FastThing 2.0: tiny vector database gets faster",
+               body="https://github.com/acme/fastthing/releases/tag/v2", score=400, comments=90, hours_ago=-238)]
+    r = run(store, monkeypatch, back, NOW + timedelta(days=10))
+    assert r["new_topics"] == 0
+    fast = next(t for t in store.topics.values() if t.name == "fastthing")
+    assert (fast.id, store.by_key[("hn", "301")]) in store.topic_items
+    assert fast.heat_score > 0
+
+
+def test_topics_older_than_lookback_are_not_loaded(monkeypatch):
+    from jobs.store import TOPIC_LOOKBACK_DAYS
+    store = MemoryStore()
+    run(store, monkeypatch, batch(), NOW)
+    state = store.load_state(NOW + timedelta(days=TOPIC_LOOKBACK_DAYS + 1), 8)
+    assert not state.topics and not state.past_items

@@ -12,7 +12,7 @@ on:
         default: live
 
 permissions:
-  contents: write   # dry runs push their report to the dry-run-output branch
+  contents: read   # the dry-run job below overrides this to publish its report
 
 concurrency:
   group: trends
@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   trends:
+    if: ${{ (inputs.mode || 'live') == 'live' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -46,18 +47,18 @@ jobs:
       - run: pip install -r jobs/requirements.txt
 
       - name: Skip live run without a database
-        if: env.MODE == 'live' && env.SUPABASE_DB_URL == ''
+        if: env.SUPABASE_DB_URL == ''
         run: echo "::warning::SUPABASE_DB_URL secret is not set; skipping. Add it under Settings > Secrets > Actions."
 
       - name: Migrate and run (live)
-        if: env.MODE == 'live' && env.SUPABASE_DB_URL != ''
+        if: env.SUPABASE_DB_URL != ''
         run: |
           set -o pipefail
           python scripts/migrate.py 2>&1 | tee run.log
           python -m jobs.run_trends --model-cache ~/.cache/fastembed 2>&1 | tee -a run.log
 
       - name: Explainers for the top trends (free Gemini key; skips without one)
-        if: env.MODE == 'live' && env.SUPABASE_DB_URL != ''
+        if: env.SUPABASE_DB_URL != ''
         run: |
           set -o pipefail
           python -m jobs.run_explain 2>&1 | tee explain.log
@@ -71,14 +72,43 @@ jobs:
           msg=$(grep -v "^ " run.log | grep -iE "error|exception|fatal|failed" | tail -n 8 | cut -c1-400 | sed ':a;N;$!ba;s/\n/%0A/g')
           echo "::error title=trends run failed::${msg:-see log}"
 
+
+  dry-run:
+    if: ${{ inputs.mode == 'dry-run' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write   # pushes the report to the dry-run-output branch
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      GITHUB_TOKEN: ${{ secrets.GH_SEARCH_TOKEN || github.token }}
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      REDDIT_USER_AGENT: ${{ secrets.REDDIT_USER_AGENT || 'trend-radar/0.1' }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+      MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}
+      MODE: ${{ inputs.mode || 'live' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs/requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/fastembed
+          key: fastembed-minilm-l6-v2
+      - run: pip install -r jobs/requirements.txt
+
       - name: Dry run (no database)
-        if: env.MODE == 'dry-run'
         env:
           RAW_DUMP_DIR: raw
         run: python -m jobs.run_trends --dry-run --runs 2 --report report.md --model-cache ~/.cache/fastembed
 
       - name: Publish dry-run report to the dry-run-output branch
-        if: env.MODE == 'dry-run' && always()
+        if: always()
         run: |
           mkdir -p /tmp/out && cp -r report.md raw /tmp/out/ 2>/dev/null || true
           git config user.name "github-actions[bot]"
@@ -89,7 +119,7 @@ jobs:
           git add -A && git commit -qm "dry run ${{ github.run_id }}" && git push -f origin dry-run-output
 
       - uses: actions/upload-artifact@v4
-        if: env.MODE == 'dry-run' && always()
+        if: always()
         with:
           name: dry-run
           path: |

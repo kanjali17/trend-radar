@@ -54,3 +54,22 @@ def test_rerun_creates_no_duplicates(store, monkeypatch):
     assert n_topics == n_slugs == first["new_topics"]
     assert n_items == len(items) and links == linked == n_items
     assert snaps == 2 * n_topics
+
+
+def test_quiet_topic_decays_and_returning_story_rejoins(store, monkeypatch):
+    from jobs.tests.conftest import mk
+    from jobs.tests.test_pipeline import batch, run
+
+    run(store, monkeypatch, batch(), NOW)
+    later = NOW + timedelta(days=10)
+    back = [mk("hn", "301", "FastThing 2.0: tiny vector database gets faster",
+               body="https://github.com/acme/fastthing/releases/tag/v2", score=400, hours_ago=-238)]
+    assert run(store, monkeypatch, back, later)["new_topics"] == 0
+    with store.conn.cursor() as cur:
+        cur.execute("select t.slug from topic_items ti join topics t on t.id = ti.topic_id "
+                    "join items i on i.id = ti.item_id where i.external_id = '301'")
+        assert cur.fetchone() == ("fastthing",)
+        cur.execute("select heat_score, status, (select count(*) from snapshots s where s.topic_id = t.id) "
+                    "from topics t where slug = 'kestrel-8b'")
+        assert cur.fetchone() == (0.0, "fading", 2)
+    store.conn.rollback()
