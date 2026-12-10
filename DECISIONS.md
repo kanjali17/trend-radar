@@ -1,0 +1,43 @@
+# Decisions
+
+A dated log of choices someone might later ask "why?" about. Newest entries go at the bottom. When a decision changes, add a new entry that points back at the old one instead of editing it.
+
+## 2026-12-08: Postgres connection string for the jobs, not the service-role REST key
+
+The jobs connect with `SUPABASE_DB_URL` (session pooler) so each cluster-and-score step commits in one transaction. The web app still reads with the anon key through read-only RLS policies.
+
+## 2026-12-08: Clustering threshold 0.70 and link keys
+
+0.70 came from a sweep over live data (`scripts/tune_cluster.py`). Items that link to the same GitHub repo, arXiv paper or HF model always merge, whatever their text similarity.
+
+## 2026-12-09: Free sources first, paid xAI and X off
+
+Gemini's free tier writes explainers and claim checks, HN comments supply the takes, and breakouts come from HN and Bluesky. The paid xAI X Search and X API code stays in the repo behind its own keys and is off unless those keys are set. Monthly cost is about $0.
+
+## 2026-12-10: Only papers, repos, docs and model cards can back a verdict
+
+An HN or Reddit thread can be the "origin" of a topic, but it is not evidence. A legit-check verdict other than "Too early" needs a row that cites a primary source.
+
+## 2026-12-10: Heat decays with age, and arXiv plus HF papers count as one source
+
+The spec's heat formula let a 3-day-old topic tie a fresh one, and a paper that appears on both arXiv and HF Daily Papers counted as two independent sources. Heat is now divided by `(age_hours + 2) ** 0.3`, arXiv and HF papers share one source family for the multiplier, and paper-only topics get × 0.6. Visibility (`source_count >= 2`) is unchanged.
+
+## 2026-12-10: One citation rule shared by every page
+
+`presentExplainer` and `presentClaimCheck` in `apps/web/lib/citations.ts` decide what a topic or breakout shows. The Radar, the Trend page, the breakout rail and the Breakout page all use them, so a badge can never say "Verified" on one page and "Too early" on another.
+
+## 2026-12-10: LLM names for topics, with rule names as the fallback
+
+Rule-based names gave "theta" and "iDroid". The trends job now asks the free LLM for a name, a one-liner of 90 characters or less, a category and whether the topic is relevant. Off-topic topics are hidden through the `hidden` column and RLS. With no key, or when the LLM is down, rule names stay.
+
+## 2026-12-10: Supabase pg_cron starts the workflows
+
+GitHub's `schedule:` trigger dropped most runs (2 of about 12 trends runs in 36 hours). Vercel's free cron runs once a day at most. Supabase's `pg_cron` and `pg_net` are free and already in the project, so they call `workflow_dispatch` on the same schedules. The token lives in Supabase Vault. GitHub's own schedules stay as a backup. The setup is a script run by the `cron-setup` workflow rather than a migration, so a failure there can never block the jobs.
+
+## 2026-12-10: A Gemini outage is not a failed run
+
+When the LLM is rate-limited or down, the explainer pass stops at the first failure and the job stays green with a warning. The next run picks the topics up. A bad key (HTTP 4xx) still fails the job.
+
+## 2026-12-10: Agents merge their own PRs
+
+Agents merge their own PRs once CI is green and a separate review and QA pass, without asking the owner first. The owner asked for this, following the team rules of the Recall project.
