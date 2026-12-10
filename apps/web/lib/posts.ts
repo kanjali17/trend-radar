@@ -27,3 +27,16 @@ export function engagementLine(it: PostItem): string {
   const views = it.views ? ` · ${fmtNum(it.views)} views` : "";
   return `♥ ${fmtNum(it.likes)} · ↻ ${fmtNum(it.reposts)}${views}`;
 }
+
+/** The post's own words: HN stories show their title (the body starts with the linked URL). */
+export function postText(it: { source?: string | null; title: string | null; body: string | null }): string {
+  if (it.source === "hn") return it.title ?? "";
+  return (it.body ?? it.title ?? "").split("\n")[0];
+}
+
+/** Links the post points to (HN: the story URL; Bluesky/X: links appended to the body). */
+export function postLinks(it: { body: string | null }): string[] {
+  return (it.body ?? "").split("\n").slice(1).filter((l) => /^https?:\/\//.test(l.trim())).map((l) => l.trim())
+    .concat(/^https?:\/\//.test((it.body ?? "").split("\n")[0]) ? [(it.body ?? "").split("\n")[0].trim()] : [])
+    .filter((v, i, a) => a.indexOf(v) === i);
+}

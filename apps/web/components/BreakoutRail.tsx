@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { VerdictBadge } from "./ui";
 import type { BreakoutCard } from "@/lib/types";
-import { audienceLine, engagementLine, handleOf, siteName } from "@/lib/posts";
+import { audienceLine, engagementLine, handleOf, postText, siteName } from "@/lib/posts";
 
 function initials(name: string | null) {
   return (name ?? "?").replace(/^@/, "").slice(0, 2).toUpperCase();
@@ -22,7 +22,7 @@ export function BreakoutCardView({ b, wide }: { b: BreakoutCard; wide?: boolean 
         </div>
         <a href={it.url} target="_blank" rel="noopener noreferrer" className="relative z-10 ml-auto text-[11px] text-[#8fb2ff] hover:underline">Open on {siteName(it)} ↗</a>
       </div>
-      <p className="line-clamp-2 text-[12.5px] leading-snug">{(it.body ?? it.title ?? "").split("\n")[0]}</p>
+      <p className="line-clamp-2 text-[12.5px] leading-snug">{postText(it)}</p>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-muted">{engagementLine(it)}</span>
         <VerdictBadge v={b.verdict ?? "unverified"} small />

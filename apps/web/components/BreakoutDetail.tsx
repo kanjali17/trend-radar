@@ -3,7 +3,7 @@ import { VerdictBadge } from "./ui";
 import { Chips } from "./Cite";
 import { fmtDate, hostOf, timeAgo } from "@/lib/format";
 import type { BreakoutDetail } from "@/lib/data";
-import { audienceLine, engagementLine, handleOf, siteName } from "@/lib/posts";
+import { audienceLine, engagementLine, handleOf, postLinks, siteName } from "@/lib/posts";
 
 const ICON: Record<string, [string, string]> = {
   ok: ["✓", "bg-green/15 text-green"], warn: ["!", "bg-amber/15 text-amber"], false: ["✕", "bg-red/15 text-red"],
@@ -38,7 +38,18 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
         {deleted ? (
           <p className="mt-4 text-sm text-amber">Post no longer available (captured {fmtDate(b.detected_at)})</p>
         ) : (
-          <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">{it.body ?? it.title}</p>
+          <>
+            <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">
+              {it.source === "hn" ? it.title : (it.body ?? it.title ?? "").split("\n").filter((l) => !/^https?:\/\//.test(l.trim())).join("\n")}
+            </p>
+            {postLinks(it).length > 0 && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {postLinks(it).map((u) => (
+                  <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="truncate rounded-md bg-card2 px-2 py-1 text-[12px] text-[#8fb2ff] hover:underline">{hostOf(u)} ↗</a>
+                ))}
+              </div>
+            )}
+          </>
         )}
         <div className="mt-3 text-[12.5px] text-muted">{engagementLine(it)}</div>
       </div>
