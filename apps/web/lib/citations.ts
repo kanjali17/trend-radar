@@ -24,7 +24,13 @@ export function numberSources<S extends Pick<Source, "id" | "kind">>(sources: S[
 }
 
 /** Models sometimes copy the numbering into prose ("... than Adam [1, 2]."); the UI renders its own chips. */
-export const stripInlineCites = (text: string) => text.replace(/\s*\[\d+(?:\s*[,;–-]\s*\d+)*\]/g, "").trim();
+export const stripInlineCites = (text: string) => text.replace(/(?:^\s*|\s+)(?:\[\d{1,2}(?:\s*[,;–-]\s*\d{1,2})*\])+(?=[\s.,;:!?)]|$)/g, "").trim();
+
+/** Strip copied numbers from claim and finding, and drop rows left with nothing to say. */
+function cleanRows<R extends { claim: string; finding: string }>(rows: R[]): R[] {
+  return rows.map((r) => ({ ...r, claim: stripInlineCites(r.claim ?? ""), finding: stripInlineCites(r.finding ?? "") }))
+    .filter((r) => r.claim && r.finding);
+}
 
 /** True when there is at least one id and every id is a numbered source. Missing or null ids (old rows) are uncited. */
 export const isCited = (ids: number[] | null | undefined, num: CiteNumbers): ids is number[] =>
@@ -48,12 +54,12 @@ export function sourced(ex: Explainer | null, num: CiteNumbers) {
   return {
     summary: cited(ex?.summary ?? null),
     eli5: cited(ex?.eli5 ?? null),
-    legit: (ex?.legit_rows ?? []).filter((r: LegitRow) => valid(r.source_ids, num))
-      .map((r: LegitRow) => ({ ...r, claim: stripInlineCites(r.claim), finding: stripInlineCites(r.finding) })),
+    legit: cleanRows((ex?.legit_rows ?? []).filter((r: LegitRow) => valid(r.source_ids, num))),
     takes: (ex?.takes ?? []).filter((t: Take) => t.text && num[t.source_id]),
-    timeline: (ex?.timeline ?? []).filter((e: TimelineEvent) => num[e.source_id]),
+    timeline: (ex?.timeline ?? []).filter((e: TimelineEvent) => num[e.source_id])
+      .map((e: TimelineEvent) => ({ ...e, event: stripInlineCites(e.event ?? "") })).filter((e: TimelineEvent) => e.event),
     glossary: (ex?.glossary ?? []).filter((g: GlossaryTerm) => g.term && g.definition && valid(g.source_ids, num))
-      .map((g: GlossaryTerm) => ({ ...g, definition: stripInlineCites(g.definition) })),
+      .map((g: GlossaryTerm) => ({ ...g, definition: stripInlineCites(g.definition) })).filter((g: GlossaryTerm) => g.definition),
   };
 }
 
@@ -134,8 +140,7 @@ type ClaimFields = Pick<BreakoutCard, "claim_rows" | "verdict"> &
  * shown only when it is cited.
  */
 export function presentClaimCheck(b: ClaimFields, num: CiteNumbers) {
-  const rows = (b.claim_rows ?? []).filter((r) => valid(r.source_ids, num))
-    .map((r) => ({ ...r, claim: stripInlineCites(r.claim), finding: stripInlineCites(r.finding) }));
+  const rows = cleanRows((b.claim_rows ?? []).filter((r) => valid(r.source_ids, num)));
   const verdict: ClaimVerdict =
     rows.length > 0 && b.verdict && CLAIM_VERDICTS.includes(b.verdict) ? b.verdict : "unverified";
   const summary = citedText(b.claim_summary, b.claim_summary_source_ids, num);

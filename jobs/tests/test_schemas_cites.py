@@ -5,6 +5,14 @@ def test_strip_inline_cites_removes_bracketed_numbers_only():
     assert strip_inline_cites("Faster than Adam [1, 2].") == "Faster than Adam."
     assert strip_inline_cites("Works on GPUs [3][4] and CPUs [1–2].") == "Works on GPUs and CPUs."
     assert strip_inline_cites("Uses x[i] arrays and [beta] flags") == "Uses x[i] arrays and [beta] flags"
+    assert strip_inline_cites("Uses arr[0] and Tensor[3, 4] in [2024]") == "Uses arr[0] and Tensor[3, 4] in [2024]"
+
+
+def test_rows_left_empty_are_dropped():
+    from jobs.schemas import Row
+    import pytest
+    with pytest.raises(ValueError):
+        Row.model_validate({"claim": "[1]", "finding": "x", "source_ids": [1]})
 
 
 def test_explainer_and_claimcheck_text_fields_are_cleaned():

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { VerdictBadge } from "./ui";
 import { Chips } from "./Cite";
 import { fmtDate, hostOf } from "@/lib/format";
+import { stripInlineCites } from "@/lib/citations";
 import { TimeAgo } from "./TimeAgo";
 import type { BreakoutDetail } from "@/lib/data";
 import { audienceLine, engagementLine, handleOf, postLinks, siteName } from "@/lib/posts";
@@ -121,7 +122,8 @@ function parseContext(raw: string | null, num: Record<number, number>) {
   if (!raw) return null;
   try {
     const c = JSON.parse(raw) as { text?: string; source_ids?: number[] };
-    if (c.text && c.source_ids?.length && c.source_ids.every((id) => num[id])) return { text: c.text, source_ids: c.source_ids };
+    const text = c.text ? stripInlineCites(c.text) : "";
+    if (text && c.source_ids?.length && c.source_ids.every((id) => num[id])) return { text, source_ids: c.source_ids };
   } catch {}
   return null;
 }

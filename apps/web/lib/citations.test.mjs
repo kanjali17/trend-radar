@@ -164,6 +164,7 @@ test("stripInlineCites removes copied citation numbers but keeps other brackets"
   assert.equal(stripInlineCites("Faster than Adam [1, 2]."), "Faster than Adam.");
   assert.equal(stripInlineCites("GPUs [3][4] and CPUs [1–2]."), "GPUs and CPUs.");
   assert.equal(stripInlineCites("x[i] and [beta]"), "x[i] and [beta]");
+  assert.equal(stripInlineCites("Uses arr[0] and Tensor[3, 4] in [2024]"), "Uses arr[0] and Tensor[3, 4] in [2024]");
   assert.deepEqual(citedText("Narrow audience [1].", [10], num), { text: "Narrow audience.", ids: [10] });
   assert.deepEqual(citedText(" [1] ", [10], num), { text: null, ids: [] });
 });
