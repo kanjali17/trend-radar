@@ -1,7 +1,7 @@
 // Keep this module free of runtime imports (type-only imports are fine): the unit tests load it
 // directly with Node's type stripping, which cannot resolve extensionless relative imports.
 import type {
-  Action, BreakoutCard, ClaimVerdict, Cited, Explainer, LegitRow, Source, Take, TimelineEvent, Verdict,
+  Action, BreakoutCard, ClaimVerdict, Cited, Explainer, GlossaryTerm, LegitRow, Source, Take, TimelineEvent, Verdict,
 } from "./types";
 
 export const GROUPS: { kind: Source["kind"]; label: string }[] = [
@@ -23,8 +23,18 @@ export function numberSources<S extends Pick<Source, "id" | "kind">>(sources: S[
   return { ordered, num };
 }
 
-const valid = (ids: number[] | undefined, num: CiteNumbers) =>
+/** True when there is at least one id and every id is a numbered source. Missing or null ids (old rows) are uncited. */
+export const isCited = (ids: number[] | null | undefined, num: CiteNumbers): ids is number[] =>
   Array.isArray(ids) && ids.length > 0 && ids.every((id) => num[id]);
+const valid = isCited;
+
+/**
+ * A generated one-liner (affects, Skip reason, claim summary) with the ids that back it, or
+ * `{ text: null, ids: [] }` when it is blank or not fully cited. Render `ids` as citation chips.
+ */
+export function citedText(text: string | null | undefined, ids: number[] | null | undefined, num: CiteNumbers) {
+  return text?.trim() && isCited(ids, num) ? { text, ids } : { text: null, ids: [] as number[] };
+}
 
 /** Keep only cited elements whose sources all exist. */
 export function sourced(ex: Explainer | null, num: CiteNumbers) {
@@ -35,6 +45,7 @@ export function sourced(ex: Explainer | null, num: CiteNumbers) {
     legit: (ex?.legit_rows ?? []).filter((r: LegitRow) => valid(r.source_ids, num)),
     takes: (ex?.takes ?? []).filter((t: Take) => t.text && num[t.source_id]),
     timeline: (ex?.timeline ?? []).filter((e: TimelineEvent) => num[e.source_id]),
+    glossary: (ex?.glossary ?? []).filter((g: GlossaryTerm) => g.term && g.definition && valid(g.source_ids, num)),
   };
 }
 
@@ -63,12 +74,19 @@ export function presentExplainer(ex: Explainer | null, num: CiteNumbers) {
   const s = sourced(ex, num);
   const verdict: Verdict =
     s.legit.length > 0 && ex?.legit_verdict && VERDICTS.includes(ex.legit_verdict) ? ex.legit_verdict : "too_early";
+  const affects = citedText(ex?.affects, ex?.affects_source_ids, num);
+  // A Skip whose reason is uncited loses the reason, and shownAction then drops the Skip itself.
+  const reason = citedText(ex?.action_reason, ex?.action_source_ids, num);
   return {
     ...s,
     verdict,
     confidence: s.legit.length > 0 ? ex?.legit_confidence ?? null : null,
-    action: shownAction(ex, s.summary.length > 0),
+    action: shownAction(ex && { ...ex, action_reason: reason.text }, s.summary.length > 0),
     topTake: s.takes.find((k) => k.side === "bull") ?? s.takes[0] ?? null,
+    affects: affects.text,
+    affectsIds: affects.ids,
+    actionReason: reason.text,
+    actionReasonIds: reason.ids,
   };
 }
 
@@ -86,23 +104,33 @@ export function normalizeExplainer(ex: Explainer | null, num: CiteNumbers): Expl
     legit_rows: p.legit,
     takes: p.takes,
     timeline: p.timeline,
+    glossary: p.glossary,
     legit_verdict: p.verdict,
     legit_confidence: p.confidence,
     action: p.action,
+    affects: p.affects,
+    affects_source_ids: p.affectsIds,
+    action_reason: p.actionReason,
+    action_source_ids: p.actionReasonIds,
   };
 }
 
 const CLAIM_VERDICTS: readonly ClaimVerdict[] = ["checks_out", "overstated", "unverified", "false"];
 
+type ClaimFields = Pick<BreakoutCard, "claim_rows" | "verdict"> &
+  Partial<Pick<BreakoutCard, "claim_summary" | "claim_summary_source_ids">>;
+
 /**
  * The single rule for a breakout's claim check, used by the rail and the Breakout page: keep claim
- * rows whose sources all exist; with none left the verdict is "unverified".
+ * rows whose sources all exist; with none left the verdict is "unverified". The claim summary is
+ * shown only when it is cited.
  */
-export function presentClaimCheck(b: Pick<BreakoutCard, "claim_rows" | "verdict">, num: CiteNumbers) {
+export function presentClaimCheck(b: ClaimFields, num: CiteNumbers) {
   const rows = (b.claim_rows ?? []).filter((r) => valid(r.source_ids, num));
   const verdict: ClaimVerdict =
     rows.length > 0 && b.verdict && CLAIM_VERDICTS.includes(b.verdict) ? b.verdict : "unverified";
-  return { rows, verdict };
+  const summary = citedText(b.claim_summary, b.claim_summary_source_ids, num);
+  return { rows, verdict, claimSummary: summary.text, claimSummaryIds: summary.ids };
 }
 
 /** Citation numbers for a breakout's sources, in the order given (the Breakout page orders by id). */

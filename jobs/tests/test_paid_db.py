@@ -51,7 +51,9 @@ EXPLAINER = json.dumps({
     "legit_verdict": "verified", "legit_confidence": "medium",
     "legit_rows": [{"claim": "Works", "finding": "Paper shows it", "status": "ok", "source_ids": [1]}],
     "timeline": [{"date": "2026-12-01", "event": "Released", "source_id": 1}],
-    "glossary": [{"term": "ASR", "definition": "Speech to text"}],
+    "glossary": [{"term": "ASR", "definition": "Speech to text", "source_ids": [1]},
+                 {"term": "WER", "definition": "Uncited"}],
+    "affects": "Speech app devs", "affects_source_ids": [1],
     "action": "read", "action_url": "https://made.up/", "interest_tags": ["research"],
 })
 
@@ -71,8 +73,9 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     res = explain.run(conn, FakeXAI(EXPLAINER), Budget(0, 85), now=NOW)
     assert res["explained"] and not res["failed"]
     with conn.cursor() as cur:
-        cur.execute("select topic_id, summary, action, legit_verdict from explainers limit 1")
-        tid, summary, action, verdict = cur.fetchone()
+        cur.execute("select topic_id, summary, action, legit_verdict, affects, affects_source_ids, glossary, "
+                    "action_source_ids from explainers limit 1")
+        tid, summary, action, verdict, affects, affects_ids, glossary, action_ids = cur.fetchone()
         cur.execute("select id from sources where topic_id = %s order by id", (tid,))
         src_ids = [r[0] for r in cur.fetchall()]
         cur.execute("select verdict from verdict_log where topic_id = %s", (tid,))
@@ -81,6 +84,20 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     assert all(i in src_ids for s in summary for i in s["source_ids"])
     assert action == "read"                         # made-up action_url falls back to the primary source
     assert logged == (verdict,)                     # first verdict logged, too_early included
+    assert affects == "Speech app devs" and len(affects_ids) == 1 and affects_ids[0] in src_ids
+    assert [(g["term"], g["source_ids"][0] in src_ids) for g in glossary] == [("ASR", True)]
+    assert action_ids == []                         # written as '{}', never null, so no backfill loop
+
+    # ---- explainers saved before the cited fields existed are regenerated (within the top-N cap)
+    with conn.cursor() as cur:
+        cur.execute("update explainers set affects_source_ids = null, generated_at = %s", (NOW,))
+    conn.commit()
+    assert tid in {t["id"] for t in explain.pick_topics(conn, NOW)}
+    monkeypatch.setattr(explain, "TOP_N", 0)            # the backfill obeys the top-N cap
+    assert explain.pick_topics(conn, NOW) == []
+    monkeypatch.setattr(explain, "TOP_N", 10)
+    assert not explain.run(conn, FakeXAI(EXPLAINER), Budget(0, 85), now=NOW)["failed"]
+    assert tid not in {t["id"] for t in explain.pick_topics(conn, NOW)}
 
     # ---- scorecard: pretend the topics are 30 days old
     with conn.cursor() as cur:
@@ -103,7 +120,7 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
                   "entities": {"urls": [{"expanded_url": "https://github.com/small/model"}]}}],
         "includes": {"users": [{"id": "7", "username": "small_dev", "public_metrics": {"followers_count": 1800}}]},
     }
-    cc = json.dumps({"claim_summary": "A 3B model", "verdict": "checks_out",
+    cc = json.dumps({"claim_summary": "A 3B model", "claim_summary_source_ids": [1, 2], "verdict": "checks_out",
                      "claim_rows": [{"claim": "3B", "finding": "README says 3B", "status": "ok", "source_ids": [2]}],
                      "context": {"text": "Small lab.", "source_ids": [1, 2]}})
     monkeypatch.setenv("SUPABASE_DB_URL", DSN)
@@ -132,7 +149,22 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     conn.commit()
     assert run_breakouts.main() == 0
     with conn.cursor() as cur:
-        cur.execute("select claim_summary, verdict from breakouts")
-        assert cur.fetchone() == ("A 3B model", "checks_out")
+        cur.execute("select claim_summary, verdict, claim_summary_source_ids from breakouts")
+        summary, verdict, cs_ids = cur.fetchone()
+        assert (summary, verdict) == ("A 3B model", "checks_out")
+        cur.execute("select id from sources where breakout_id is not null order by id")
+        assert cs_ids == [r[0] for r in cur.fetchall()][:2]
+
+    # ---- an uncited claim summary is dropped; the post's own title, citing the post, stands in
+    monkeypatch.setattr(run_breakouts, "pick_llm", lambda: FakeXAI(json.dumps({**json.loads(cc), "claim_summary_source_ids": []})))
+    with conn.cursor() as cur:
+        cur.execute("update breakouts set claim_summary = null")
+    conn.commit()
+    assert run_breakouts.main() == 0
+    with conn.cursor() as cur:
+        cur.execute("select b.claim_summary, b.claim_summary_source_ids, i.title from breakouts b join items i on i.id = b.item_id")
+        summary, cs_ids, title = cur.fetchone()
+        cur.execute("select min(id) from sources where breakout_id is not null")
+        assert summary == title[:200] != "A 3B model" and cs_ids == [cur.fetchone()[0]]
         cur.execute("select count(*) from sources where breakout_id is not null")
         assert cur.fetchone()[0] == len(srcs)       # old sources replaced, not duplicated

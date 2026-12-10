@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
-import { normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer } from "./citations";
+import {
+  citedText, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
+} from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 
 const TOPIC_COLS =
@@ -80,7 +82,8 @@ export async function getRadar(): Promise<RadarData> {
 }
 
 /** Explainer columns the Radar needs to apply the same citation rule as the Trend page. */
-const RADAR_EXPLAINER_COLS = "topic_id,summary,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,takes,glossary";
+const RADAR_EXPLAINER_COLS =
+  "topic_id,summary,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
 
 async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
   // Heat-0 topics are dead weight: never list them.
@@ -119,7 +122,7 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
       legit: p.verdict,
       action: p.action,
       topTake: p.topTake,
-      glossaryTerms: (ex?.glossary ?? []).map((g) => g.term),
+      glossaryTerms: p.glossary.map((g) => g.term),
     };
   });
   return {
@@ -131,7 +134,7 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
 }
 
 const BREAKOUT_COLS =
-  "id,breakout_ratio,verdict,claim_summary,context,claim_rows,hourly_engagement,topic_id,detected_at," +
+  "id,breakout_ratio,verdict,claim_summary,claim_summary_source_ids,context,claim_rows,hourly_engagement,topic_id,detected_at," +
   "item:items(source,url,title,body,author,author_followers,likes,reposts,views,score,comments,posted_at)";
 
 export async function getBreakouts(): Promise<BreakoutCard[]> {
@@ -156,11 +159,14 @@ export async function getBreakouts(): Promise<BreakoutCard[]> {
 
 /**
  * Apply the Breakout page's rule (lib/citations.ts presentClaimCheck): keep only claim rows whose
- * sources exist, and downgrade the verdict to "unverified" when none survive.
+ * sources exist, downgrade the verdict to "unverified" when none survive, and drop an uncited
+ * claim summary.
  */
 function withClaimCheck(b: BreakoutCard, sources: Pick<Source, "id">[]): BreakoutCard {
-  const { rows: claim_rows, verdict } = presentClaimCheck(b, numberInOrder(sources));
-  return { ...b, claim_rows, verdict };
+  const p = presentClaimCheck(b, numberInOrder(sources));
+  return {
+    ...b, claim_rows: p.rows, verdict: p.verdict, claim_summary: p.claimSummary, claim_summary_source_ids: p.claimSummaryIds,
+  };
 }
 
 export interface TopicDetail {
@@ -243,7 +249,7 @@ export interface Review {
   evidence_url: string | null;
   reviewed_at: string;
   topic: { slug: string; name: string } | null;
-  breakout: { id: number; claim_summary: string | null } | null;
+  breakout: { id: number; claim_summary: string | null; claim_summary_source_ids?: number[] | null } | null;
 }
 
 export async function getScorecard(): Promise<{ configured: boolean; error?: boolean; reviews: Review[]; firstRun: string | null }> {
@@ -254,14 +260,15 @@ export async function getScorecard(): Promise<{ configured: boolean; error?: boo
   if (!supa) return { configured: false, reviews: [], firstRun: null };
   const [rev, first] = await Promise.all([
     supa.from("verdict_reviews")
-      .select("id,verdict_then,outcome_now,evidence,evidence_url,reviewed_at,topic:topics(slug,name),breakout:breakouts(id,claim_summary)")
+      .select("id,verdict_then,outcome_now,evidence,evidence_url,reviewed_at,topic:topics(slug,name)," +
+        "breakout:breakouts(id,claim_summary,claim_summary_source_ids)")
       .gte("reviewed_at", daysAgo(35)).order("reviewed_at", { ascending: false }),
     supa.from("job_runs").select("started_at").eq("job", "trends").order("started_at").limit(1),
   ]);
   try {
     return {
       configured: true,
-      reviews: rows<Review>(rev, "verdict_reviews"),
+      reviews: await withCitedClaims(supa, rows<Review>(rev, "verdict_reviews")),
       firstRun: rows<{ started_at: string | null }>(first, "first job run")[0]?.started_at ?? null,
     };
   } catch (err) {
@@ -270,6 +277,21 @@ export async function getScorecard(): Promise<{ configured: boolean; error?: boo
     cacheLife("seconds"); // shortest cacheLife wins: an outage is not cached for hours
     return { configured: true, error: true, reviews: [], firstRun: null };
   }
+}
+
+/** Null out breakout claim summaries whose source ids are missing or not stored for that breakout. */
+async function withCitedClaims(supa: NonNullable<ReturnType<typeof db>>, reviews: Review[]): Promise<Review[]> {
+  const ids = [...new Set(reviews.flatMap((r) => (r.breakout ? [r.breakout.id] : [])))];
+  if (!ids.length) return reviews;
+  const srcs = rows<Pick<Source, "id" | "breakout_id">>(
+    await supa.from("sources").select("id,breakout_id").in("breakout_id", ids).order("id"), "scorecard breakout sources");
+  const srcBy = groupBy(srcs, (s) => s.breakout_id);
+  return reviews.map((r) => {
+    if (!r.breakout) return r;
+    const num = numberInOrder(srcBy.get(r.breakout.id) ?? []);
+    const { text, ids: cited } = citedText(r.breakout.claim_summary, r.breakout.claim_summary_source_ids, num);
+    return { ...r, breakout: { ...r.breakout, claim_summary: text, claim_summary_source_ids: cited } };
+  });
 }
 
 export async function getLastUpdated(): Promise<string | null> {

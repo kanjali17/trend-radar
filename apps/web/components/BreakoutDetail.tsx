@@ -75,7 +75,7 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
         <h2 className="sec mb-3">Claim check</h2>
         <div className="mb-3 flex items-center gap-3"><VerdictBadge v={verdict} /></div>
         {rows.length === 0 ? (
-          <p className="text-sm text-muted">Unverified: no proof or paper linked{b.claim_summary ? `. The claim: “${b.claim_summary}”` : "."}</p>
+          <p className="text-sm text-muted">Unverified: no proof or paper linked{b.claim_summary ? <>. The claim: “{b.claim_summary}”<Chips ids={b.claim_summary_source_ids ?? []} num={num} /></> : "."}</p>
         ) : (
           <div className="flex flex-col gap-2">
             {rows.map((r, i) => (

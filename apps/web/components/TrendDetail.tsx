@@ -61,7 +61,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
         <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
-        <span className="ml-auto"><FollowButton slug={topic.slug} /></span>
+        <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.heat_score} legit={verdict} /></span>
       </div>
 
       <Section title="What is it?">
@@ -74,12 +74,12 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
 
       {ex?.action && (
         <Section title="Should I care?">
-          {ex.affects && <p className="mb-3 text-sm text-ink2"><span className="text-muted">Matters to:</span> {ex.affects}</p>}
+          {ex.affects && <p className="mb-3 text-sm text-ink2"><span className="text-muted">Matters to:</span> {ex.affects}<Chips ids={ex.affects_source_ids ?? []} num={num} /></p>}
           <div className="card flex flex-wrap items-center gap-4 p-4">
             <ActionChip a={ex.action} />
             <div className="min-w-0 flex-1 text-sm">
               {ex.action === "skip" ? (
-                <span className="text-ink2">{ex.action_reason}</span>
+                <span className="text-ink2">{ex.action_reason}<Chips ids={ex.action_source_ids ?? []} num={num} /></span>
               ) : (
                 <><span className="font-semibold">{ex.action_label}</span>{ex.action_meta && <span className="text-muted"> · {ex.action_meta}</span>}</>
               )}
@@ -197,7 +197,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         </Section>
       )}
 
-      {glossary.length > 0 && <Section title="Glossary"><GlossaryList glossary={glossary} topic={ref} area={area} /></Section>}
+      {glossary.length > 0 && <Section title="Glossary"><GlossaryList glossary={glossary} topic={ref} area={area} num={num} /></Section>}
 
       {(d.related.length > 0 || d.breakouts.length > 0) && (
         <Section title="Related">

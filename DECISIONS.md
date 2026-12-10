@@ -41,3 +41,15 @@ When the LLM is rate-limited or down, the explainer pass stops at the first fail
 ## 2026-12-10: Agents merge their own PRs
 
 Agents merge their own PRs once CI is green and a separate review and QA pass, without asking the owner first. The owner asked for this, following the team rules of the Recall project.
+
+## 2026-12-10: "Matters to", the Skip reason, glossary definitions and claim summaries cite sources
+
+These four generated fields were shown with no citation, which broke the hard rule that every generated sentence cites a stored source. They now carry source ids end to end: `explainers.affects_source_ids`, `explainers.action_source_ids` (backs the Skip reason), a `source_ids` array on each glossary term, and `breakouts.claim_summary_source_ids` (migration 0008). The jobs drop any of them whose ids are not all stored sources, and a Skip whose reason is dropped loses the action. The web app applies the same rule in `lib/citations.ts`, and rows written before 0008 (null or missing ids) count as uncited, so they are hidden rather than shown bare. The explainer job regenerates those old explainers within its usual top-10 cap, picking them by `affects_source_ids is null`; new rows always write an array, never null. A claim summary that falls back to the post's own title cites the post.
+
+## 2026-12-10: A daily brief page and an RSS feed instead of email
+
+`/brief` shows the top 5 cited trends grouped by category, and `/feed.xml` carries the top 10 (`?category=` filters). Both read the same `presentExplainer` output as the Trend page, so a sentence with no stored source never reaches the brief or the feed. RSS needs no accounts, which keeps v1 inside the "no accounts" rule while still giving people a reason to come back daily.
+
+## 2026-12-10: "Since your last visit" uses a 1-hour gap, and follow badges a 15-point heat change
+
+A visit counts as new after more than 1 hour away, so reloading during a session never resets the comparison. A followed topic gets a badge when its heat moved more than 15 points (the same threshold that triggers a new explainer) or its verdict changed. Everything stays in localStorage, and nothing renders on the server, so there are no hydration mismatches.
