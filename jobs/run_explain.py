@@ -40,7 +40,10 @@ def main() -> int:
     except Exception as exc:
         store.finish_job(run_id, False, 0, repr(exc)[:2000], budget.spent)
         raise
-    ok = bool(result["explained"]) or not result["failed"]
+    unavailable = bool(result["failed"]) and all(explain.llm_unavailable(f) for f in result["failed"])
+    if unavailable:
+        log.warning("LLM rate-limited or down; explainers will be retried next run")
+    ok = bool(result["explained"]) or not result["failed"] or unavailable
     store.finish_job(run_id, ok, len(result["explained"]), "; ".join(result["failed"]) or None, budget.spent)
     print(json.dumps(result, indent=2))
     return 0 if ok else 1

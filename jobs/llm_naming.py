@@ -193,7 +193,7 @@ def run(store, llm, budget: Budget, now: datetime, cap: int | None = None,
             log.warning("naming call failed for %s: %s", slug, exc)
             result["calls"] += 1
             errors += 1
-            if errors >= 2:
+            if errors >= 2 or "rate-limited" in str(exc):
                 break
             continue
         result["calls"] += used

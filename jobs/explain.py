@@ -324,4 +324,11 @@ def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | 
             conn.rollback()
             log.exception("explainer failed for %s", topic["slug"])
             failed.append(f"{topic['slug']}: {exc}"[:200])
+            if llm_unavailable(exc):     # the free tier is overloaded: retrying each topic only burns minutes
+                break
     return {"explained": done, "failed": failed, "cost_usd": round(budget.spent, 4)}
+
+
+def llm_unavailable(exc: BaseException | str) -> bool:
+    """The LLM provider was rate-limited or down: an outside condition, not a broken key or bad output."""
+    return "rate-limited" in str(exc)
