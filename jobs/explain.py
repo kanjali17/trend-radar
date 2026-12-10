@@ -224,7 +224,7 @@ def pick_topics(conn, now: datetime) -> list[dict]:
              (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
               order by s.taken_at desc limit 1) as heat_then
       from topics t left join explainers e on e.topic_id = t.id
-      where t.source_count >= 2 order by t.heat_score desc limit %s)
+      where t.source_count >= 2 and not t.hidden order by t.heat_score desc limit %s)
     select id, slug, name, one_liner, category from ranked
     where generated_at is null
        or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
