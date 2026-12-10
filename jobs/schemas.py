@@ -27,9 +27,31 @@ def _id_list(v):
 SourceIds = Annotated[list[int], BeforeValidator(_id_list)]
 
 
+# Models sometimes copy the numbering into the prose ("... faster than Adam [1, 2]."). The UI adds its own chips.
+# Only " [n]" groups after a space and before punctuation or the end, so arr[0], [2024] and "[beta]" survive.
+_INLINE_CITE = re.compile(r"(?:^\s*|\s+)(?:\[\d{1,2}(?:\s*[,;–-]\s*\d{1,2})*\])+(?=[\s.,;:!?)]|$)")
+
+
+def strip_inline_cites(text: str) -> str:
+    return _INLINE_CITE.sub("", text).strip()
+
+
+def _required_clean(v: str) -> str:
+    """For required text: strip copied citation numbers, and reject what is left empty so the element is dropped."""
+    v = strip_inline_cites(v)
+    if not v:
+        raise ValueError("empty after removing citation numbers")
+    return v
+
+
 class CitedText(BaseModel):
     text: str
     source_ids: list[int] = Field(default_factory=list)
+
+    @field_validator("text")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return _required_clean(v)
 
 
 class Row(BaseModel):
@@ -37,6 +59,11 @@ class Row(BaseModel):
     finding: str
     status: Literal["ok", "warn", "false"] = "warn"
     source_ids: list[int] = Field(default_factory=list)
+
+    @field_validator("claim", "finding")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return _required_clean(v)
 
 
 class TakeOut(BaseModel):
@@ -52,6 +79,11 @@ class Event(BaseModel):
     event: str
     source_id: int
 
+    @field_validator("event")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return _required_clean(v)
+
     @field_validator("date")
     @classmethod
     def iso_date(cls, v: str) -> str:
@@ -64,6 +96,11 @@ class Term(BaseModel):
     term: str
     definition: str
     source_ids: SourceIds = Field(default_factory=list)
+
+    @field_validator("definition")
+    @classmethod
+    def _no_inline_cites(cls, v: str) -> str:
+        return _required_clean(v)
 
 
 class ExplainerOut(BaseModel):
@@ -85,6 +122,11 @@ class ExplainerOut(BaseModel):
     glossary: list[Term] = Field(default_factory=list)
     interest_tags: list[str] = Field(default_factory=list)
 
+    @field_validator("affects", "action_reason")
+    @classmethod
+    def _no_inline_cites(cls, v: str | None) -> str | None:
+        return (strip_inline_cites(v) or None) if v else v
+
 
 class ClaimCheckOut(BaseModel):
     claim_summary: str | None = None
@@ -92,6 +134,11 @@ class ClaimCheckOut(BaseModel):
     claim_rows: list[Row] = Field(default_factory=list)
     verdict: Literal["checks_out", "overstated", "unverified", "false"] = "unverified"
     context: CitedText | None = None
+
+    @field_validator("claim_summary")
+    @classmethod
+    def _no_inline_cites(cls, v: str | None) -> str | None:
+        return (strip_inline_cites(v) or None) if v else v
 
 
 def _lenient(model, data: dict, list_fields: list[str]):
