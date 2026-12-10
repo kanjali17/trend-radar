@@ -125,21 +125,26 @@ X API (about $15-45/mo). If enabled, every paid call checks month-to-date spend 
 
 ## Reliable scheduling
 
-GitHub's `schedule:` trigger is best-effort: runs are often delayed or dropped, especially on the hour. Every workflow
-also has `workflow_dispatch`, so a free external cron can trigger them reliably:
+GitHub's `schedule:` trigger is best-effort: runs are often delayed or dropped. So Supabase's own scheduler
+(`pg_cron` + `pg_net`, free on every plan) also fires each workflow through `workflow_dispatch`:
 
-1. Create a fine-grained personal access token (GitHub → Settings → Developer settings) limited to this one
-   repository, with **Actions: Read and write** and nothing else.
-2. In [cron-job.org](https://cron-job.org) (free) create a job per workflow:
-   - URL: `https://api.github.com/repos/<owner>/<repo>/actions/workflows/breakouts.yml/dispatches`
-     (use `trends.yml` or `scorecard.yml` for the others)
-   - Method `POST`, body `{"ref":"main"}`
-   - Headers: `Authorization: Bearer <token>`, `Accept: application/vnd.github+json`, `Content-Type: application/json`
-   - Schedule: hourly for breakouts, every 3 hours for trends, weekly for scorecard. Success is HTTP 204.
-3. For trends, pass `{"ref":"main","inputs":{"mode":"live"}}` if you want to be explicit; the default is live.
+| Job | pg_cron name | Schedule (UTC) |
+|---|---|---|
+| trends | `trends-dispatch` | `15 */3 * * *` |
+| breakouts | `breakouts-dispatch` | `40 * * * *` |
+| scorecard | `scorecard-dispatch` | `30 6 * * 1` |
 
-Keep the built-in `schedule:` entries as a fallback. Workflows use concurrency groups, so an overlapping run queues
-rather than doubling up, and `scripts/migrate.py` takes a Postgres advisory lock so concurrent workflows can't race.
+Setup, once:
+1. Create a fine-grained personal access token (GitHub → Settings → Developer settings → Fine-grained tokens)
+   for this repository only, with **Actions: Read and write** and nothing else.
+2. Save it as the Actions secret `GH_DISPATCH_TOKEN`.
+3. Run the **cron-setup** workflow. It installs the schedules (`scripts/setup_cron.sql`), stores the token in
+   Supabase Vault, and test-dispatches `scorecard.yml` (HTTP 204 means it works).
+
+The GitHub `schedule:` triggers stay as a backup; each workflow's concurrency group queues a duplicate instead of
+overlapping, and every job is idempotent. Check recent fires in Supabase with
+`select * from cron.job_run_details order by start_time desc limit 20;` and the HTTP results in `net._http_response`.
+Re-run cron-setup after rotating the token.
 
 ## Run it
 

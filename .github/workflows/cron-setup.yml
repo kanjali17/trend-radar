@@ -1,0 +1,24 @@
+name: cron-setup
+
+# One-off: installs the Supabase pg_cron schedules that dispatch trends, breakouts and scorecard,
+# and stores GH_DISPATCH_TOKEN in Supabase Vault. Re-run after rotating the token.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "psycopg[binary]"
+      - run: python scripts/setup_cron.py --test
