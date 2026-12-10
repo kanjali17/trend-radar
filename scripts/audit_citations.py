@@ -25,6 +25,7 @@ UA = "trend-radar-audit/0.1 (+https://github.com/kanjali17/trend-radar)"
 
 def page_text(raw: str) -> str:
     raw = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", raw)
+    raw = re.sub(r'(?s)\sdata-[\w-]+="[^"]*"', " ", raw)   # HF pages embed big JSON blobs in data-props
     title = re.search(r"(?is)<title[^>]*>(.*?)</title>", raw)
     meta = re.search(r'(?is)<meta[^>]+name="description"[^>]+content="([^"]*)"', raw)
     body = re.sub(r"(?s)<[^>]+>", " ", raw)

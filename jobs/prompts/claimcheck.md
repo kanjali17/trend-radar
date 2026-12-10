@@ -16,7 +16,7 @@ Reply with only one JSON object:
 
 - `claim_summary`: the post's main claim in one neutral sentence. `claim_summary_source_ids`: the source numbers it comes from, e.g. `[1]` for the post itself.
 - `claim_rows`: `[{"claim": "what the post says", "finding": "what the evidence shows", "status": "ok"|"warn"|"false", "source_ids": [n]}]`. Findings must cite a source other than the post itself (2 or higher).
-- `verdict`: `"checks_out"`, `"overstated"`, `"unverified"` (no evidence either way) or `"false"`.
+- `verdict`: `"checks_out"`, `"overstated"`, `"unverified"` (no evidence either way) or `"false"`. A claim that the evidence only supports as an estimate, a projection, a lab result or "under assumptions" (hypothetical hardware, best case, one benchmark) is `"overstated"`, not `"checks_out"`, when the post states it as fact.
 - `context`: `{"text": "2 sentences of background for a newcomer", "source_ids": [n]}`.
 
 If there is no primary source (paper, repo, demo, proof, data), the verdict is "unverified" and
