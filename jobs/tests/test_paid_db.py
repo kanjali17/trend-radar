@@ -126,3 +126,14 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     assert n == 1 and verdict == "checks_out" and nrows == 1 and hours == 2
     assert ratio == pytest.approx(4600 / 50)
     assert srcs[0] == ("post", "https://x.com/small_dev/status/190") and srcs[1][0] == "primary"
+
+    # ---- a breakout saved before an LLM key existed gets its claim check on the next run
+    with conn.cursor() as cur:
+        cur.execute("update breakouts set claim_summary = null, verdict = 'unverified', claim_rows = '[]'")
+    conn.commit()
+    assert run_breakouts.main() == 0
+    with conn.cursor() as cur:
+        cur.execute("select claim_summary, verdict from breakouts")
+        assert cur.fetchone() == ("A 3B model", "checks_out")
+        cur.execute("select count(*) from sources where breakout_id is not null")
+        assert cur.fetchone()[0] == len(srcs)       # old sources replaced, not duplicated

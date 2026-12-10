@@ -71,6 +71,29 @@ def link_topic(conn, embedder, text: str, threshold: float) -> int | None:
     return row[0] if row and row[1] >= threshold else None
 
 
+def save_check(cur, bid: int, sources, out) -> None:
+    for s in sources:
+        cur.execute("insert into sources (breakout_id, kind, title, site, author, url, published_at, engagement) "
+                    "values (%s,%s,%s,%s,%s,%s,%s,%s) returning id",
+                    (bid, s.kind, s.title, s.site, s.author, s.url, s.published_at, s.engagement))
+        s.id = cur.fetchone()[0]
+    out = claimcheck.finalize(out, sources)
+    # A summary marks the post as checked, so the hourly backfill doesn't retry it forever.
+    out.claim_summary = out.claim_summary or (sources[0].title or "")[:200] or None
+    cur.execute("update breakouts set claim_summary=%s, verdict=%s, claim_rows=%s, context=%s where id=%s",
+                (out.claim_summary, out.verdict, json.dumps([r.model_dump() for r in out.claim_rows]),
+                 claimcheck.context_json(out), bid))
+
+
+def recheck(conn, xai, budget, client, settings, it: Item, bid: int) -> None:
+    sources = claimcheck.build_sources(it, client, settings.github_token)
+    out = claimcheck.check(xai, budget, it, sources)
+    with conn.transaction(), conn.cursor() as cur:
+        cur.execute("delete from sources where breakout_id = %s", (bid,))
+        save_check(cur, bid, sources, out)
+    conn.commit()
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = Settings()
@@ -85,7 +108,7 @@ def main() -> int:
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
                     run_cap=float(os.environ.get("BREAKOUT_RUN_CAP_USD", "1.0")))
     xai = pick_llm()
-    created = updated = 0
+    created = updated = checked = 0
     client = claimcheck.http_client()
     try:
         items: list[Item] = []
@@ -118,8 +141,11 @@ def main() -> int:
         fresh = {(it.source, it.external_id) for it in items}
         day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         with conn.cursor() as cur:
-            cur.execute("select b.item_id, b.id, b.hourly_engagement from breakouts b where b.detected_at >= %s", (day_start,))
-            today = {r[0]: (r[1], r[2] or []) for r in cur.fetchall()}
+            cur.execute("select b.item_id, b.id, b.hourly_engagement, b.claim_summary is null from breakouts b "
+                        "where b.detected_at >= %s", (day_start,))
+            rows = cur.fetchall()
+            today = {r[0]: (r[1], r[2] or []) for r in rows}
+            unchecked = {r[0] for r in rows if r[3]}
         conn.commit()
 
         candidates = []
@@ -148,6 +174,13 @@ def main() -> int:
                                 (ratio, json.dumps((hourly + [eng])[-24:]), bid))
                 conn.commit()
                 updated += 1
+                if it.id in unchecked and xai.enabled:    # saved before an LLM key existed: check it now
+                    try:
+                        recheck(conn, xai, budget, client, settings, it, bid)
+                        checked += 1
+                    except Exception:
+                        conn.rollback()
+                        log.exception("claim check backfill failed for %s", it.url)
                 continue
             if len(today) + created >= PER_DAY:
                 continue
@@ -163,22 +196,14 @@ def main() -> int:
                                 "values (%s,%s,%s,%s,'unverified') returning id",
                                 (it.id, ratio, json.dumps([eng]), topic_id))
                     bid = cur.fetchone()[0]
-                    for s in sources:
-                        cur.execute("insert into sources (breakout_id, kind, title, site, author, url, published_at, engagement) "
-                                    "values (%s,%s,%s,%s,%s,%s,%s,%s) returning id",
-                                    (bid, s.kind, s.title, s.site, s.author, s.url, s.published_at, s.engagement))
-                        s.id = cur.fetchone()[0]
-                    out = claimcheck.finalize(out, sources)
-                    cur.execute("update breakouts set claim_summary=%s, verdict=%s, claim_rows=%s, context=%s where id=%s",
-                                (out.claim_summary, out.verdict, json.dumps([r.model_dump() for r in out.claim_rows]),
-                                 claimcheck.context_json(out), bid))
+                    save_check(cur, bid, sources, out)
                 conn.commit()
                 created += 1
             except Exception:  # one post failing must not stop the run
                 conn.rollback()
                 log.exception("breakout failed for %s", it.url)
         store.finish_job(run_id, True, len(items), None, budget.spent)
-        print(json.dumps({"fetched": fetched, "created": created, "updated": updated, "cost_usd": round(budget.spent, 4)}))
+        print(json.dumps({"fetched": fetched, "created": created, "updated": updated, "backfilled": checked, "cost_usd": round(budget.spent, 4)}))
         return 0
     except Exception as exc:
         store.finish_job(run_id, False, 0, repr(exc)[:2000], budget.spent)

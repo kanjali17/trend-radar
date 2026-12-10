@@ -34,6 +34,13 @@ def audience(post: Item) -> str:
     return f"{n:,} karma" if post.source == "hn" else f"{n:,} followers"
 
 
+def post_words(post: Item) -> str:
+    """What the post says. HN stories: the title plus any text (the body starts with the link)."""
+    if post.source == "hn":
+        return "\n".join(x for x in [post.title, post.body] if x)
+    return post.body or post.title or ""
+
+
 def engagement_text(post: Item) -> str:
     if post.source == "hn":
         return f"{post.score or 0:,} points · {post.comments or 0:,} comments"
@@ -59,7 +66,7 @@ def page_text(url: str, client: httpx.Client) -> tuple[str | None, str]:
 def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> list[SourceRow]:
     site = POST_SITE.get(post.source, post.source)
     rows = [SourceRow("post", (post.title or "")[:200], site, author_label(post), post.url, post.posted_at,
-                      engagement_text(post), text=post.body or "")]
+                      engagement_text(post), text=post_words(post))]
     seen = set()
     for url in _URL.findall(post.body or ""):
         url = url.rstrip(".,;")
@@ -90,7 +97,7 @@ def check(xai, budget: Budget, post: Item, sources: list[SourceRow]) -> ClaimChe
         return ClaimCheckOut(verdict="unverified")
     prompt = render(PROMPT.read_text(), handle=author_label(post), audience=audience(post),
                     site=POST_SITE.get(post.source, post.source),
-                                       text=(post.body or "")[:1000], sources=numbered(sources))
+                    text=post_words(post)[:1000], sources=numbered(sources))
     out = None
     for attempt in (1, 2):
         res = xai.respond(prompt if attempt == 1 else prompt + "\n\nReply with JSON only.", max_output_tokens=1500)
