@@ -145,7 +145,8 @@ def main() -> int:
                         "where b.detected_at >= %s", (day_start,))
             rows = cur.fetchall()
             today = {r[0]: (r[1], r[2] or []) for r in rows}
-            unchecked = {r[0] for r in rows if r[3]}
+            recheck_all = os.environ.get("BREAKOUT_RECHECK") == "1"     # manual: redo today's claim checks
+            unchecked = {r[0] for r in rows if r[3] or recheck_all}
         conn.commit()
 
         candidates = []
