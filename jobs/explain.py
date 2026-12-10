@@ -17,7 +17,7 @@ import httpx
 from .budget import Budget
 from .fetchers.base import USER_AGENT
 from .models import Item
-from .schemas import INTEREST_TAGS, clean_explainer, parse_explainer
+from .schemas import INTEREST_TAGS, clean_explainer, parse_explainer, remap_ids
 from .score import raw_engagement
 from .xai import XAI, parse_json, render
 from .fetchers.base import strip_html
@@ -202,10 +202,11 @@ def generate(xai: XAI, budget: Budget, topic: dict, sources: list[SourceRow]):
 def finalize(out, sources: list[SourceRow]):
     """Map 1-based positions to stored source ids and drop unsourced elements."""
     pos_to_id = {i: s.id for i, s in enumerate(sources, 1)}
-    remap = lambda ids: [pos_to_id[i] for i in ids if i in pos_to_id] if all(i in pos_to_id for i in ids) else []  # noqa: E731
-    for coll in (out.summary, out.eli5, out.legit_rows):
+    for coll in (out.summary, out.eli5, out.legit_rows, out.glossary):
         for el in coll:
-            el.source_ids = remap(el.source_ids)
+            el.source_ids = remap_ids(el.source_ids, pos_to_id)
+    out.affects_source_ids = remap_ids(out.affects_source_ids, pos_to_id)
+    out.action_source_ids = remap_ids(out.action_source_ids, pos_to_id)
     for t in out.takes:
         t.source_id = pos_to_id.get(t.source_id, -1)
     for e in out.timeline:
@@ -219,15 +220,19 @@ def finalize(out, sources: list[SourceRow]):
 # ---------------------------------------------------------------- database
 
 def pick_topics(conn, now: datetime) -> list[dict]:
+    """Top-N visible topics that need an explainer: none yet, heat jumped since the last one, or the
+    last one predates cited affects/action/glossary (affects_source_ids is null only on those rows)."""
     sql = """
     with ranked as (
       select t.id, t.slug, t.name, t.one_liner, t.category, t.heat_score, e.generated_at,
+             (e.topic_id is not null and e.affects_source_ids is null) as uncited_fields,
              (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
               order by s.taken_at desc limit 1) as heat_then
       from topics t left join explainers e on e.topic_id = t.id
       where t.source_count >= 2 and not t.hidden order by t.heat_score desc limit %s)
     select id, slug, name, one_liner, category from ranked
     where generated_at is null
+       or uncited_fields
        or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
     """
     with conn.cursor() as cur:
@@ -265,20 +270,25 @@ def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, relate
             raise ValueError("no sourced summary sentences survived validation")
         j = lambda xs: json.dumps([x.model_dump() for x in xs])  # noqa: E731
         cur.execute(
-            """insert into explainers (topic_id, summary, eli5, affects, action, action_label, action_url,
-                 action_meta, action_reason, legit_verdict, legit_confidence, legit_rows, takes, timeline,
-                 glossary, related_topic_ids, model, cost_usd, generated_at)
-               values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,now())
+            """insert into explainers (topic_id, summary, eli5, affects, affects_source_ids, action, action_label,
+                 action_url, action_meta, action_reason, action_source_ids, legit_verdict, legit_confidence,
+                 legit_rows, takes, timeline, glossary, related_topic_ids, model, cost_usd, generated_at)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,now())
                on conflict (topic_id) do update set summary=excluded.summary, eli5=excluded.eli5,
-                 affects=excluded.affects, action=excluded.action, action_label=excluded.action_label,
+                 affects=excluded.affects, affects_source_ids=excluded.affects_source_ids,
+                 action=excluded.action, action_label=excluded.action_label,
                  action_url=excluded.action_url, action_meta=excluded.action_meta,
-                 action_reason=excluded.action_reason, legit_verdict=excluded.legit_verdict,
+                 action_reason=excluded.action_reason, action_source_ids=excluded.action_source_ids,
+                 legit_verdict=excluded.legit_verdict,
                  legit_confidence=excluded.legit_confidence, legit_rows=excluded.legit_rows,
                  takes=excluded.takes, timeline=excluded.timeline, glossary=excluded.glossary,
                  related_topic_ids=excluded.related_topic_ids, model=excluded.model,
                  cost_usd=excluded.cost_usd, generated_at=now()""",
-            (topic_id, j(out.summary), j(out.eli5), out.affects, out.action, out.action_label, out.action_url,
-             out.action_meta, out.action_reason, out.legit_verdict, out.legit_confidence, j(out.legit_rows),
+            # The id arrays are always written ('{}' when empty), so pick_topics' backfill check is null
+            # only for explainers saved before these columns existed.
+            (topic_id, j(out.summary), j(out.eli5), out.affects, out.affects_source_ids, out.action,
+             out.action_label, out.action_url, out.action_meta, out.action_reason, out.action_source_ids,
+             out.legit_verdict, out.legit_confidence, j(out.legit_rows),
              j(out.takes), j(out.timeline), j(out.glossary), related, model, round(cost, 4)))
         cur.execute("update topics set interest_tags = %s where id = %s", (out.interest_tags, topic_id))
         # The scorecard judges the first real verdict; too_early is a placeholder until one arrives.
