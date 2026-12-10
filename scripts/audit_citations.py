@@ -32,8 +32,22 @@ def page_text(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()[:EXCERPT]
 
 
+HN_ITEM = re.compile(r"^https?://news\.ycombinator\.com/item\?id=(\d+)")
+
+
+def fetch_hn(item_id: str) -> dict:
+    """HN rate-limits its HTML pages; the official Firebase API is the supported way to read an item."""
+    r = httpx.get(f"https://hacker-news.firebaseio.com/v0/item/{item_id}.json", timeout=20)
+    it = r.json() or {}
+    text = " ".join(p for p in [it.get("title"), it.get("url"), page_text(it.get("text") or "")] if p)
+    return {"status": r.status_code, "final_url": f"https://news.ycombinator.com/item?id={item_id}",
+            "excerpt": f"[HN {it.get('type')} by {it.get('by')}] {text}"[:EXCERPT]}
+
+
 def fetch(url: str) -> dict:
     try:
+        if m := HN_ITEM.match(url):
+            return fetch_hn(m.group(1))
         r = httpx.get(url, follow_redirects=True, timeout=20, headers={"User-Agent": UA})
         ctype = r.headers.get("content-type", "")
         text = page_text(r.text) if "html" in ctype or "xml" in ctype or "text" in ctype else f"[{ctype}]"
@@ -104,7 +118,7 @@ def main() -> int:
 
     cited = {sid for it in items for c in it["claims"] for sid in c["source_ids"] if sid in sources}
     urls = sorted({sources[s]["url"] for s in cited})
-    with ThreadPoolExecutor(8) as pool:
+    with ThreadPoolExecutor(4) as pool:
         fetched = dict(zip(urls, pool.map(fetch, urls)))
     for sid in cited:
         sources[sid].update(fetched[sources[sid]["url"]])
