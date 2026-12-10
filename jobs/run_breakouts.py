@@ -79,10 +79,13 @@ def save_check(cur, bid: int, sources, out) -> None:
         s.id = cur.fetchone()[0]
     out = claimcheck.finalize(out, sources)
     # A summary marks the post as checked, so the hourly backfill doesn't retry it forever.
-    out.claim_summary = out.claim_summary or (sources[0].title or "")[:200] or None
-    cur.execute("update breakouts set claim_summary=%s, verdict=%s, claim_rows=%s, context=%s where id=%s",
-                (out.claim_summary, out.verdict, json.dumps([r.model_dump() for r in out.claim_rows]),
-                 claimcheck.context_json(out), bid))
+    # The fallback is the post's own title, so it cites the post (source 1).
+    if not out.claim_summary and sources[0].title:
+        out.claim_summary, out.claim_summary_source_ids = sources[0].title[:200], [sources[0].id]
+    cur.execute("update breakouts set claim_summary=%s, claim_summary_source_ids=%s, verdict=%s, claim_rows=%s, "
+                "context=%s where id=%s",
+                (out.claim_summary, out.claim_summary_source_ids, out.verdict,
+                 json.dumps([r.model_dump() for r in out.claim_rows]), claimcheck.context_json(out), bid))
 
 
 def recheck(conn, xai, budget, client, settings, it: Item, bid: int) -> None:

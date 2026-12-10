@@ -14,7 +14,7 @@ Post by {handle} ({audience}):
 
 Reply with only one JSON object:
 
-- `claim_summary`: the post's main claim in one neutral sentence.
+- `claim_summary`: the post's main claim in one neutral sentence. `claim_summary_source_ids`: the source numbers it comes from, e.g. `[1]` for the post itself.
 - `claim_rows`: `[{"claim": "what the post says", "finding": "what the evidence shows", "status": "ok"|"warn"|"false", "source_ids": [n]}]`. Findings must cite a source other than the post itself (2 or higher).
 - `verdict`: `"checks_out"`, `"overstated"`, `"unverified"` (no evidence either way) or `"false"`.
 - `context`: `{"text": "2 sentences of background for a newcomer", "source_ids": [n]}`.

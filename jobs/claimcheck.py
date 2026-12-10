@@ -13,7 +13,7 @@ from .budget import Budget
 from .explain import SourceRow, fetch_primary_text, numbered
 from .fetchers.base import USER_AGENT
 from .models import Item
-from .schemas import ClaimCheckOut, clean_claimcheck, parse_claimcheck
+from .schemas import ClaimCheckOut, clean_claimcheck, parse_claimcheck, remap_ids
 from .xai import parse_json, render
 
 log = logging.getLogger(__name__)
@@ -118,10 +118,10 @@ def check(xai, budget: Budget, post: Item, sources: list[SourceRow]) -> ClaimChe
 def finalize(out: ClaimCheckOut, sources: list[SourceRow]) -> ClaimCheckOut:
     pos_to_id = {i: s.id for i, s in enumerate(sources, 1)}
     for r in out.claim_rows:
-        r.source_ids = [pos_to_id[i] for i in r.source_ids] if all(i in pos_to_id for i in r.source_ids) else []
+        r.source_ids = remap_ids(r.source_ids, pos_to_id)
     if out.context:
-        c = out.context.source_ids
-        out.context.source_ids = [pos_to_id[i] for i in c] if all(i in pos_to_id for i in c) else []
+        out.context.source_ids = remap_ids(out.context.source_ids, pos_to_id)
+    out.claim_summary_source_ids = remap_ids(out.claim_summary_source_ids, pos_to_id)
     return clean_claimcheck(out, {s.id for s in sources}, sources[0].id)
 
 

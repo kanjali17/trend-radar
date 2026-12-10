@@ -10,7 +10,7 @@ from jobs.claimcheck import finalize as cc_finalize
 from jobs.explain import SourceRow, build_sources, finalize, x_takes
 from jobs.fetchers.x_breakouts import parse as parse_x
 from jobs.models import Item
-from jobs.schemas import ClaimCheckOut, parse_claimcheck, parse_explainer
+from jobs.schemas import ClaimCheckOut, parse_claimcheck, parse_explainer, remap_ids
 from jobs.score import breakout_ratio, engagement_first_6h
 from jobs.xai import XAIResult, citations_of, cost_of, output_text, parse_json
 
@@ -136,6 +136,61 @@ def test_claimcheck_needs_evidence_beyond_the_post():
 def test_claimcheck_no_rows_is_unverified():
     out = cc_finalize(ClaimCheckOut(verdict="false"), [src(1, "x_post")])
     assert out.verdict == "unverified"
+
+
+def test_claim_summary_needs_a_valid_citation():
+    sources = [src(1, "x_post"), src(2, "primary")]
+    out = cc_finalize(parse_claimcheck({"claim_summary": "A 3B model", "claim_summary_source_ids": [1, 2]}), sources)
+    assert (out.claim_summary, out.claim_summary_source_ids) == ("A 3B model", [101, 102])
+    for ids in ([], [1, 9], None):
+        out = cc_finalize(parse_claimcheck({"claim_summary": "A 3B model", "claim_summary_source_ids": ids}), sources)
+        assert (out.claim_summary, out.claim_summary_source_ids) == (None, [])
+
+
+# ---------------------------------------------------------------- cited one-liners and glossary
+
+def test_remap_ids_maps_positions_or_drops_the_whole_list():
+    pos = {1: 101, 2: 102}
+    assert remap_ids([2, 1], pos) == [102, 101]
+    assert remap_ids([1, 9], pos) == []
+    assert remap_ids([], pos) == []
+
+
+CITED = {"summary": [{"text": "Cited.", "source_ids": [1]}],
+         "affects": "Python devs", "affects_source_ids": [2],
+         "action": "skip", "action_reason": "Only matters to kernel hackers.", "action_source_ids": [1, 2],
+         "glossary": [{"term": "LoRA", "definition": "A cheap fine-tune.", "source_ids": [1]},
+                      {"term": "MoE", "definition": "Many experts.", "source_ids": []},
+                      {"term": "KV", "definition": "A cache.", "source_ids": [1, 9]},
+                      {"term": "RAG", "definition": "Retrieval.", "source_ids": 2}]}
+
+
+def test_cited_affects_reason_and_glossary_survive_with_stored_ids():
+    out = finalize(parse_explainer(CITED), SOURCES)
+    assert (out.affects, out.affects_source_ids) == ("Python devs", [102])
+    assert (out.action, out.action_reason, out.action_source_ids) == ("skip", "Only matters to kernel hackers.", [101, 102])
+    assert [(g.term, g.source_ids) for g in out.glossary] == [("LoRA", [101]), ("RAG", [102])]
+
+
+@pytest.mark.parametrize("ids", [[], [9], [1, 9], None])
+def test_uncited_affects_and_skip_reason_are_dropped(ids):
+    out = finalize(parse_explainer({**CITED, "affects_source_ids": ids, "action_source_ids": ids}), SOURCES)
+    assert (out.affects, out.affects_source_ids) == (None, [])
+    assert (out.action_reason, out.action_source_ids) == (None, [])
+    assert out.action is None                      # a skip without a cited reason is not shown
+
+
+def test_missing_id_fields_count_as_uncited():
+    old = {k: v for k, v in CITED.items() if not k.endswith("source_ids")}
+    old["glossary"] = [{"term": "LoRA", "definition": "A cheap fine-tune."}]
+    out = finalize(parse_explainer(old), SOURCES)
+    assert out.affects is None and out.action is None and out.glossary == []
+
+
+def test_try_action_survives_without_a_reason():
+    out = finalize(parse_explainer({**CITED, "action": "try", "action_url": "https://github.com/a/b",
+                                    "action_reason": None}), SOURCES)
+    assert out.action == "try" and out.action_source_ids == []
 
 
 # ---------------------------------------------------------------- budget

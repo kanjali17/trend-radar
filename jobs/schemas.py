@@ -6,12 +6,25 @@ Elements whose source ids are missing or not in the provided set are dropped, no
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, BeforeValidator, Field, ValidationError, field_validator
 
 INTEREST_TAGS = ("python", "llm-apps", "computer-vision", "robotics", "mobile", "infra", "startups",
                  "research", "policy")
+
+
+def _id_list(v):
+    """The model sometimes sends null or a bare number for an id list; treat those as uncited/one id."""
+    if v is None:
+        return []
+    if isinstance(v, int):
+        return [v]
+    return v
+
+
+# Source ids for a one-line field or glossary term (the model's 1-based positions, then stored ids).
+SourceIds = Annotated[list[int], BeforeValidator(_id_list)]
 
 
 class CitedText(BaseModel):
@@ -50,17 +63,20 @@ class Event(BaseModel):
 class Term(BaseModel):
     term: str
     definition: str
+    source_ids: SourceIds = Field(default_factory=list)
 
 
 class ExplainerOut(BaseModel):
     summary: list[CitedText] = Field(default_factory=list)
     eli5: list[CitedText] = Field(default_factory=list)
     affects: str | None = None
+    affects_source_ids: SourceIds = Field(default_factory=list)
     action: Literal["try", "read", "skip"] | None = None
     action_label: str | None = None
     action_url: str | None = None
     action_meta: str | None = None
     action_reason: str | None = None
+    action_source_ids: SourceIds = Field(default_factory=list)   # back action_reason
     legit_verdict: Literal["verified", "mixed", "mostly_hype", "too_early"] = "too_early"
     legit_confidence: Literal["low", "medium", "high"] = "low"
     legit_rows: list[Row] = Field(default_factory=list)
@@ -72,6 +88,7 @@ class ExplainerOut(BaseModel):
 
 class ClaimCheckOut(BaseModel):
     claim_summary: str | None = None
+    claim_summary_source_ids: SourceIds = Field(default_factory=list)
     claim_rows: list[Row] = Field(default_factory=list)
     verdict: Literal["checks_out", "overstated", "unverified", "false"] = "unverified"
     context: CitedText | None = None
@@ -104,6 +121,19 @@ def _ok(ids: list[int], valid: set[int]) -> bool:
     return bool(ids) and all(i in valid for i in ids)
 
 
+def remap_ids(ids: list[int], pos_to_id: dict[int, int]) -> list[int]:
+    """Map the model's 1-based source positions to stored source ids. One unknown position
+    makes the whole list uncited ([]), so the element it backs gets dropped."""
+    return [pos_to_id[i] for i in ids] if all(i in pos_to_id for i in ids) else []
+
+
+def _cited(text: str | None, ids: list[int], valid: set[int]) -> tuple[str | None, list[int]]:
+    """A generated one-liner and its ids, or (None, []) when it is blank or not fully cited."""
+    if text and text.strip() and _ok(ids, valid):
+        return text, ids
+    return None, []
+
+
 def _norm_url(url: str) -> str:
     u = url.strip().split("#")[0].rstrip("/").lower()
     for prefix in ("https://", "http://", "www."):
@@ -127,6 +157,9 @@ def clean_explainer(out: ExplainerOut, valid: set[int], x_post_ids: set[int], ur
     out.legit_rows = [r for r in out.legit_rows if _ok(r.source_ids, valid)]
     out.takes = [t for t in out.takes if t.source_id in x_post_ids]
     out.timeline = [e for e in out.timeline if e.source_id in valid]
+    out.glossary = [g for g in out.glossary if g.term.strip() and g.definition.strip() and _ok(g.source_ids, valid)]
+    out.affects, out.affects_source_ids = _cited(out.affects, out.affects_source_ids, valid)
+    out.action_reason, out.action_source_ids = _cited(out.action_reason, out.action_source_ids, valid)
     out.interest_tags = [t for t in out.interest_tags if t in INTEREST_TAGS]
     # A verdict needs evidence: no surviving rows, or none citing a primary source, means "too early".
     if not out.legit_rows or not any(set(r.source_ids) & primary_ids for r in out.legit_rows):
@@ -148,6 +181,7 @@ def clean_claimcheck(out: ClaimCheckOut, valid: set[int], post_id: int) -> Claim
     out.claim_rows = [r for r in out.claim_rows if _ok(r.source_ids, valid) and set(r.source_ids) & evidence]
     if out.context and not _ok(out.context.source_ids, valid):
         out.context = None
+    out.claim_summary, out.claim_summary_source_ids = _cited(out.claim_summary, out.claim_summary_source_ids, valid)
     if not out.claim_rows:
         out.verdict = "unverified"
     return out
