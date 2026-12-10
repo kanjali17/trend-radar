@@ -20,6 +20,7 @@ from .models import Item
 from .schemas import INTEREST_TAGS, clean_explainer, parse_explainer
 from .score import raw_engagement
 from .xai import XAI, parse_json, render
+from .fetchers.base import strip_html
 
 log = logging.getLogger(__name__)
 PROMPTS = Path(__file__).parent / "prompts"
@@ -62,6 +63,9 @@ def engagement_label(it: Item) -> str | None:
 
 
 PRIMARY_KINDS = ("github", "hf_model", "hf_paper", "arxiv", "rss")
+POST_KINDS = ("post", "x_post")       # community posts/comments that takes may cite
+HN_ITEM = "https://hacker-news.firebaseio.com/v0/item/{}.json"
+MAX_COMMENTS = 10
 
 
 def build_sources(items: list[Item]) -> list[SourceRow]:
@@ -137,6 +141,30 @@ def x_takes(xai: XAI, budget: Budget, name: str, one_liner: str | None, keywords
     return rows[:MAX_X_POSTS]
 
 
+def community_takes(client: httpx.Client, items: list[Item], per_thread: int = 5) -> list[SourceRow]:
+    """Free replacement for X Search: the top-ranked comments on the topic's best HN threads.
+    HN's `kids` list is already in ranked order. Each comment becomes a `post` source."""
+    threads = sorted((it for it in items if it.kind == "hn"), key=lambda it: -(raw_engagement(it) or 0))[:2]
+    rows: list[SourceRow] = []
+    for it in threads:
+        try:
+            kids = (client.get(HN_ITEM.format(it.external_id)).json() or {}).get("kids") or []
+            for kid in kids[:per_thread * 2]:
+                c = client.get(HN_ITEM.format(kid)).json() or {}
+                text = strip_html(c.get("text") or "")
+                if c.get("deleted") or c.get("dead") or len(text) < 80:
+                    continue
+                posted = datetime.fromtimestamp(c["time"], timezone.utc) if c.get("time") else None
+                rows.append(SourceRow("post", text[:200], "Hacker News", c.get("by"),
+                                      f"https://news.ycombinator.com/item?id={kid}", posted, None,
+                                      text=f"{c.get('by')} (HN comment on \"{it.title}\"): {text[:1200]}"))
+                if sum(1 for r in rows if it.title in r.text) >= per_thread:
+                    break
+        except (httpx.HTTPError, ValueError) as exc:
+            log.info("HN comments failed for %s: %s", it.external_id, exc)
+    return rows[:MAX_COMMENTS]
+
+
 def _canon(url: str) -> str:
     m = _STATUS.match(url.strip())
     return f"https://x.com/{m.group(1)}/status/{m.group(2)}" if m else ""
@@ -181,7 +209,7 @@ def finalize(out, sources: list[SourceRow]):
     for e in out.timeline:
         e.source_id = pos_to_id.get(e.source_id, -1)
     valid = {s.id for s in sources}
-    return clean_explainer(out, valid, {s.id for s in sources if s.kind == "x_post"},
+    return clean_explainer(out, valid, {s.id for s in sources if s.kind in POST_KINDS},
                            {s.url for s in sources}, {s.id for s in sources if s.kind in ("origin", "primary")})
 
 
@@ -219,7 +247,8 @@ def topic_items(conn, topic_id: int) -> list[Item]:
         return out
 
 
-def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, related: list[int]) -> None:
+def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, related: list[int],
+         model: str = "grok-4.3") -> None:
     with conn.transaction(), conn.cursor() as cur:
         cur.execute("delete from sources where topic_id = %s", (topic_id,))
         for s in sources:
@@ -247,7 +276,7 @@ def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, relate
                  cost_usd=excluded.cost_usd, generated_at=now()""",
             (topic_id, j(out.summary), j(out.eli5), out.affects, out.action, out.action_label, out.action_url,
              out.action_meta, out.action_reason, out.legit_verdict, out.legit_confidence, j(out.legit_rows),
-             j(out.takes), j(out.timeline), j(out.glossary), related, "grok-4.3", round(cost, 4)))
+             j(out.takes), j(out.timeline), j(out.glossary), related, model, round(cost, 4)))
         cur.execute("update topics set interest_tags = %s where id = %s", (out.interest_tags, topic_id))
         if out.legit_verdict != "too_early":       # log the first real verdict for the scorecard
             cur.execute("insert into verdict_log (topic_id, verdict, confidence) values (%s,%s,%s) "
@@ -277,11 +306,14 @@ def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | 
                 if s.kind in ("origin", "primary"):
                     s.text = fetch_primary_text(s, client, github_token)
             keywords = sorted({w for it in items for w in re.findall(r"[A-Za-z][\w.-]{3,}", it.title or "")})[:8]
-            sources += x_takes(xai, budget, topic["name"], topic.get("one_liner"), keywords, now - timedelta(days=7))
+            sources += community_takes(client, items)
+            if isinstance(xai, XAI):            # paid X Search only when xAI is the configured LLM
+                sources += x_takes(xai, budget, topic["name"], topic.get("one_liner"), keywords, now - timedelta(days=7))
             out = generate(xai, budget, topic, sources)
             if out is None:
                 raise ValueError("no valid explainer JSON")
-            save(conn, topic["id"], sources, out, budget.spent - spent_before, related_topics(conn, topic["id"]))
+            save(conn, topic["id"], sources, out, budget.spent - spent_before, related_topics(conn, topic["id"]),
+                 getattr(xai, "model", "grok-4.3"))
             conn.commit()
             done.append(topic["slug"])
         except Exception as exc:  # one topic failing must not stop the others

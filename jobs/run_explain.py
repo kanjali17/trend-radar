@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from .budget import Budget, month_start, monthly_budget
 from .config import Settings
 from .store import PostgresStore
-from .xai import XAI
+from .llm import pick_llm
 
 log = logging.getLogger("run_explain")
 
@@ -21,9 +21,9 @@ log = logging.getLogger("run_explain")
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     settings = Settings()
-    xai = XAI()
+    xai = pick_llm()
     if not xai.enabled:
-        log.warning("XAI_API_KEY not set; skipping explainers")
+        log.warning("No LLM key (GEMINI_API_KEY or XAI_API_KEY) set; skipping explainers")
         return 0
     if not settings.db_url:
         log.error("SUPABASE_DB_URL is not set")

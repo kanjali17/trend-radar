@@ -40,7 +40,7 @@ export interface Source {
   id: number;
   topic_id: number | null;
   breakout_id: number | null;
-  kind: "origin" | "primary" | "discussion" | "x_post";
+  kind: "origin" | "primary" | "discussion" | "post" | "x_post";
   title: string | null;
   site: string | null;
   author: string | null;
@@ -85,6 +85,9 @@ export interface BreakoutCard {
   topic_id: number | null;
   detected_at: string;
   item: {
+    source: string | null;
+    score: number | null;
+    comments: number | null;
     url: string;
     title: string | null;
     body: string | null;

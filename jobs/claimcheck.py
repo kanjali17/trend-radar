@@ -14,12 +14,30 @@ from .explain import SourceRow, fetch_primary_text, numbered
 from .fetchers.base import USER_AGENT
 from .models import Item
 from .schemas import ClaimCheckOut, clean_claimcheck, parse_claimcheck
-from .xai import XAI, parse_json, render
+from .xai import parse_json, render
 
 log = logging.getLogger(__name__)
 PROMPT = Path(__file__).parent / "prompts" / "claimcheck.md"
 PRIMARY_HOSTS = ("github.com", "arxiv.org", "huggingface.co", "doi.org", "openreview.net", "paperswithcode.com")
-SKIP_HOSTS = ("x.com", "twitter.com", "t.co", "pic.x.com")
+SKIP_HOSTS = ("x.com", "twitter.com", "t.co", "pic.x.com", "bsky.app", "news.ycombinator.com")
+POST_SITE = {"x": "X", "bsky": "Bluesky", "hn": "Hacker News"}
+
+
+def author_label(post: Item) -> str:
+    return post.author if post.source == "hn" else f"@{post.author}"
+
+
+def audience(post: Item) -> str:
+    n = post.author_followers
+    if n is None:
+        return "audience unknown"
+    return f"{n:,} karma" if post.source == "hn" else f"{n:,} followers"
+
+
+def engagement_text(post: Item) -> str:
+    if post.source == "hn":
+        return f"{post.score or 0:,} points · {post.comments or 0:,} comments"
+    return f"{post.likes or 0:,} likes"
 _URL = re.compile(r"https?://[^\s)>\]]+")
 
 
@@ -39,8 +57,9 @@ def page_text(url: str, client: httpx.Client) -> tuple[str | None, str]:
 
 
 def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> list[SourceRow]:
-    rows = [SourceRow("x_post", (post.title or "")[:200], "X", f"@{post.author}", post.url, post.posted_at,
-                      f"{post.likes or 0:,} likes", text=post.body or "")]
+    site = POST_SITE.get(post.source, post.source)
+    rows = [SourceRow("post", (post.title or "")[:200], site, author_label(post), post.url, post.posted_at,
+                      engagement_text(post), text=post.body or "")]
     seen = set()
     for url in _URL.findall(post.body or ""):
         url = url.rstrip(".,;")
@@ -64,12 +83,13 @@ def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> l
     return rows
 
 
-def check(xai: XAI | None, budget: Budget, post: Item, sources: list[SourceRow]) -> ClaimCheckOut:
+def check(xai, budget: Budget, post: Item, sources: list[SourceRow]) -> ClaimCheckOut:
     """Run the LLM claim check. Without a primary source or without budget, the verdict is unverified."""
     has_primary = any(s.kind == "primary" for s in sources)
     if not xai or not xai.enabled or not budget.can_spend(0.02):
         return ClaimCheckOut(verdict="unverified")
-    prompt = render(PROMPT.read_text(),handle=post.author, followers=f"{post.author_followers or 0:,}",
+    prompt = render(PROMPT.read_text(), handle=author_label(post), audience=audience(post),
+                    site=POST_SITE.get(post.source, post.source),
                                        text=(post.body or "")[:1000], sources=numbered(sources))
     out = None
     for attempt in (1, 2):

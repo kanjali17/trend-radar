@@ -1,9 +1,9 @@
 # Check the claims in a viral post
 
-A post on X is getting far more engagement than its author usually gets. Check its claims
+A post on {site} is getting far more engagement than its author usually gets. Check its claims
 against the numbered sources. Source 1 is the post itself. Use only the sources.
 
-Post by @{handle} ({followers} followers):
+Post by {handle} ({audience}):
 "{text}"
 
 ## Sources

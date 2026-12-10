@@ -97,7 +97,7 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
 
 const BREAKOUT_COLS =
   "id,breakout_ratio,verdict,claim_summary,context,claim_rows,hourly_engagement,topic_id,detected_at," +
-  "item:items(url,title,body,author,author_followers,likes,reposts,views,posted_at)";
+  "item:items(source,url,title,body,author,author_followers,likes,reposts,views,score,comments,posted_at)";
 
 export async function getBreakouts(): Promise<BreakoutCard[]> {
   "use cache";

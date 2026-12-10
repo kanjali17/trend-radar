@@ -24,7 +24,7 @@ Reply with only one JSON object with these keys:
 - `legit_verdict`: `"verified"` (primary sources back the main claims), `"mixed"`, `"mostly_hype"`, or `"too_early"` (not enough primary evidence).
 - `legit_confidence`: `"low"`, `"medium"` or `"high"`.
 - `legit_rows`: 2–4 rows comparing hype to evidence: `[{"claim": "what people say", "finding": "what the primary source shows", "status": "ok"|"warn"|"false", "source_ids": [n]}]`. Cite the primary source for the finding.
-- `takes`: from the X posts only: `[{"side": "bull"|"bear", "text": "short paraphrase or quote", "author": "@handle", "role": "...", "source_id": n}]`. Up to 3 per side.
+- `takes`: only from sources of kind `post` (community posts and comments): `[{"side": "bull"|"bear", "text": "short paraphrase or quote", "author": "the source's author", "role": "short description if the source says it, else null", "source_id": n}]`. Up to 3 per side, only opinions that are clearly in the source.
 - `timeline`: dated events `[{"date": "YYYY-MM-DD", "event": "...", "source_id": n}]`, oldest first.
 - `glossary`: 2–5 terms a beginner would not know: `[{"term": "...", "definition": "one sentence"}]`.
 - `interest_tags`: any of {interests} that apply.

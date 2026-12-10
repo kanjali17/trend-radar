@@ -114,7 +114,8 @@ FIRST_HOURS = 6.0
 
 
 def engagement_total(item: Item) -> float:
-    return float((item.likes or 0) + (item.reposts or 0) + (item.comments or 0))
+    # likes/reposts/replies for X and Bluesky; points + comments for HN (score)
+    return float((item.likes or 0) + (item.reposts or 0) + (item.comments or 0) + (item.score or 0))
 
 
 def engagement_first_6h(item: Item, now: datetime) -> float:

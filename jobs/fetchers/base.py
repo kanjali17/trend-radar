@@ -73,3 +73,12 @@ def get(client: httpx.Client, url: str, *, params=None, settings: Settings | Non
 
 def dump_json(obj) -> str:
     return json.dumps(obj, default=str)
+
+
+def strip_html(text: str) -> str:
+    """HN comment HTML → plain text."""
+    import html as _html
+
+    text = re.sub(r"<p>", "\n\n", text or "")
+    text = re.sub(r"<[^>]+>", "", text)
+    return _html.unescape(text).strip()

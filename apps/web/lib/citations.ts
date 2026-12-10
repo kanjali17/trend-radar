@@ -4,6 +4,7 @@ export const GROUPS: { kind: Source["kind"]; label: string }[] = [
   { kind: "origin", label: "Where it started" },
   { kind: "primary", label: "Primary source" },
   { kind: "discussion", label: "Best discussions" },
+  { kind: "post", label: "What developers are saying" },
   { kind: "x_post", label: "Notable posts on X" },
 ];
 

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { VerdictBadge } from "./ui";
 import { Chips } from "./Cite";
-import { fmtDate, fmtNum, hostOf, timeAgo } from "@/lib/format";
+import { fmtDate, hostOf, timeAgo } from "@/lib/format";
 import type { BreakoutDetail } from "@/lib/data";
+import { audienceLine, engagementLine, handleOf, siteName } from "@/lib/posts";
 
 const ICON: Record<string, [string, string]> = {
   ok: ["✓", "bg-green/15 text-green"], warn: ["!", "bg-amber/15 text-amber"], false: ["✕", "bg-red/15 text-red"],
@@ -17,28 +18,29 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
   const verdict = rows.length ? b.verdict ?? "unverified" : "unverified";
   const bars = (b.hourly_engagement ?? []).slice(0, 12);
   const max = Math.max(1, ...bars);
-  const handle = it.author ? `@${it.author.replace(/^@/, "")}` : "";
+  const handle = handleOf(it);
+  const aud = audienceLine(it);
   const context = parseContext(b.context, num);
-  const deleted = d.sources.some((s) => s.kind === "x_post" && !s.available && s.url === it.url);
+  const deleted = d.sources.some((s) => (s.kind === "x_post" || s.kind === "post") && !s.available && s.url === it.url);
 
   return (
     <article className="fade-in">
       <div className="sec text-orange">⚡ Breakout post</div>
       <div className="card mt-3 bg-[#111a31] p-5">
         <div className="flex items-center gap-3">
-          <span className="inline-flex size-10 items-center justify-center rounded-full bg-orange/20 font-extrabold text-orange">{handle.slice(1, 3).toUpperCase()}</span>
+          <span className="inline-flex size-10 items-center justify-center rounded-full bg-orange/20 font-extrabold text-orange">{handle.replace(/^@/, "").slice(0, 2).toUpperCase()}</span>
           <div>
             <div className="text-[15px] font-bold">{handle} <span className="text-[13px] font-normal text-muted">· {timeAgo(it.posted_at)}</span></div>
-            <div className="text-xs text-muted">{fmtNum(it.author_followers)} followers{(it.author_followers ?? 0) < 10_000 && <span className="font-bold text-amber"> · Small account</span>}</div>
+            <div className="text-xs text-muted">{aud.text}{aud.small && <span className="font-bold text-amber"> · {aud.tag}</span>}</div>
           </div>
-          <a href={it.url} target="_blank" rel="noopener noreferrer" className="ml-auto h-9 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-bg">Open on 𝕏 ↗</a>
+          <a href={it.url} target="_blank" rel="noopener noreferrer" className="ml-auto h-9 rounded-lg bg-ink px-4 py-2 text-[13px] font-semibold text-bg">Open on {siteName(it)} ↗</a>
         </div>
         {deleted ? (
           <p className="mt-4 text-sm text-amber">Post no longer available (captured {fmtDate(b.detected_at)})</p>
         ) : (
           <p className="mt-4 whitespace-pre-line text-[17px] leading-relaxed">{it.body ?? it.title}</p>
         )}
-        <div className="mt-3 text-[12.5px] text-muted">♥ {fmtNum(it.likes)} · ↻ {fmtNum(it.reposts)} · {fmtNum(it.views)} views</div>
+        <div className="mt-3 text-[12.5px] text-muted">{engagementLine(it)}</div>
       </div>
 
       <section className="mt-8 flex flex-wrap items-end justify-between gap-6">

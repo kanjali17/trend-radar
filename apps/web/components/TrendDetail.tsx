@@ -33,7 +33,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
   const verdict = s.legit.length ? ex?.legit_verdict ?? "too_early" : "too_early";
   const bulls = s.takes.filter((t) => t.side === "bull");
   const bears = s.takes.filter((t) => t.side === "bear");
-  const xPosts = ordered.filter((o) => o.kind === "x_post");
+  const xPosts = ordered.filter((o) => o.kind === "x_post" || o.kind === "post");
   const authors = new Map<string, number>();
   for (const p of xPosts) if (p.author) authors.set(p.author, (authors.get(p.author) ?? 0) + 1);
   const events = s.timeline.map((e) => {

@@ -110,7 +110,8 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     monkeypatch.setenv("SUPABASE_DB_URL", DSN)
     monkeypatch.setenv("X_API_BEARER_TOKEN", "test")
     monkeypatch.setattr(run_breakouts, "fetch_x", lambda bearer, now: (parse_x(payload), 0.015))
-    monkeypatch.setattr(run_breakouts, "XAI", lambda: FakeXAI(cc))
+    monkeypatch.setattr(run_breakouts, "pick_llm", lambda: FakeXAI(cc))
+    monkeypatch.setattr(run_breakouts, "fetch_hn_breakouts", lambda client, now: ([], {}))
     monkeypatch.setattr(claimcheck, "http_client", mock_client)
     import jobs.embed
     monkeypatch.setattr(jobs.embed, "MiniLMEmbedder", lambda cache_dir=None: HashEmbedder())
@@ -124,4 +125,4 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
         srcs = cur.fetchall()
     assert n == 1 and verdict == "checks_out" and nrows == 1 and hours == 2
     assert ratio == pytest.approx(4600 / 50)
-    assert srcs[0] == ("x_post", "https://x.com/small_dev/status/190") and srcs[1][0] == "primary"
+    assert srcs[0] == ("post", "https://x.com/small_dev/status/190") and srcs[1][0] == "primary"

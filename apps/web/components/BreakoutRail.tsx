@@ -1,9 +1,7 @@
 import Link from "next/link";
 import { VerdictBadge } from "./ui";
-import { fmtNum } from "@/lib/format";
 import type { BreakoutCard } from "@/lib/types";
-
-const SMALL_ACCOUNT = 10_000;
+import { audienceLine, engagementLine, handleOf, siteName } from "@/lib/posts";
 
 function initials(name: string | null) {
   return (name ?? "?").replace(/^@/, "").slice(0, 2).toUpperCase();
@@ -11,8 +9,8 @@ function initials(name: string | null) {
 
 export function BreakoutCardView({ b, wide }: { b: BreakoutCard; wide?: boolean }) {
   const it = b.item;
-  const handle = it.author ? `@${it.author.replace(/^@/, "")}` : "";
-  const small = (it.author_followers ?? 0) < SMALL_ACCOUNT;
+  const handle = handleOf(it);
+  const aud = audienceLine(it);
   return (
     <div className={`card fade-in relative flex flex-col gap-2 p-3.5 hover:border-line2 ${wide ? "w-[300px] shrink-0" : ""}`}>
       <Link href={`/b/${b.id}`} className="absolute inset-0" aria-label="Open breakout post" />
@@ -20,13 +18,13 @@ export function BreakoutCardView({ b, wide }: { b: BreakoutCard; wide?: boolean 
         <span className="inline-flex size-7 items-center justify-center rounded-full bg-orange/20 text-[11px] font-extrabold text-orange">{initials(it.author)}</span>
         <div className="min-w-0 leading-tight">
           <div className="truncate text-[13px] font-bold">{handle}</div>
-          <div className="text-[11px] text-muted">{fmtNum(it.author_followers)} followers{small && <span className="font-bold text-amber"> · Small account</span>}</div>
+          <div className="text-[11px] text-muted">{aud.text}{aud.small && <span className="font-bold text-amber"> · {aud.tag}</span>}</div>
         </div>
-        <a href={it.url} target="_blank" rel="noopener noreferrer" className="relative z-10 ml-auto text-[11px] text-[#8fb2ff] hover:underline">Open post ↗</a>
+        <a href={it.url} target="_blank" rel="noopener noreferrer" className="relative z-10 ml-auto text-[11px] text-[#8fb2ff] hover:underline">Open on {siteName(it)} ↗</a>
       </div>
       <p className="line-clamp-2 text-[12.5px] leading-snug">{(it.body ?? it.title ?? "").split("\n")[0]}</p>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] text-muted">♥ {fmtNum(it.likes)} · ↻ {fmtNum(it.reposts)} · {fmtNum(it.views)} views</span>
+        <span className="text-[11px] text-muted">{engagementLine(it)}</span>
         <VerdictBadge v={b.verdict ?? "unverified"} small />
       </div>
       <div className="text-[11.5px] font-bold text-orange">{Math.round(b.breakout_ratio)}x their usual reach</div>
