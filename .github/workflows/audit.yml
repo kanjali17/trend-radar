@@ -26,6 +26,12 @@ jobs:
         env:
           N_EX: ${{ inputs.explainers }}
           N_BO: ${{ inputs.breakouts }}
+      - name: Print the audit to the log (gzip + base64), for readers that can't download artifacts
+        run: |
+          echo "AUDIT_B64_BEGIN"
+          gzip -9c audit.json | base64 -w 0
+          echo
+          echo "AUDIT_B64_END"
       - uses: actions/upload-artifact@v4
         with:
           name: citation-audit
