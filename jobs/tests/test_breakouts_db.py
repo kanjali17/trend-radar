@@ -1,11 +1,16 @@
 import json
 import logging
 from datetime import datetime, timedelta, timezone
+
+import pytest
+
 from jobs import claimcheck, run_breakouts
 from jobs.embed import HashEmbedder
 from jobs.fetchers.x_breakouts import parse as parse_x
 from jobs.tests.test_postgres_store import DSN, store  # noqa
 from jobs.tests.test_paid_db import FakeXAI, mock_client
+
+pytestmark = pytest.mark.skipif(not DSN, reason="TEST_DATABASE_URL not set")
 
 def test_post_seen_before_utc_midnight_updates_instead_of_reinserting(store, monkeypatch, caplog):
     now = datetime.now(timezone.utc)
