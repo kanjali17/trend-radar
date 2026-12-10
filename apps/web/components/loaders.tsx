@@ -1,20 +1,37 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TrendDetail } from "./TrendDetail";
 import { BreakoutDetailView } from "./BreakoutDetail";
 import { getBreakout, getTopic } from "@/lib/data";
 
-export async function TrendLoader({ params }: { params: Promise<{ slug: string }> }) {
+/** Inside the side panel, notFound() would replace the whole app; show the message in the panel instead. */
+function Missing() {
+  return (
+    <div className="py-16 text-center">
+      <h1 className="text-xl font-bold">Not on the radar</h1>
+      <p className="mt-2 text-sm text-muted">This trend or post doesn&apos;t exist, or it hasn&apos;t picked up a second source yet.</p>
+      <Link href="/" className="mt-4 inline-block text-sm text-blue">Back to the radar →</Link>
+    </div>
+  );
+}
+
+export async function TrendLoader({ params, inPanel }: { params: Promise<{ slug: string }>; inPanel?: boolean }) {
   const { slug } = await params;
   const d = await getTopic(decodeURIComponent(slug));
-  if (!d) notFound();
+  if (!d) {
+    if (inPanel) return <Missing />;
+    notFound();
+  }
   return <TrendDetail d={d} />;
 }
 
-export async function BreakoutLoader({ params }: { params: Promise<{ id: string }> }) {
+export async function BreakoutLoader({ params, inPanel }: { params: Promise<{ id: string }>; inPanel?: boolean }) {
   const { id } = await params;
   const n = Number(id);
-  if (!Number.isInteger(n)) notFound();
-  const d = await getBreakout(n);
-  if (!d) notFound();
+  const d = Number.isInteger(n) ? await getBreakout(n) : null;
+  if (!d) {
+    if (inPanel) return <Missing />;
+    notFound();
+  }
   return <BreakoutDetailView d={d} />;
 }
