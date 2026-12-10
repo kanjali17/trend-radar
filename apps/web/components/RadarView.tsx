@@ -36,6 +36,8 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
   const heroPool = ranked.filter((t) => t.status !== "fading");
   const hero = [...heroPool].sort((a, b) => b.rise - a.rise || b.heat_score - a.heat_score)[0];
   const showHero = !!hero && !q && chip === "All";
+  // Rank among active (non-fading) topics, so numbers never skip; fading ones are listed unranked.
+  const rankOf = new Map(heroPool.map((t, i) => [t.id, i + 1]));
   // The hero is already on screen, so the list doesn't repeat it.
   const active = filtered.filter((t) => t.status !== "fading" && !(showHero && t.id === hero.id));
   const visible = showAll ? active : active.slice(0, PAGE);
@@ -45,7 +47,7 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-4 md:px-8">
-      {showHero && <Hero t={hero} />}
+      {showHero && <Hero t={hero} rank={rankOf.get(hero.id) ?? hero.rank} />}
       {breakouts.length > 0 && (
         <div className="mt-4 lg:hidden"><BreakoutRail breakouts={breakouts} horizontal /></div>
       )}
@@ -65,7 +67,7 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
             <Empty chip={chip} hasInterests={interests.length > 0} hydrated={hydrated} q={q} />
           ) : (
             <ol className="flex flex-col gap-2.5">
-              {visible.map((t, i) => <TrendRow key={t.id} t={t} i={i} />)}
+              {visible.map((t, i) => <TrendRow key={t.id} t={t} i={i} rank={rankOf.get(t.id)} />)}
             </ol>
           )}
           {active.length > PAGE && (
@@ -98,12 +100,12 @@ function Movement({ m }: { m: RankedTopic["movement"] }) {
   return <span className="text-[11px] font-bold text-faint">–</span>;
 }
 
-function Hero({ t }: { t: RankedTopic }) {
+function Hero({ t, rank }: { t: RankedTopic; rank: number }) {
   return (
     <Link href={`/t/${t.slug}`} className="card fade-in relative flex flex-col gap-4 overflow-hidden border-[#2a3760] p-6 md:flex-row md:items-center"
       style={{ background: "linear-gradient(120deg,#131c36,#10172a 60%)" }}>
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-bold tracking-[.14em] text-orange">● FASTEST RISING <span className="text-faint">· #{t.rank} BY HEAT</span></div>
+        <div className="text-[11px] font-bold tracking-[.14em] text-orange">● FASTEST RISING <span className="text-faint">· #{rank} BY HEAT</span></div>
         <div className="mt-1.5 flex flex-wrap items-center gap-3 text-2xl font-bold">{t.name}{t.affects && <AffectsYou />}</div>
         <p className="mt-1.5 text-sm text-muted">{t.one_liner}</p>
       </div>
@@ -119,12 +121,12 @@ function Hero({ t }: { t: RankedTopic }) {
   );
 }
 
-function TrendRow({ t, i }: { t: RankedTopic; i: number }) {
+function TrendRow({ t, i, rank }: { t: RankedTopic; i: number; rank?: number }) {
   return (
     <li className="fade-in group relative" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
       <Link href={`/t/${t.slug}`} className="card flex items-center gap-4 px-4 py-3 transition-colors hover:border-line2 hover:bg-[#121b33] md:px-5">
         <div className="w-10 shrink-0">
-          <div className="font-mono text-lg font-bold">#{t.rank}</div>
+          <div className="font-mono text-lg font-bold">{rank ? `#${rank}` : "–"}</div>
           <Movement m={t.movement} />
         </div>
         <div className="min-w-0 flex-1">

@@ -1,4 +1,5 @@
 "use client";
+import { heatColor } from "@/lib/format";
 import { Area, AreaChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export interface ChartEvent { t: string; label: string; url: string }
@@ -20,6 +21,7 @@ export function HeatChart({ points, events }: { points: { t: string; h: number }
   }
   const data = points.map((p) => ({ x: new Date(p.t).getTime(), h: Math.round(p.h) }));
   const x0 = data[0].x, x1 = data[data.length - 1].x;
+  const flat = data.every((d) => d.h === data[0].h);
   const dots = events
     .map((e) => ({ ...e, x: new Date(e.t).getTime() }))
     .filter((e) => e.x >= x0 && e.x <= x1)
@@ -47,7 +49,9 @@ export function HeatChart({ points, events }: { points: { t: string; h: number }
           <YAxis domain={[0, 100]} tick={{ fill: "#6f7ca0", fontSize: 11 }} stroke="#1c2540" />
           <Tooltip contentStyle={{ background: "#0d1426", border: "1px solid #24304f", borderRadius: 8, fontSize: 12 }}
             labelFormatter={(v) => new Date(Number(v)).toLocaleString()} formatter={(v) => [v, "Heat"]} />
-          <Area type="monotone" dataKey="h" stroke="url(#heatline)" strokeWidth={2.5} fill="url(#heatfill)" />
+          {/* A gradient stroke disappears on a perfectly flat line (zero-height bounding box), so use a solid colour then. */}
+          <Area type="monotone" dataKey="h" stroke={flat ? heatColor(data[data.length - 1].h) : "url(#heatline)"} strokeWidth={2.5}
+            fill="url(#heatfill)" isAnimationActive={false} dot={data.length < 6 ? { r: 3, fill: heatColor(data[data.length - 1].h), strokeWidth: 0 } : false} />
           {dots.map((d, i) => (
             <ReferenceDot key={i} x={d.x} y={d.h} r={5} fill="#ff8a3d" stroke="#0a0f1d" strokeWidth={2}
               onClick={() => window.open(d.url, "_blank", "noopener")} style={{ cursor: "pointer" }} />
