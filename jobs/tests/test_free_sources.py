@@ -93,3 +93,22 @@ def test_bluesky_parse():
     (it,) = bluesky.parse(posts, {"did:plc:abc": {"followersCount": 800}})
     assert it.url == "https://bsky.app/profile/dev.bsky.social/post/3kxyz"
     assert it.author_followers == 800 and it.reposts == 120 and "https://arxiv.org/abs/2612.1" in it.body
+
+
+def test_chat_llm_falls_back_when_rate_limited(monkeypatch):
+    seen = []
+
+    def handler(req):
+        model = json.loads(req.content)["model"]
+        seen.append(model)
+        if model == "gemini-3.8-flash":
+            return httpx.Response(429, json={"error": "quota"})
+        return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}]})
+
+    import jobs.llm as m
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    monkeypatch.delenv("LLM_BASE_URL", raising=False)
+    llm = ChatLLM(api_key="k", client=client(handler), min_interval=0)
+    assert llm.respond("hi").text == "{}"
+    assert seen == ["gemini-3.8-flash"] * 3 + ["gemini-3.1-flash-lite"]
+    assert llm.model == "gemini-3.1-flash-lite"

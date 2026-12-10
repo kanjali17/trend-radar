@@ -20,6 +20,8 @@ from .xai import XAI, XAIResult
 log = logging.getLogger(__name__)
 GEMINI_OPENAI = "https://generativelanguage.googleapis.com/v1beta/openai"
 DEFAULT_MODEL = "gemini-3.8-flash"
+# Separate free quota; used when the main model is rate-limited.
+FALLBACK_MODEL = "gemini-3.1-flash-lite"
 
 
 class ChatLLM:
@@ -28,6 +30,8 @@ class ChatLLM:
         self.api_key = api_key or os.environ.get("LLM_API_KEY") or os.environ.get("GEMINI_API_KEY", "")
         self.base_url = (base_url or os.environ.get("LLM_BASE_URL") or GEMINI_OPENAI).rstrip("/")
         self.model = model or os.environ.get("LLM_MODEL") or DEFAULT_MODEL
+        fb = os.environ.get("LLM_FALLBACK_MODEL", FALLBACK_MODEL if not base_url and not os.environ.get("LLM_BASE_URL") else "")
+        self.fallback = fb if fb and fb != self.model else None
         self.client = client or httpx.Client(timeout=httpx.Timeout(120.0))
         # Free tiers are rate-limited per minute; space calls out a little.
         self.min_interval = float(os.environ.get("LLM_MIN_INTERVAL", "4")) if min_interval is None else min_interval
@@ -42,27 +46,32 @@ class ChatLLM:
         if tools:
             raise ValueError("ChatLLM has no server-side tools")
         messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
-        body = {"model": self.model, "messages": messages, "max_tokens": max_output_tokens,
-                "response_format": {"type": "json_object"}}
-        for attempt in range(4):
-            wait = self.min_interval - (time.monotonic() - self._last)
-            if wait > 0:
-                time.sleep(wait)
-            self._last = time.monotonic()
-            resp = self.client.post(f"{self.base_url}/chat/completions", json=body,
-                                    headers={"Authorization": f"Bearer {self.api_key}"})
-            if resp.status_code == 429 or resp.status_code >= 500:
-                delay = 15 * (attempt + 1)
-                log.warning("LLM %s; retrying in %ss", resp.status_code, delay)
-                time.sleep(delay)
-                continue
-            if resp.status_code >= 400:
-                raise RuntimeError(f"LLM {resp.status_code}: {resp.text[:300]}")
-            payload = resp.json()
-            text = (payload.get("choices") or [{}])[0].get("message", {}).get("content") or ""
-            return XAIResult(text, [], 0.0, payload)
+        models = [self.model] + ([self.fallback] if self.fallback else [])
+        for model in models:
+            body = {"model": model, "messages": messages, "max_tokens": max_output_tokens,
+                    "response_format": {"type": "json_object"}}
+            for attempt in range(3):
+                wait = self.min_interval - (time.monotonic() - self._last)
+                if wait > 0:
+                    time.sleep(wait)
+                self._last = time.monotonic()
+                resp = self.client.post(f"{self.base_url}/chat/completions", json=body,
+                                        headers={"Authorization": f"Bearer {self.api_key}"})
+                if resp.status_code == 429 or resp.status_code >= 500:
+                    delay = 15 * (attempt + 1)
+                    log.warning("LLM %s on %s; retrying in %ss", resp.status_code, model, delay)
+                    time.sleep(delay)
+                    continue
+                if resp.status_code >= 400:
+                    raise RuntimeError(f"LLM {resp.status_code}: {resp.text[:300]}")
+                payload = resp.json()
+                text = (payload.get("choices") or [{}])[0].get("message", {}).get("content") or ""
+                if model != self.model:
+                    log.info("used fallback model %s", model)
+                    self.model = model        # stick with the model that has quota for the rest of the run
+                return XAIResult(text, [], 0.0, payload)
+            log.warning("%s still rate-limited; %s", model, "trying fallback" if model != models[-1] else "giving up")
         raise RuntimeError("LLM rate-limited after retries")
-
 
 def pick_llm():
     """Free LLM first (the default); xAI only if it is the only key configured."""
