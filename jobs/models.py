@@ -60,6 +60,10 @@ class Topic:
     centroid: np.ndarray | None = None
     updated_at: datetime | None = None
     id: int | None = None
+    # LLM naming state (jobs/llm_naming.py). `hidden` topics are not AI/tech news for developers.
+    llm_named: bool = False
+    naming_tries: int = 0
+    hidden: bool = False
 
     @property
     def visible(self) -> bool:
