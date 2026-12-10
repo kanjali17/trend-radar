@@ -371,3 +371,5 @@ Hand-check 20 explainers and 10 breakout claim checks against their sources. Con
 - Write unit tests for heat score, breakout ratio, clustering thresholds and JSON validation (unsourced elements get dropped).
 - Use fixtures (saved API responses) in tests; never hit paid APIs in tests or CI.
 - Ask before adding a paid service or raising per-run API limits.
+- Follow CONTRIBUTING.md: claim work in the Agent coordination issue (#4), one small PR per idea, and merge your own PR once CI is green and a separate review and QA pass.
+- Log choices in DECISIONS.md and review rounds in docs/reviews/. docs/ROADMAP.md says where things stand.
