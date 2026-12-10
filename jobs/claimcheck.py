@@ -74,7 +74,8 @@ def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> l
         if not host or any(host == h or host.endswith("." + h) for h in SKIP_HOSTS) or url in seen:
             continue
         seen.add(url)
-        primary = any(host == h or host.endswith("." + h) for h in PRIMARY_HOSTS)
+        # An HN story's own link is the thing its title makes claims about, so it is primary evidence.
+        primary = any(host == h or host.endswith("." + h) for h in PRIMARY_HOSTS) or (post.source == "hn" and len(seen) == 1)
         row = SourceRow("primary" if primary else "discussion", None, host, None, url, None, None)
         if primary:
             row.text = fetch_primary_text(row, client, github_token)

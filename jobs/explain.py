@@ -212,7 +212,8 @@ def finalize(out, sources: list[SourceRow]):
         e.source_id = pos_to_id.get(e.source_id, -1)
     valid = {s.id for s in sources}
     return clean_explainer(out, valid, {s.id for s in sources if s.kind in POST_KINDS},
-                           {s.url for s in sources}, {s.id for s in sources if s.evidence})
+                           {s.url for s in sources}, {s.id for s in sources if s.evidence},
+                           [s.url for s in sources if s.evidence])
 
 
 # ---------------------------------------------------------------- database

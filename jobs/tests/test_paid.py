@@ -91,10 +91,27 @@ def test_primary_origin_backs_a_verdict():
 
 
 def test_action_url_must_be_a_source():
-    out = finalize(parse_explainer({"action": "read", "action_url": "https://made.up/"}), SOURCES)
+    no_evidence = [src(2, "discussion"), src(3, "x_post", "https://x.com/u/status/1")]
+    out = finalize(parse_explainer({"action": "read", "action_url": "https://made.up/"}), no_evidence)
     assert out.action is None and out.action_url is None
     out = finalize(parse_explainer({"action": "skip"}), SOURCES)
     assert out.action is None
+
+
+def test_action_url_matches_source_loosely_or_falls_back_to_primary():
+    out = finalize(parse_explainer({"action": "try", "action_url": "http://www.github.com/a/b/"}), SOURCES)
+    assert (out.action, out.action_url) == ("try", "https://github.com/a/b")
+    out = finalize(parse_explainer({"action": "try", "action_url": "https://made.up/"}), SOURCES)
+    assert (out.action, out.action_url) == ("try", "https://github.com/a/b")
+
+
+def test_action_meta_must_match_action_type():
+    out = finalize(parse_explainer({"action": "try", "action_url": "https://github.com/a/b",
+                                    "action_meta": "~15 min read"}), SOURCES)
+    assert out.action == "try" and out.action_meta is None
+    out = finalize(parse_explainer({"action": "read", "action_url": "https://github.com/a/b",
+                                    "action_meta": "12 min read"}), SOURCES)
+    assert out.action_meta == "12 min read"
 
 
 def test_invalid_elements_dropped_not_whole_object():

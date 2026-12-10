@@ -112,3 +112,21 @@ def test_chat_llm_falls_back_when_rate_limited(monkeypatch):
     assert llm.respond("hi").text == "{}"
     assert seen == ["gemini-3.8-flash"] * 3 + ["gemini-3.1-flash-lite"]
     assert llm.model == "gemini-3.1-flash-lite"
+
+
+def test_hn_story_link_is_primary_evidence():
+    from jobs import claimcheck
+
+    def handler(req):
+        return httpx.Response(200, headers={"content-type": "text/html"},
+                              text="<html><title>Theta</title><body>We trained a model on weights.</body></html>")
+
+    post = Item(source="hn", external_id="9", url="https://news.ycombinator.com/item?id=9", title="Theta – a model",
+                body="https://weightspacelabs.ai/theta/\nhttps://example.com/other", author="goatley", score=500)
+    rows = claimcheck.build_sources(post, client(handler))
+    assert [(r.kind, r.url) for r in rows] == [
+        ("post", "https://news.ycombinator.com/item?id=9"),
+        ("primary", "https://weightspacelabs.ai/theta/"),
+        ("discussion", "https://example.com/other"),
+    ]
+    assert rows[0].text.startswith("Theta – a model")

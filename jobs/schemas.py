@@ -104,8 +104,23 @@ def _ok(ids: list[int], valid: set[int]) -> bool:
     return bool(ids) and all(i in valid for i in ids)
 
 
+def _norm_url(url: str) -> str:
+    u = url.strip().split("#")[0].rstrip("/").lower()
+    for prefix in ("https://", "http://", "www."):
+        u = u.removeprefix(prefix)
+    return u
+
+
+def match_url(url: str | None, urls: set[str], fallback: list[str] = ()) -> str | None:
+    """The stored source URL the model meant, else the first primary-evidence URL, else None."""
+    by_norm = {_norm_url(u): u for u in urls}
+    if url and _norm_url(url) in by_norm:
+        return by_norm[_norm_url(url)]
+    return next((u for u in fallback if u in urls), None)
+
+
 def clean_explainer(out: ExplainerOut, valid: set[int], x_post_ids: set[int], urls: set[str],
-                    primary_ids: set[int]) -> ExplainerOut:
+                    primary_ids: set[int], evidence_urls: list[str] = ()) -> ExplainerOut:
     out = out.model_copy(deep=True)
     out.summary = [s for s in out.summary if s.text.strip() and _ok(s.source_ids, valid)]
     out.eli5 = [s for s in out.eli5 if s.text.strip() and _ok(s.source_ids, valid)]
@@ -116,8 +131,12 @@ def clean_explainer(out: ExplainerOut, valid: set[int], x_post_ids: set[int], ur
     # A verdict needs evidence: no surviving rows, or none citing a primary source, means "too early".
     if not out.legit_rows or not any(set(r.source_ids) & primary_ids for r in out.legit_rows):
         out.legit_verdict, out.legit_confidence = "too_early", "low"
-    if out.action in ("try", "read") and out.action_url not in urls:
-        out.action, out.action_url = None, None
+    if out.action in ("try", "read"):
+        out.action_url = match_url(out.action_url, urls, evidence_urls)
+        if not out.action_url:
+            out.action = None
+        elif out.action_meta and ("read" in out.action_meta.lower()) != (out.action == "read"):
+            out.action_meta = None
     if out.action == "skip" and not out.action_reason:
         out.action = None
     return out

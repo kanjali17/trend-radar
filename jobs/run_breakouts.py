@@ -148,7 +148,8 @@ def main() -> int:
             rows = cur.fetchall()
             existing = {r[0]: (r[1], r[2] or []) for r in rows}
             today = {r[0] for r in rows if r[4]}
-            unchecked = {r[0] for r in rows if r[3]}
+            recheck_all = os.environ.get("BREAKOUT_RECHECK") == "1"     # manual: redo today's claim checks
+            unchecked = {r[0] for r in rows if r[3] or (recheck_all and r[4])}
         conn.commit()
 
         candidates = []

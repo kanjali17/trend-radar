@@ -93,10 +93,12 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
         <section className="mt-8">
           <h2 className="sec mb-3">Sources</h2>
           {d.sources.map((s) => (
-            <div id={`src-${s.id}`} key={s.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
+            <div id={`src-${s.id}`} key={s.id} data-title={s.title ?? hostOf(s.url)}
+              data-meta={[s.site ?? hostOf(s.url), s.published_at && fmtDate(s.published_at)].filter(Boolean).join(" · ")}
+              data-url={s.url} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
               <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 text-[11px] font-bold text-[#8fb2ff]">{num[s.id]}</span>
               <span className="min-w-0 flex-1"><span className="font-semibold">{s.title ?? hostOf(s.url)}</span>
-                <span className="ml-2 text-xs text-muted">{s.site ?? hostOf(s.url)}{s.published_at && ` · ${fmtDate(s.published_at)}`}</span></span>
+                <span className="block text-xs text-muted md:ml-2 md:inline">{s.site ?? hostOf(s.url)}{s.published_at && ` · ${fmtDate(s.published_at)}`}</span></span>
               <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#8fb2ff]">Open ↗</a>
             </div>
           ))}

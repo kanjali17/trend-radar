@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "40 * * * *"
   workflow_dispatch:
+    inputs:
+      recheck:
+        description: "Redo today's claim checks"
+        type: boolean
+        default: false
 
 concurrency:
   group: breakouts
@@ -25,6 +30,7 @@ jobs:
       GITHUB_TOKEN: ${{ secrets.GH_SEARCH_TOKEN || github.token }}
       MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}
       FASTEMBED_CACHE: /home/runner/.cache/fastembed
+      BREAKOUT_RECHECK: ${{ inputs.recheck && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
