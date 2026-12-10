@@ -96,7 +96,7 @@ def topic_heat(items: list[Item], norm: dict[tuple[str, str], float], now: datet
     heat_raw = (e24 / baseline) * (1 + 0.25 * (len(families) - 1))
     if families == {"papers"}:
         heat_raw *= PAPER_ONLY_PENALTY
-    start = min((t for it in items if (t := it.posted_at or it.fetched_at)), default=now)
+    start = min((t for it in items if (t := activity_time(it))), default=now)
     age_h = max((now - max(start, week_start)).total_seconds() / 3600, 0.0)
     heat_raw /= (age_h + 2) ** GRAVITY
     return TopicHeat(e24, baseline, len(families), age_h, heat_raw)

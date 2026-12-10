@@ -280,9 +280,10 @@ def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, relate
              out.action_meta, out.action_reason, out.legit_verdict, out.legit_confidence, j(out.legit_rows),
              j(out.takes), j(out.timeline), j(out.glossary), related, model, round(cost, 4)))
         cur.execute("update topics set interest_tags = %s where id = %s", (out.interest_tags, topic_id))
-        # The first verdict, too_early included, is what the scorecard judges 30 days later.
+        # The scorecard judges the first real verdict; too_early is a placeholder until one arrives.
         cur.execute("insert into verdict_log (topic_id, verdict, confidence) values (%s,%s,%s) "
-                    "on conflict (topic_id) do nothing", (topic_id, out.legit_verdict, out.legit_confidence))
+                    "on conflict (topic_id) do update set verdict = excluded.verdict, confidence = excluded.confidence "
+                    "where verdict_log.verdict = 'too_early' and excluded.verdict <> 'too_early'", (topic_id, out.legit_verdict, out.legit_confidence))
 
 
 def related_topics(conn, topic_id: int, k: int = 4) -> list[int]:

@@ -141,10 +141,13 @@ def main() -> int:
         fresh = {(it.source, it.external_id) for it in items}
         day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
         with conn.cursor() as cur:
-            cur.execute("select b.item_id, b.id, b.hourly_engagement, b.claim_summary is null from breakouts b "
-                        "where b.detected_at >= %s", (day_start,))
+            cur.execute("select b.item_id, b.id, b.hourly_engagement, b.claim_summary is null, b.detected_at >= %s "
+                        "from breakouts b join items i on i.id = b.item_id "
+                        "where b.detected_at >= %s or (i.source, i.external_id) in (select * from unnest(%s::text[], %s::text[]))",
+                        (day_start, day_start, [k[0] for k in fresh], [k[1] for k in fresh]))
             rows = cur.fetchall()
-            today = {r[0]: (r[1], r[2] or []) for r in rows}
+            existing = {r[0]: (r[1], r[2] or []) for r in rows}
+            today = {r[0] for r in rows if r[4]}
             unchecked = {r[0] for r in rows if r[3]}
         conn.commit()
 
@@ -167,8 +170,8 @@ def main() -> int:
         embedder = None
         for ratio, it in candidates:
             eng = score.engagement_total(it)
-            if it.id in today:
-                bid, hourly = today[it.id]
+            if it.id in existing:
+                bid, hourly = existing[it.id]
                 with conn.transaction(), conn.cursor() as cur:
                     cur.execute("update breakouts set breakout_ratio = %s, hourly_engagement = %s where id = %s",
                                 (ratio, json.dumps((hourly + [eng])[-24:]), bid))

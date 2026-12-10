@@ -128,7 +128,7 @@ def run(conn, client: httpx.Client, now: datetime, token: str = "") -> dict:
             """select t.id, t.name, coalesce(v.verdict, e.legit_verdict) from topics t
                left join verdict_log v on v.topic_id = t.id
                left join explainers e on e.topic_id = t.id
-               where t.source_count >= 2 and t.first_seen between %s and %s
+               where t.source_count >= 2 and not t.hidden and t.first_seen between %s and %s
                  and not exists (select 1 from verdict_reviews r where r.topic_id = t.id and r.breakout_id is null)""",
             (lo, hi))
         topics = cur.fetchall()
