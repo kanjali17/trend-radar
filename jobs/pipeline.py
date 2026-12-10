@@ -41,7 +41,8 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
             centroid = centroid_of([m.embedding for m in members[tid]])
         if centroid is None:
             continue
-        topic_keys = set().union(*(keys[m.id] for m in members[tid])) if members[tid] else set()
+        topic_keys = set().union(*(keys[m.id] for m in members[tid]),
+                                 *(keys_for(p) for p in state.past_items.get(tid, [])))
         existing.append(ExistingTopic(tid, centroid, topic_keys))
 
     unassigned = [NewItem(it.id, it.embedding, keys[it.id])
@@ -57,6 +58,11 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
     for tid, topic in state.topics.items():
         items = members[tid]
         if not items:
+            if topic.heat_score > 0 or topic.status == "rising":   # went quiet: decay once, then leave it
+                topic.heat_score = 0.0
+                topic.velocity, topic.status = score.velocity_and_status(0.0, state.prev_heat.get(tid))
+                topic.updated_at = now
+                changes.topic_updates.append(topic)
             continue
         topic.centroid = centroid_of([m.embedding for m in items])
         was_visible = topic.visible

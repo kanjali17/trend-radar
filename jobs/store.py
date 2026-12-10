@@ -16,6 +16,10 @@ import numpy as np
 
 from .models import Item, Topic
 
+# Topics touched this recently are loaded even with no items in the scoring window, so a
+# returning story rejoins its topic (centroid + link keys) and dead topics get rescored.
+TOPIC_LOOKBACK_DAYS = 60
+
 ITEM_FIELDS = ("source", "external_id", "url", "title", "body", "author", "author_followers",
                "likes", "reposts", "comments", "score", "stars", "views", "posted_at")
 
@@ -27,6 +31,7 @@ class State:
     topics: dict[int, Topic]
     prev_heat: dict[int, float]              # topic id -> last snapshot heat
     slugs: set[str]
+    past_items: dict[int, list[Item]] = field(default_factory=dict)   # topic id -> members outside the window
 
 
 @dataclass
@@ -101,9 +106,15 @@ class MemoryStore:
         prev: dict[int, float] = {}
         for tid, _, heat in sorted(self.snapshots, key=lambda s: s[1]):
             prev[tid] = heat
-        topic_ids = set(assigned.values())
+        recent = now - timedelta(days=TOPIC_LOOKBACK_DAYS)
+        topic_ids = set(assigned.values()) | {
+            t.id for t in self.topics.values() if t.updated_at and t.updated_at >= recent}
+        past: dict[int, list[Item]] = {}
+        for tid, iid in sorted(self.topic_items):
+            if tid in topic_ids and iid not in items:
+                past.setdefault(tid, []).append(copy.copy(self.items[iid]))
         return State(items, assigned, {t: copy.copy(self.topics[t]) for t in topic_ids},
-                     prev, {t.slug for t in self.topics.values()})
+                     prev, {t.slug for t in self.topics.values()}, past)
 
     def save_embeddings(self, embeddings: dict[int, np.ndarray]) -> None:
         for iid, vec in embeddings.items():
@@ -171,11 +182,11 @@ class PostgresStore:
             ids = list(items)
             cur.execute("select item_id, topic_id from topic_items where item_id = any(%s)", (ids,))
             assigned = dict(cur.fetchall())
-            topic_ids = list(set(assigned.values()))
             cur.execute(
                 "select id, slug, name, one_liner, category, first_seen, heat_score, velocity, status, "
-                "source_count, interest_tags, centroid, updated_at from topics where id = any(%s)",
-                (topic_ids,))
+                "source_count, interest_tags, centroid, updated_at from topics "
+                "where id = any(%s) or updated_at >= %s",
+                (list(set(assigned.values())), now - timedelta(days=TOPIC_LOOKBACK_DAYS)))
             topics = {}
             for r in cur.fetchall():
                 topics[r[0]] = Topic(
@@ -184,6 +195,14 @@ class PostgresStore:
                     interest_tags=list(r[10] or []),
                     centroid=_vec(r[11]),
                     updated_at=r[12])
+            topic_ids = list(topics)
+            cur.execute(
+                "select ti.topic_id, i.source, i.external_id, i.url, i.title, left(i.body, 3000) "
+                "from topic_items ti join items i on i.id = ti.item_id "
+                "where ti.topic_id = any(%s) and not (i.id = any(%s))", (topic_ids, ids))
+            past: dict[int, list[Item]] = {}
+            for tid, *fields in cur.fetchall():
+                past.setdefault(tid, []).append(Item(*fields))
             cur.execute(
                 "select distinct on (topic_id) topic_id, heat_score from snapshots "
                 "where topic_id = any(%s) order by topic_id, taken_at desc", (topic_ids,))
@@ -191,7 +210,7 @@ class PostgresStore:
             cur.execute("select slug from topics")
             slugs = {r[0] for r in cur.fetchall()}
         self.conn.commit()
-        return State(items, assigned, topics, prev, slugs)
+        return State(items, assigned, topics, prev, slugs, past)
 
     def save_embeddings(self, embeddings: dict[int, np.ndarray]) -> None:
         with self.conn.cursor() as cur:
