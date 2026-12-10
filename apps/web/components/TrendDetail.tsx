@@ -163,11 +163,13 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
             <div key={g.kind} className="mb-4">
               <div className="mb-1.5 text-xs font-semibold text-muted">{g.label}</div>
               {list.map((o) => (
-                <div id={`src-${o.id}`} key={o.id} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
+                <div id={`src-${o.id}`} key={o.id} data-title={o.title ?? hostOf(o.url)}
+                  data-meta={[o.site ?? hostOf(o.url), o.published_at && fmtDate(o.published_at), o.engagement].filter(Boolean).join(" · ")}
+                  data-url={o.url} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
                   <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 text-[11px] font-bold text-[#8fb2ff]">{num[o.id]}</span>
                   <span className="min-w-0 flex-1">
                     <span className="font-semibold">{o.title ?? hostOf(o.url)}</span>
-                    <span className="ml-2 text-xs text-muted">{o.site ?? hostOf(o.url)}{o.published_at && ` · ${fmtDate(o.published_at)}`}{o.engagement && ` · ${o.engagement}`}</span>
+                    <span className="block text-xs text-muted md:ml-2 md:inline">{o.site ?? hostOf(o.url)}{o.published_at && ` · ${fmtDate(o.published_at)}`}{o.engagement && ` · ${o.engagement}`}</span>
                     {!o.available && <span className="ml-2 text-xs text-amber">Post no longer available (captured {fmtDate(o.captured_at)})</span>}
                   </span>
                   <a href={o.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[13px] text-[#8fb2ff]">Open ↗</a>

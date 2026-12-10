@@ -16,9 +16,8 @@ export function CiteChip({ n, sourceId }: { n: number; sourceId: number }) {
           const el = document.getElementById(`src-${sourceId}`);
           if (!el) return;
           if (window.matchMedia("(max-width: 767px)").matches) {
-            const link = el.querySelector<HTMLAnchorElement>("a[href^='http']");
-            const lines = el.innerText.split("\n").map((l) => l.trim()).filter((l) => l && !/^\d+$/.test(l) && !/Open ↗/.test(l));
-            setSheet({ title: lines[0] ?? "Source", meta: lines.slice(1).join(" · "), url: link?.href ?? "" });
+            const { title = "Source", meta = "", url = "" } = el.dataset;
+            setSheet({ title, meta, url });
             return;
           }
           el.scrollIntoView({ behavior: "smooth", block: "center" });
