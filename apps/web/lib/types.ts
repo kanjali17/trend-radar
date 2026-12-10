@@ -14,18 +14,23 @@ export interface Cited { text: string; source_ids: number[] }
 export interface LegitRow { claim: string; finding: string; status: "ok" | "warn" | "false"; source_ids: number[] }
 export interface Take { side: "bull" | "bear"; text: string; author: string; role?: string | null; source_id: number }
 export interface TimelineEvent { date: string; event: string; source_id: number }
-export interface GlossaryTerm { term: string; definition: string }
+/** source_ids is missing on explainers generated before glossary terms were cited: treat as uncited. */
+export interface GlossaryTerm { term: string; definition: string; source_ids?: number[] | null }
 
 export interface Explainer {
   topic_id: number;
   summary: Cited[] | null;
   eli5: Cited[] | null;
   affects: string | null;
+  /** Backs `affects`. Null or missing on rows written before migration 0008: uncited. */
+  affects_source_ids?: number[] | null;
   action: Action | null;
   action_label: string | null;
   action_url: string | null;
   action_meta: string | null;
   action_reason: string | null;
+  /** Backs `action_reason` (the Skip reason). Null or missing on old rows: uncited. */
+  action_source_ids?: number[] | null;
   legit_verdict: Verdict | null;
   legit_confidence: "low" | "medium" | "high" | null;
   legit_rows: LegitRow[] | null;
@@ -79,6 +84,8 @@ export interface BreakoutCard {
   breakout_ratio: number;
   verdict: ClaimVerdict | null;
   claim_summary: string | null;
+  /** Backs `claim_summary`. Null or missing on rows written before migration 0008: uncited. */
+  claim_summary_source_ids?: number[] | null;
   context: string | null;
   claim_rows: LegitRow[] | null;
   hourly_engagement: number[] | null;
