@@ -179,14 +179,17 @@ def _when(it: Item) -> datetime | None:
 
 
 def burst_age_h(items: list[Item], first_seen: datetime | None, now: datetime) -> float:
-    """Hours since the current burst started: the earliest activity within the last BURST_H hours.
-    A long-lived topic ("Claude Code") that gets a real launch today is fresh again, as heat is.
-    With no activity in that window, the age is time since the last activity."""
+    """Hours since the current burst started: the earliest activity within BURST_H hours before the
+    newest activity. A long-lived topic ("Claude Code") that gets a real launch today is fresh again,
+    as heat is. The window is anchored to the newest activity, not to now, so with no new activity
+    the age only grows: a topic never gets fresher just because an old item left the window."""
     now, first_seen = _aware(now), _aware(first_seen)
     times = [t for it in items if (t := _when(it))]
-    recent = [t for t in times if t >= now - timedelta(hours=BURST_H)]
-    start = min(recent) if recent else (max(times) if times else first_seen)
-    return max(0.0, (now - start).total_seconds() / 3600) if start else 0.0
+    if not times:
+        return max(0.0, (now - first_seen).total_seconds() / 3600) if first_seen else 0.0
+    latest = max(times)
+    start = min(t for t in times if t >= latest - timedelta(hours=BURST_H))
+    return max(0.0, (now - start).total_seconds() / 3600)
 
 
 def _recent(items: list[Item], now: datetime) -> list[Item]:
