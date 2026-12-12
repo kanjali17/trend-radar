@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import httpx
 
-from . import sentiment, voices
+from . import labs, sentiment, voices
 from .budget import Budget, month_start, monthly_budget
 from .config import Settings
 from .fetchers import hn_voices, x_search
@@ -177,7 +177,16 @@ def run(conn, llm, budget: Budget, bearer: str, now: datetime, run_id: int | Non
     per_topic = x_search.estimate(1, max(10, min(100, X_PER_TOPIC)), new_author_share=1.0)
     x_state = "no key" if not xs else "on"
     llm_ok = True
-    totals = {"seen": 0, "kept": 0, "receipt": {c: 0 for c in voices.REJECT_CODES}, "sources": {}}
+    totals = {"seen": 0, "kept": 0, "receipt": {c: 0 for c in voices.REJECT_CODES}, "sources": {}, "labs": 0}
+    if xs:          # official company posts first, so the per-run cap never squeezes them out
+        try:
+            totals["labs"] = labs.run(conn, xs, budget, now, cached_authors, save_authors)
+        except Exception:
+            conn.rollback()
+            log.exception("labs: X search failed")
+        finally:
+            budget.record("x_labs", xs.take_unrecorded())
+            record_cost(conn, run_id, budget)
     for t in topics:
         terms = topic_terms(t["name"])
         posts: list[Post] = []

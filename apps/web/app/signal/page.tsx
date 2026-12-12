@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Shell, NotConfigured } from "@/components/Shell";
 import { SignalView } from "@/components/signal/SignalView";
-import { getSignal } from "@/lib/signal-data";
+import { getLabs, getSignal } from "@/lib/signal-data";
 
 export const metadata: Metadata = {
   title: "The Signal · Trend Radar",
@@ -20,12 +20,12 @@ function SignalSkeleton() {
 }
 
 async function Signal() {
-  const data = await getSignal();
+  const [data, labs] = await Promise.all([getSignal(), getLabs()]);
   if (!data.configured) return <NotConfigured />;
   if (data.error) {
     return <div className="mx-auto max-w-xl px-6 py-24 text-center text-sm text-muted">Couldn&apos;t reach the database just now. Try again in a minute.</div>;
   }
-  return <SignalView cards={data.cards} run={data.run} />;
+  return <SignalView cards={data.cards} run={data.run} labs={labs} />;
 }
 
 export default function Page() {
