@@ -32,6 +32,7 @@ HALF_LIFE_H = {"drama": 24, "news": 24, "evergreen": 24, "launch": 48, "open_sou
                "research": 72, "funding": 72, "policy": 96, "security": 96}
 EVERGREEN_FACTOR = 0.7         # Ask HN, tutorials, essays, listicles: fine reading, not news
 INFERRED_LAUNCH_WEIGHT = 0.7   # a major company's own post with no event word: maybe a launch, maybe routine
+OFFICIAL_SOFT_FLOOR = 40.0     # the same post before anyone engaged with it, for 2 days
 OFFICIAL_FLOOR = 50.0          # a major company's own post that someone else picked up, for 3 days
 BREADTH_FLOOR = 70.0           # a huge security/launch/policy story from a tier-2 or unknown actor (an outage)
 FRESHNESS_FLOOR = 0.25
@@ -107,6 +108,7 @@ class Parts:
     about: str | None
     families: int
     must_know: bool = False
+    announced: bool = False          # first_party posted it on its newsroom/blog/X, not only a repo or model
 
     def as_json(self) -> dict:
         return {k: (round(v, 3) if isinstance(v, float) else v) for k, v in asdict(self).items()}
@@ -202,6 +204,19 @@ def _announcement_age_h(items: list[Item], owner: actors.Actor, now: datetime) -
     return min(ages) if ages else None
 
 
+_QUESTION = re.compile(r"^\s*(how|why|what|when|where|who|is|are|can|should|does|do)\b|\?\s*$", re.I)
+
+
+def _looks_like_product(name: str | None, owner: actors.Actor | None, ranked: list[Item]) -> bool:
+    """A verbless first-party topic is a launch only when it is named like a product or model (it carries
+    a version number or one of the company's product names), not like an explainer ("How much water
+    does AI use?") or a theme the namer made up ("AI Sustainability Metrics")."""
+    name = name or ""
+    if _QUESTION.search(name) or (ranked and _QUESTION.search(ranked[0].title or "")):
+        return False
+    return bool(re.search(r"\d", name)) or any(a is owner for a in actors.subjects(name))
+
+
 def _engagement(it: Item) -> float:
     return float((it.score or 0) + (it.comments or 0) + (it.likes or 0) + (it.stars or 0))
 
@@ -234,8 +249,8 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
     if major_announced:
         if named_evergreen or _RETROSPECTIVE.search(head):
             kind = "news"
-        elif kind == "news":
-            # Its own announcement described without a verb ("Anthropic's new flagship model") is a
+        elif kind == "news" and _looks_like_product(name, owner, ranked):
+            # Its own announcement described without a verb ("GPT-5.1", "a faster, warmer update") is a
             # launch, but only big discussion makes it must-know.
             kind, inferred_launch = "launch", True
     elif ((_EVERGREEN.search(head) or mostly_evergreen) and kind in ("news", "launch", "research", "open_source")
@@ -261,11 +276,14 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
         event=INFERRED_LAUNCH_WEIGHT if inferred_launch else event_weight(kind, f"{head}. {titles}"),
         attention=attention,
         substance=1.0 if (owner or kinds & PRIMARY_KINDS) else 0.0,
-        freshness=freshness(kind, age_h),
+        # Heat only counts the last 24h, so a hot topic is current whatever its items' dates say
+        # (a repo created last month that is trending on GitHub today).
+        freshness=max(freshness(kind, age_h), attention),
         event_type=kind,
         first_party=owner.name if owner else None,
         about=about[0].name if about else None,
         families=independent,
+        announced=bool(owner and announced),
     )
     base = sum(w * getattr(parts, k) for k, w in WEIGHTS.items())
     value = 100 * base * parts.freshness
@@ -295,8 +313,11 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
     # A major company's own post that someone else picked up stays visible for three days, even after
     # the 24h heat window has moved on (a risk report, a policy paper, a pricing change).
     elif (major_announced and kind in ("launch", "security", "policy", "research", "product_change") and not inferred_launch
-          and engaged and ann_age is not None and ann_age <= 72 and not speculative):
-        value = max(value, min(100.0, OFFICIAL_FLOOR + 0.1 * value))
+          and ann_age is not None and not speculative):
+        if engaged and ann_age <= 72:
+            value = max(value, min(100.0, OFFICIAL_FLOOR + 0.1 * value))
+        elif ann_age <= 48:      # nobody has picked it up yet, but it is the company's own news
+            value = max(value, min(100.0, OFFICIAL_SOFT_FLOOR + 0.1 * value))
     # A story everyone is talking about (a Cloudflare outage) ranks high whoever it is from.
     elif (kind in ("security", "launch", "policy") and independent >= 2 and recent_disc >= 0.9
           and attention >= 0.85 and (recent_independent >= 3 or owner or about) and age_h <= 72 and not speculative):
@@ -308,8 +329,10 @@ def why(parts: Parts | dict) -> list[str]:
     """Plain-words reasons for the feed's "Why this is here" line, strongest first."""
     p = parts if isinstance(parts, dict) else parts.as_json()
     out = []
-    if p.get("first_party"):
+    if p.get("first_party") and p.get("announced", True):
         out.append(f"Official {p['first_party']} news")
+    elif p.get("first_party"):
+        out.append(f"Released by {p['first_party']}")
     elif p.get("about"):
         out.append(f"Involves {p['about']}")
     label = {"launch": "Launch", "security": "Security", "policy": "Policy or legal", "drama": "Industry drama",
