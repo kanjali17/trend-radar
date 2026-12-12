@@ -28,8 +28,8 @@ class Actor:
 
 ACTORS: tuple[Actor, ...] = (
     Actor("OpenAI", 1, ("openai.com", "openai.github.io"), ("openai", "openaidevs"), ("openai",),
-          ("OpenAI", "ChatGPT", "Sora", "DALL-E", "Sam Altman", "Greg Brockman", r"re:GPT-\d",
-           r"re:o[1-9](-mini|-pro)?", r"re:Codex(?! Seraph)")),
+          ("OpenAI", "ChatGPT", "Sora", "DALL-E", "Sam Altman", "Greg Brockman", r"re:GPT-\d[\w.]*(?:-\w+)*",
+           r"re:o[1-9](-mini|-pro)?", r"re:Codex(?! (Seraph|Alimentarius))")),
     Actor("Anthropic", 1, ("anthropic.com", "claude.com"), ("anthropicai", "claudeai"), ("anthropics",),
           ("Anthropic", "Dario Amodei", r"re:Claude(?! (Shannon|Monet|Debussy))")),
     Actor("Google", 1, ("blog.google", "deepmind.google", "deepmind.com", "research.google", "ai.google", "ai.google.dev",
@@ -37,22 +37,28 @@ ACTORS: tuple[Actor, ...] = (
                         "android-developers.googleblog.com", "storage.googleapis.com/deepmind-media"),
           ("googledeepmind", "googleai", "google", "googlecloud"), ("google", "google-deepmind", "google-research"),
           ("Google", "DeepMind", "Gemma", "NotebookLM", "Veo", "Sundar Pichai", "Demis Hassabis", "Waymo",
-           r"re:Gemini(?! (protocol|capsule))")),
+           "YouTube", "Android", "Gmail", "Chromebook", r"re:(Google )?Chrome(?! (plating|finish|yellow))",
+           r"re:Gemini(?! (protocol|capsule|[Ss]eason|[Hh]oroscope|[Ss]ign))")),
     Actor("Meta", 1, ("ai.meta.com", "about.fb.com", "engineering.fb.com", "llama.com", "about.meta.com"),
           ("aiatmeta", "metaai", "meta"), ("facebookresearch", "meta-llama"),
-          ("Llama", "Mark Zuckerberg", "Zuckerberg", "Yann LeCun", r"re:Meta(?! (learning|analysis|data|programming))")),
+          ("Mark Zuckerberg", "Zuckerberg", "Yann LeCun", "Instagram", "WhatsApp", "Threads app",
+           r"re:Llama(?=[ -]?\d|\.cpp| Stack| (models?|family|weights)\b)",
+           r"re:Meta(?! ([Ll]earning|[Aa]nalysis|[Dd]ata|[Pp]rogramming|[Pp]rompting))")),
     Actor("Microsoft", 1, ("blogs.microsoft.com", "news.microsoft.com", "azure.microsoft.com", "devblogs.microsoft.com",
                            "microsoft.ai"),
           ("microsoft", "msftresearch", "azure"), ("microsoft", "azure"),
-          ("Microsoft", "Copilot", "Satya Nadella", "Mustafa Suleyman", "Azure")),
+          ("Microsoft", "Satya Nadella", "Mustafa Suleyman", "Windows", "GitHub Copilot", "Microsoft Copilot",
+           r"re:Copilot(\+| (Chat|agent|Studio|Pro|PCs?|Vision)\b)", r"re:Azure(?! ([Ss]ky|[Bb]lue|[Ll]ane|[Cc]oast))")),
     Actor("Apple", 1, ("apple.com/newsroom", "machinelearning.apple.com", "developer.apple.com", "security.apple.com"),
-          ("apple",), ("apple",), ("Apple", "iPhone", "Siri", "Tim Cook", "macOS", "iOS", "Vision Pro", "WWDC")),
+          ("apple",), ("apple",), ("iPhone", "iPad", "Siri", "Tim Cook", "macOS", "iOS", "Vision Pro", "WWDC", r"re:MacBook\w*", r"re:Mac(?= (mini|Pro|Studio)\b)",
+           r"re:Apple(?! ([Pp]ie|[Cc]ider|[Jj]uice|[Tt]rees?|[Ss]auce)\b)")),
     Actor("Nvidia", 1, ("blogs.nvidia.com", "nvidianews.nvidia.com", "developer.nvidia.com", "research.nvidia.com"),
           ("nvidia", "nvidiaai"), ("nvidia",),
-          ("Nvidia", "NVIDIA", "Jensen Huang", "CUDA", "Blackwell", r"re:(?<!Vera )Rubin(?! Observatory)")),
+          ("Nvidia", "NVIDIA", "Jensen Huang", "CUDA", "GeForce", r"re:[HB]\d00\b", r"re:GB\d00", r"re:RTX ?\d+",
+           r"re:Blackwell(?!'s)", r"re:Vera Rubin(?! Observatory)", r"re:Rubin (GPUs?|CPX|Ultra|platform)")),
     Actor("Amazon", 1, ("aboutamazon.com", "aws.amazon.com", "amazon.science"), ("awscloud", "amazon"), ("aws", "amazon"),
           ("AWS", "Andy Jassy", "Alexa", r"re:Amazon(?! (rainforest|river|basin))")),
-    Actor("xAI", 1, ("x.ai",), ("xai",), ("xai-org",), ("xAI", r"re:Grok(?! the)")),
+    Actor("xAI", 1, ("x.ai",), ("xai",), ("xai-org",), ("xAI", "Elon Musk", r"re:Grok(?! the)")),
     Actor("Mistral", 2, ("mistral.ai",), ("mistralai",), ("mistralai",), ("Mistral",)),
     Actor("DeepSeek", 2, ("deepseek.com",), ("deepseek_ai",), ("deepseek-ai",), ("DeepSeek",)),
     Actor("Alibaba", 2, ("qwen.ai", "qwenlm.github.io", "alibabacloud.com"), ("alibaba_qwen",), ("QwenLM", "Qwen"),
@@ -70,7 +76,7 @@ ACTORS: tuple[Actor, ...] = (
     Actor("Samsung", 2, ("news.samsung.com", "semiconductor.samsung.com"), (), (), ("Samsung",)),
     Actor("Huawei", 2, ("huawei.com",), (), (), ("Huawei",)),
     Actor("Tesla", 2, ("tesla.com",), ("tesla",), (), (r"re:(?<!Nikola )Tesla(?! (coil|unit))",)),
-    Actor("Oracle", 2, ("oracle.com",), (), (), ("Oracle", "Larry Ellison")),
+    Actor("Oracle", 2, ("oracle.com",), (), (), (r"re:(?<!Test )(?<!The )Oracle(?! ([Pp]roblem|[Dd]esign|[Pp]attern|[Mm]achines?))", "Larry Ellison")),
     Actor("Cloudflare", 2, ("blog.cloudflare.com",), ("cloudflare",), ("cloudflare",), ("Cloudflare",)),
     Actor("IBM", 2, ("research.ibm.com", "newsroom.ibm.com"), ("ibm",), ("ibm", "ibm-granite"), ("IBM",)),
     Actor("Salesforce", 2, ("salesforce.com",), (), (), ("Salesforce", "Marc Benioff")),
@@ -152,18 +158,20 @@ def _alias_rx(alias: str) -> str:
     return alias[3:] if alias.startswith("re:") else re.escape(alias)
 
 
-_ALIAS_RE = [(a, re.compile(r"(?<![\w-])(?:" + "|".join(_alias_rx(x) for x in a.aliases) + r")(?![\w-])"))
+# A name may carry a version ("GPT-4o", "Qwen3", "DeepSeek-R1", "Llama-3.1-8B") but not a word glued on with
+# a hyphen ("meta-learning", "Perplexity-based").
+_ALIAS_RE = [(a, re.compile(r"(?<![\w-])(?:" + "|".join(_alias_rx(x) for x in a.aliases) + r")(?![A-Za-z_]|-[a-z]{3,})"))
              for a in ACTORS if a.aliases]
 
 
 def subjects(text: str) -> list[Actor]:
     """Actors a story is about, by company, product or person name. Case-sensitive, and names glued to
-    a hyphen don't count ('meta-learning', 'Cursor-based', 'Perplexity-based'). Highest tier first,
-    then earliest mention."""
+    a hyphen don't count ('meta-learning', 'Cursor-based', 'Perplexity-based'). Earliest mention first
+    (the story's subject usually leads), then higher tier."""
     text = text or ""
     hits = []
     for a, rx in _ALIAS_RE:
         m = rx.search(text)
         if m:
             hits.append((a.tier, m.start(), a))
-    return [a for _, _, a in sorted(hits, key=lambda h: (h[0], h[1]))]
+    return [a for _, _, a in sorted(hits, key=lambda h: (h[1], h[0]))]

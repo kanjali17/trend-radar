@@ -266,3 +266,152 @@ def test_first_party_prefers_announcements_over_repos():
 def test_subjects(text, who):
     s = actors.subjects(text)
     assert (s[0].name if s else None) == who
+
+
+# --- Round 2 review: regression cases ------------------------------------------------------------
+
+def _launch(one_liner, name="Claude Opus 5", u="https://www.anthropic.com/news/claude-opus-5", heat=80):
+    return imp([hn(name, u, 1500, 800), reddit(f"{name} thoughts", u, 4000, 1200)], name, one_liner, heat=heat)
+
+
+@pytest.mark.parametrize("one_liner", [
+    "Anthropic's new flagship model, focused on coding and agents",     # no verb at all
+    "Anthropic's new Claude release",
+    "A faster, warmer update to Claude",
+    "Anthropic releases Claude Opus 5, which could reshape agentic coding",   # a hedge in "why it matters"
+    "Anthropic launches Claude Opus 5 and plans to bring it to Bedrock",
+    "Anthropic launches Claude Opus 5, expected to lead coding benchmarks",
+])
+def test_major_launch_is_must_know_however_the_summary_is_worded(one_liner):
+    v, p = _launch(one_liner)
+    assert p.must_know and p.event_type == "launch" and v >= 90, (v, p)
+
+
+def test_stale_launch_with_a_company_repo_expires():
+    for days in (3.5, 6, 12):
+        r = rss("https://openai.com/index/introducing-codex/", "Introducing Codex")
+        r.posted_at = NOW - timedelta(days=days)
+        items = [r, hn("Codex", "https://openai.com/index/introducing-codex/", 1500, 900, age_h=24 * days),
+                 gh("openai/codex", 30000)]
+        v, p = imp(items, "OpenAI Codex", "OpenAI launches Codex, a cloud coding agent", heat=10, first_seen_h=24 * days)
+        assert not p.must_know and v < 40, (days, v)
+
+
+def test_minor_first_party_posts_are_not_must_know():
+    tips, p = imp([rss("https://blog.google/technology/ai/gemini-in-chrome-tips/", "5 ways to use Gemini in Chrome"),
+                   hn("5 ways to use Gemini in Chrome", "https://blog.google/technology/ai/gemini-in-chrome-tips/", 25, 12)],
+                  "Gemini in Chrome tips", "Google shares new ways to use Gemini in Chrome, now available to all", heat=30)
+    assert not p.must_know and p.event_type == "news" and tips < 40
+    teachers, p = imp([rss("https://openai.com/index/chatgpt-for-teachers/", "Introducing ChatGPT for Teachers"),
+                       hn("ChatGPT for Teachers", "https://openai.com/index/chatgpt-for-teachers/", 120, 80)],
+                      "ChatGPT for Teachers", "OpenAI launches a free ChatGPT plan for teachers", heat=35)
+    assert not p.must_know and teachers < 60
+    assert max(tips, teachers) < min(GPT63[0], ANTHROPIC[0]) - 30
+
+
+def test_first_party_report_stays_visible_for_three_days():
+    """A major company's own report that someone else picked up stays mid-list after heat moves on."""
+    for age in (10, 30, 50):
+        r = rss("https://www.anthropic.com/research/frontier-risk-report", "Anthropic Frontier Risk Report")
+        r.posted_at = NOW - timedelta(hours=age)
+        v, p = imp([r, hn("Anthropic's frontier risk report", "https://www.anthropic.com/research/frontier-risk-report",
+                          300, 150, age_h=age - 1)],
+                   "Anthropic frontier risk report", "Anthropic's report on risks from its frontier models", heat=5,
+                   first_seen_h=age)
+        assert p.event_type == "research" and v >= 50 and v > JENSEN[0] - 5, (age, v)
+        assert v > SPAT[0] and v > MEME[0]
+
+
+def test_coverage_path_when_a_partner_page_or_repo_is_linked():
+    v, p = imp([hn("Google releases Gemma 4", "https://huggingface.co/blog/gemma4", 1200, 500),
+                reddit("Gemma 4 released", "https://www.theverge.com/x", 3000, 800)],
+               "Gemma 4", "Google releases Gemma 4 open models", heat=75)
+    assert p.must_know and p.first_party == "Hugging Face" and p.about == "Google"
+    _, p = imp([hn("Gemma 4", "https://huggingface.co/google/gemma-4-27b", 1200, 500),
+                reddit("Google releases Gemma 4", "https://www.theverge.com/x", 3000, 800), gh("google-deepmind/gemma", 3000)],
+               "Gemma 4", "Google releases Gemma 4 open models", heat=75)
+    assert p.must_know and p.first_party == "Google"
+
+
+def test_big_outage_ranks_high_whoever_it_is_from():
+    v, p = imp([hn("Cloudflare is down", "https://www.cloudflarestatus.com/incidents/x", 3000, 2000),
+                reddit("Half the internet is broken", "https://www.theverge.com/cf", 10000, 3000)],
+               "Cloudflare down", "Cloudflare is down for many sites worldwide", heat=95, first_seen_h=5)
+    assert p.event_type == "security" and p.about == "Cloudflare" and v >= 75
+    assert v > JENSEN[0] + 20
+
+
+def test_launch_hn_copilot_post_is_not_microsoft_news():
+    v, p = imp([hn("Launch HN: Foo (YC W26) - Copilot for accountants", "https://foo.ai", 250, 180),
+                reddit("Foo launches AI Copilot for accountants", "https://foo.ai", 200, 60)],
+               "Foo launches Copilot for accountants", "YC startup Foo launches an AI Copilot for accountants", heat=60)
+    assert not p.must_know and p.about is None and v < 35
+
+
+@pytest.mark.parametrize("items,name,one_liner", [
+    ([hn("Ask HN: What are you working on? (December 2026)", None, 400, 1200),
+      reddit("What are you working on this week?", None, 300, 500)], "What are you working on",
+     "Developers share their current side projects"),
+    ([hn("How to fine-tune Llama 3 on a single GPU", "https://someblog.dev/ft", 900, 300),
+      reddit("Great tutorial on fine-tuning Llama", "https://someblog.dev/ft", 1500, 200)], "Fine-tuning Llama on one GPU",
+     "A popular tutorial on fine-tuning Llama 3 on a single GPU"),
+    ([hn("Why I stopped using Claude Code", "https://blog.dev/x", 1200, 900),
+      reddit("Why I stopped using Claude Code", "https://blog.dev/x", 2000, 700)], "Why I stopped using Claude Code",
+     "An essay explaining why a developer quit Claude Code"),
+    ([hn("10 AI tools every developer should know", "https://medium.com/x", 80, 40),
+      reddit("10 AI tools", "https://medium.com/x", 300, 50)], "10 AI tools for developers", "A listicle of AI tools"),
+])
+def test_evergreen_threads_rank_below_news(items, name, one_liner):
+    v, p = imp(items, name, one_liner, heat=75)
+    assert p.event_type == "evergreen" and not p.must_know
+    assert v < MATH[0] and v < JENSEN[0] - 15
+
+
+@pytest.mark.parametrize("headline,kind", [
+    ("Cloudflare is down", "security"),
+    ("Post-mortem of the November 18 Cloudflare incident", "security"),
+    ("Amazon Q extension shipped with malicious prompt", "security"),
+    ("Mistral raises €1.7B led by ASML", "funding"),
+    ("Meta invests $14.3B in Scale AI", "funding"),
+    ("China bans Nvidia H20 purchases", "policy"),
+    ("European Commission fines Apple €500M", "policy"),
+    ("OpenAI is retiring GPT-4o", "product_change"),
+    ("Apple's AI head leaves for Meta", "drama"),
+    ("Nvidia stock drops 17% on DeepSeek fears", "news"),
+    ("The launch of Apollo 11", "news"),
+    ("Why Zig ships faster builds", "news"),
+    ("fired up about Rust", "news"),
+    ("Ruling out bugs with property testing", "news"),
+    ("Banned words in technical writing", "news"),
+    ("Congress of Rust developers", "news"),
+    ("Open source funding is broken", "news"),
+    ("Exploits sparsity for speed", "news"),
+    ("A breach-of-contract bug in our billing", "news"),
+    ("Claude Opus 5 is here", "launch"),
+    ("Nvidia GTC 2026 keynote", "launch"),
+])
+def test_event_types_round2(headline, kind):
+    assert importance.event_type(headline, set()) == kind
+
+
+@pytest.mark.parametrize("text,who", [
+    ("GPT-4o retirement", "OpenAI"), ("GPT-5-mini pricing", "OpenAI"), ("Llama-3.1-8B fine-tune", "Meta"),
+    ("Qwen3 235B", "Alibaba"), ("Qwen2.5-Coder", "Alibaba"), ("DeepSeek-R1 paper", "DeepSeek"),
+    ("Grok-4 benchmarks", "xAI"), ("Gemini-2.5-Pro", "Google"), ("Claude-3.5 Sonnet", "Anthropic"),
+    ("Elon Musk sues Apple", "xAI"), ("Android 17 released", "Google"), ("Windows 12 Recall", "Microsoft"),
+    ("WhatsApp outage", "Meta"), ("RTX 5090 connectors melt", "Nvidia"), ("Cloudflare outage hits ChatGPT", "Cloudflare"),
+    ("Apple Pie Recipe", None), ("Copilot for aviation", None), ("Azure Sky photography", None),
+    ("Gemini Season horoscope", None), ("Codex Alimentarius", None), ("Blackwell's bookshop", None),
+    ("The Llama Who Learned", None), ("Rubin's theorem", None), ("The Oracle Problem", None),
+    ("GitHub Copilot agent mode", "Microsoft"),
+])
+def test_subjects_round2(text, who):
+    s = actors.subjects(text)
+    assert (s[0].name if s else None) == who
+
+
+def test_naive_datetimes_are_treated_as_utc():
+    it = Item(source="hn", external_id="n", url="https://news.ycombinator.com/item?id=n", title="t",
+              posted_at=datetime(2026, 12, 12, 6))
+    v, _ = importance.compute([it], "x", None, 50, datetime(2026, 12, 12), NOW)
+    assert v > 0
