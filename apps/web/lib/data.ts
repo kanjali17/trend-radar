@@ -121,6 +121,10 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     return {
       ...t,
       lead,
+      lesson: p.glossary.length ? {
+        term: p.glossary[0],
+        sources: ordered.filter(s => p.glossary[0].source_ids?.includes(s.id)),
+      } : null,
       references: ordered.filter((s) => lead?.source_ids.includes(s.id))
         .sort((a,b) => Number(b.kind === "primary") - Number(a.kind === "primary")),
       legit: p.verdict,

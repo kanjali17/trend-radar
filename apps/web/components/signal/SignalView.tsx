@@ -174,7 +174,7 @@ export function SignalView({ cards, run, labs = [] }: { cards: SignalCard[]; run
       <header className="fade-in">
         <p className="sec">The Signal{run?.ran_at && now ? ` · updated ${timeAgo(run.ran_at, now)}` : ""}</p>
         <h1 className="mt-1 text-[28px] font-bold leading-tight md:text-[34px]">
-          What builders actually think, <span className="bg-gradient-to-r from-blue to-orange bg-clip-text text-transparent">minus the noise</span>
+          What builders think today
         </h1>
         <p className="mt-2 max-w-2xl text-[15px] text-muted">
           We read {run ? <span className="font-mono text-ink2">{fmtNum(run.seen)}</span> : "hundreds of"} posts from tech X and Hacker News,
@@ -210,8 +210,6 @@ export function SignalView({ cards, run, labs = [] }: { cards: SignalCard[]; run
         </div>
       </div>
 
-      <LabsLane posts={labs} />
-
       <div className="mt-5 space-y-4">
         {cards.map((c, i) => (
           <Card key={c.topic.id} c={c} i={i} total={total} read={read.has(c.topic.slug)} onRead={markRead[c.topic.slug]} />
@@ -219,6 +217,7 @@ export function SignalView({ cards, run, labs = [] }: { cards: SignalCard[]; run
       </div>
 
       <CaughtUp run={run} readCount={readCount} total={total} streakDays={streakDays} onReached={onReached} />
+      <LabsLane posts={labs} />
       <p className="mt-4 text-center text-[11px] text-faint">
         Mood is the share of credible posts that are positive, mixed, skeptical or neutral, weighted by credibility. Every post links to the original.
       </p>

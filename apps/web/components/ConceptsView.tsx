@@ -16,7 +16,9 @@ export function ConceptsView() {
         <div className="skeleton mt-6 h-32" />
       ) : list.length === 0 ? (
         <div className="card mt-6 px-6 py-12 text-center text-sm text-muted">
-          No concepts yet. Open a trend and click an underlined term to save it here.
+          <h2 className="text-xl font-bold text-ink">Start with one term</h2>
+          <p className="mt-2 mb-6">Open an underlined term in a story or the morning study deck to save its definition.</p>
+          <Link href="/#study" className="read">Browse today’s edition →</Link>
         </div>
       ) : (
         areas.map((area) => (
@@ -27,7 +29,7 @@ export function ConceptsView() {
                 <div key={c.term} className="card fade-in p-4">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-semibold">{c.term}</h3>
-                    <button className="text-xs text-faint hover:text-red" aria-label={`Remove ${c.term}`}
+                    <button className="size-8 text-sm text-faint hover:text-red" aria-label={`Remove ${c.term}`}
                       onClick={() => setConcepts((p) => { const n = { ...p }; delete n[c.term.toLowerCase()]; return n; })}>✕</button>
                   </div>
                   <p className="mt-1.5 text-[13px] leading-relaxed text-ink2">{c.definition}</p>

@@ -1,4 +1,5 @@
 "use client";
+import { StudyDeck } from "./StudyDeck";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -168,6 +169,7 @@ export function RadarView({
           )}
         </section>
         <aside className="min-w-0 space-y-6">
+          {showHero && <StudyDeck topics={ranked.filter(t=>t.lesson).slice(0,3)} />}
           {signal}
           <BreakoutRail breakouts={breakouts} />
         </aside>

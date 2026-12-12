@@ -120,3 +120,7 @@ The golden-set recheck found big press stories, such as Jensen Huang's second da
 ## 2026-12-12: Lead with the Morning Edition
 
 Radar uses the first cited summary and links its sources beside the headline. Rank reflects importance while the verdict describes evidence. Interest setup lives under For you so the story fits on the first phone screen. Direct, related and breakout-linked topics now apply the same two-source minimum as the index. The live audit covers Signal and search in place of the retired Brief and Scorecard.
+
+## 2026-12-12: Study cited terms and put evidence before reaction
+
+Use up to three ranked stories with a cited glossary term so each step has something to learn. Reuse the existing concept store. The evidence file puts primary sources first without renumbering citations. Signal puts builder comparisons before company posts. Breakout checks precede reach.

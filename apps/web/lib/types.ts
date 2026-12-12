@@ -76,6 +76,7 @@ export interface TopicRow {
 }
 
 export interface TopicCard extends TopicRow {
+  lesson: { term: GlossaryTerm; sources: Pick<Source, "id" | "url">[] } | null;
   lead: Cited | null;
   references: Pick<Source, "url" | "kind" | "id">[];
   legit: Verdict;

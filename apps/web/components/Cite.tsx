@@ -25,7 +25,7 @@ export function CiteChip({ n, sourceId }: { n: number; sourceId: number }) {
           void el.offsetWidth;
           el.classList.add("flash");
         }}
-        className="ml-1 inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-blue/10 px-1.5 align-[2px] text-[11px] font-bold text-blue hover:bg-blue/20"
+        className="ml-1 inline-flex h-6 min-w-6 items-center justify-center rounded-[5px] bg-blue/10 px-1.5 align-[2px] text-[11px] font-bold text-blue hover:bg-blue/20"
         aria-label={`Source ${n}`}
       >
         {n}
@@ -39,9 +39,9 @@ function SourceSheet({ n, title, meta, url, onClose }: { n: number; title: strin
   const close = useRef(onClose);
   useEffect(() => { close.current = onClose; });
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    const onKey = (e: KeyboardEvent) => { if(e.key === "Escape"){e.stopPropagation();close.current();} };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
   }, []);
   return (
     <div className="fixed inset-0 z-[60] flex items-end bg-black/60" onClick={onClose}>
@@ -64,7 +64,7 @@ export function Chips({ ids, num }: { ids: number[]; num: Record<number, number>
   return <>{ids.filter((id) => num[id]).map((id) => <CiteChip key={id} n={num[id]} sourceId={id} />)}</>;
 }
 
-function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topic: { slug: string; name: string }; area: string }) {
+export function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topic: { slug: string; name: string }; area: string }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -91,7 +91,7 @@ function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topi
               ...prev,
               [key]: {
                 term: g.term, definition: g.definition, area,
-                trends: trends.some((t) => t.slug === topic.slug) ? trends : [...trends, topic],
+                trends: trends.some((t) => t.slug === topic.slug) ? trends : [...trends, {slug:topic.slug,name:topic.name}],
                 openedAt: existing?.openedAt ?? new Date().toISOString(),
               },
             };
@@ -101,7 +101,7 @@ function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topi
         {label ?? g.term}
       </button>
       {open && (
-        <span role="tooltip" className="fade-in absolute left-0 top-full z-30 mt-1 block w-72 max-w-[80vw] rounded-lg border border-line2 bg-panel p-3 text-xs leading-relaxed text-ink2 shadow-xl">
+        <span role="tooltip" className="fade-in fixed inset-x-4 bottom-6 z-50 mx-auto block max-w-md rounded-lg border border-line2 bg-panel p-3 text-xs leading-relaxed text-ink2 shadow-xl">
           <b className="text-ink">{g.term}</b>: {g.definition}
           <span className="mt-1 block text-[10.5px] text-green">Saved to My concepts</span>
         </span>
