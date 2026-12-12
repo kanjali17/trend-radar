@@ -5,7 +5,7 @@ import { SignalView } from "@/components/signal/SignalView";
 import { getLabs, getSignal } from "@/lib/signal-data";
 
 export const metadata: Metadata = {
-  title: "The Signal · Trend Radar",
+  title: "The Signal · Since",
   description: "What credible builders think about today's tech trends, with the spam, bait and hype filtered out. Three minutes, then you're caught up.",
 };
 

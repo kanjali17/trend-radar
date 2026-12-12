@@ -11,11 +11,11 @@ export async function SignalBanner() {
   const mood = overallMood(data.cards.map((c) => ({ mood: c.mood, kept: c.kept })));
   const n = data.cards.length;
   return (
-    <div className="mx-auto max-w-[1280px] px-4 pt-4 md:px-8">
+    <div className="signal-note">
       <Link href="/signal"
-        className="card fade-in group flex flex-wrap items-center gap-x-6 gap-y-3 border-blue/30 bg-gradient-to-r from-blue/10 via-card to-orange/10 p-4 hover:border-blue/60">
+        className="card fade-in group flex flex-wrap items-center gap-x-6 gap-y-3 border-blue/30  p-4 hover:border-blue/60">
         <div className="min-w-[200px]">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#8fb2ff]">Today&apos;s Signal</p>
+          <p className="text-[11px] font-bold uppercase tracking-wider text-blue">Today&apos;s Signal</p>
           <p className="mt-0.5 text-[15px] font-semibold">
             What builders think about {n} {n === 1 ? "trend" : "trends"}, minus the noise
           </p>

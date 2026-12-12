@@ -46,6 +46,16 @@ export function citedText(text: string | null | undefined, ids: number[] | null 
   return clean && isCited(ids, num) ? { text: clean, ids } : { text: null, ids: [] as number[] };
 }
 
+const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+
+/** Keep the complete reference set even when a summary block has several sentences. */
+export function editionLead(summary: Cited[], num: CiteNumbers): Cited | null {
+  const first = summary.find(c => c.text.trim() && isCited(c.source_ids, num));
+  if (!first) return null;
+  const sentence = sentences.segment(first.text.trim())[Symbol.iterator]().next().value;
+  return sentence ? { text: sentence.segment.trim(), source_ids: first.source_ids } : null;
+}
+
 /** Keep only cited elements whose sources all exist. */
 export function sourced(ex: Explainer | null, num: CiteNumbers) {
   const cited = (xs: Cited[] | null) => (xs ?? [])

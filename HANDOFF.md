@@ -10,7 +10,7 @@ Read these next, in this order:
 
 ## What it is
 
-Trend Radar filters AI and tech news for developers and students. For every story it answers three questions: what is it, is it real, and should I care. Every generated sentence links to a stored source.
+Since filters AI and tech news for developers and students. For every story it answers three questions: what is it, is it real, and should I care. Every generated sentence links to a stored source.
 
 **Live:** https://trend-radar-indol.vercel.app
 

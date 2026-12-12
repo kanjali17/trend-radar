@@ -117,6 +117,32 @@ With the ledger, TLC finds no state where spend passes the cap by more than one 
 
 The golden-set recheck found big press stories, such as Jensen Huang's second day in Congress, covered by The Verge, CNBC, Wired and Techmeme but by no HN thread. They stayed hidden because all press shared the one `news` source. `score.source_family` now counts each outlet separately (`news:<article host>`), so two outlets reporting the same story make it visible. A Techmeme entry counts as the outlet it links, so it plus the Verge article it points at is still one source. (A Lobsters item already links the article itself.) Every HN thread still counts as one source, and so do all of one company's own feeds (AWS ML blog and AWS What's New together count once). The same blog run also adds The Register, Wired, CNBC Tech, Bloomberg Technology and 404 Media, plus the Google, AWS What's New and Mozilla newsrooms.
 
+## 2026-12-12: Lead with the Morning Edition
+
+Radar uses the first cited summary and links its sources beside the headline. Rank reflects importance while the verdict describes evidence. Interest setup lives under For you so the story fits on the first phone screen. Direct, related and breakout-linked topics now apply the same two-source minimum as the index. The live audit covers Signal and search in place of the retired Brief and Scorecard.
+
+## 2026-12-12: Study cited terms and put evidence before reaction
+
+Use up to three ranked stories with a cited glossary term so each step has something to learn. Reuse the existing concept store. The evidence file puts primary sources first without renumbering citations. Signal puts builder comparisons before company posts. Breakout checks precede reach.
+
+## 2026-12-12: Make the next decision visible
+
+Show one complete sentence from the first cited summary block, retain all its references and include the separately cited audience when available. On phones, move the illustration beside the section label. The reading panel retains the full summary. The [alternating comparison](docs/reviews/2026-12-12-edition-benchmark.md) found less scrolling in the saved edition and no conclusive speed change.
+
+A fresh reviewer saw only the revised phone capture and answered:
+
+> Trend Radar is a morning briefing for catching up on AI and technology news and following topics you care about. The lead story is GPT-6.3 Astra, which the page describes as OpenAI’s new flagship model for complex professional work.
+
+## 2026-12-12 · Keep the front page common and the shortlist private
+
+Keep the editorial lead and visit baseline in public rank order. Build up to three additional morning picks in the browser, with a visible reason for each. Save means read later while a story is in the feed. Follow retains its existing change tracking.
+
+Recall is optional. Use a local CLI helper to suggest labels from repeated browser matches. Each import requires explicit selection. The web client never needs a Recall token or database access. See the [personal briefing review](docs/reviews/2026-12-12-personal.md).
+
+## 2026-12-12 · Since
+
+Since is the product name. Radar remains the main view. Preserve existing links, RSS endpoints and local storage keys. Recall ignores the app’s titles while allowing other pages containing the word “since”.
+
 ## 2026-12-12: Actively exploited flaws in major products get a floor
 
 **Choice:** a security story whose subject is a tier-1 company and whose text says the flaw is under active attack ("actively exploited", "in the wild", "mass exploitation", "zero-day") scores at least 45 for 48 hours. "Windows" followed by vulnerability, flaw, zero-day, exploit, bug, patch or security now counts as Microsoft.
@@ -125,4 +151,3 @@ The golden-set recheck found big press stories, such as Jensen Huang's second da
 ## 2026-12-12: HN threads count once per site they link
 
 The golden-set recheck after PR 45 still found stories carried only by HN, such as the TRACE Act (five threads about articles on different sites) and IBM's HashiCorp incident (three threads). Every HN thread shared the one `hn` source, so they stayed hidden. An HN link post now counts as `hn:<linked site>`, the same publisher rule that news outlets follow: two threads about articles on two different sites are two sources, a resubmission of the same site is one, and text posts (Ask HN, Show HN) share one. A thread with under 50 points and under 20 comments (the importance floor for reposts) never adds a second source. An HN thread plus the article it links still counts as two, as before. Grouping was also checked: MiniLM puts Jensen Huang's Congress stories from TechCrunch and Wired at 0.57 cosine, below the stories about his salary (0.84 between outlets), so lowering the 0.70 threshold would merge different Huang stories; the threshold stays.
-

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Something in Trend Radar does not work the way it should
+about: Something in Since does not work the way it should
 labels: bug
 ---
 

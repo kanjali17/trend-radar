@@ -20,7 +20,7 @@ function MoodTrend({ moods }: { moods: MoodRow[] }) {
   return (
     <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={`Mood score from ${moods[0].day} to ${moods[moods.length - 1].day}`} className="shrink-0">
       <line x1="0" x2={w} y1={h / 2} y2={h / 2} stroke="#24304f" strokeDasharray="3 3" />
-      <polyline fill="none" stroke="#4f8cff" strokeWidth="2" points={pts.map((p) => p.join(",")).join(" ")} />
+      <polyline fill="none" stroke="#993719" strokeWidth="2" points={pts.map((p) => p.join(",")).join(" ")} />
       <circle cx={pts[pts.length - 1][0]} cy={pts[pts.length - 1][1]} r="3" fill="#ff8a3d" />
     </svg>
   );

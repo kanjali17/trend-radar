@@ -1,4 +1,4 @@
-# Trend Radar web app
+# Since web app
 
 Next.js (App Router, Cache Components) + Tailwind. Reads Supabase with the public anon/publishable key through RLS read-only policies. It never calls paid APIs.
 

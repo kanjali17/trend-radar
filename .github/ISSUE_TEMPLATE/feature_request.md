@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest something Trend Radar should do
+about: Suggest something Since should do
 labels: enhancement
 ---
 

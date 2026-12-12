@@ -1,11 +1,11 @@
-# Trend Radar
+# Since
 
-Trend Radar filters AI and tech news for developers and students. For each trend it shows **what is heating
+Since filters AI and tech news for developers and students. For each trend it shows **what is heating
 up**, **whether it is real**, and **whether you should care**, and every claim links to its source.
 
 **Live:** https://trend-radar-indol.vercel.app
 
-![Trend Radar: the Radar, a trend's cited breakdown, and the daily brief](docs/demo.gif)
+![Since: the Radar, a trend's cited breakdown, and the daily brief](docs/demo.gif)
 
 _Recorded from the live site by the manual `live-qa` workflow (`scripts/qa/live_qa.mjs`), which also checks every page at phone and desktop size._
 

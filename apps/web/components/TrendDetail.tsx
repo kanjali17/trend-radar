@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ActionChip, VerdictBadge } from "./ui";
+import { VerdictBadge } from "./ui";
 import { Chips, GlossaryList, WhatIsIt } from "./Cite";
 import { AffectsBadge, FollowButton } from "./Follow";
 import { GROUPS, numberSources, sourced } from "@/lib/citations";
@@ -27,28 +27,33 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
   const s = sourced(ex, num);
   const ref = { slug: topic.slug, name: topic.name };
   const area = topic.category ?? "General";
-  const glossary = ex?.glossary ?? [];
+  const glossary = s.glossary;
   const verdict = s.legit.length ? ex?.legit_verdict ?? "too_early" : "too_early";
   const why = whyOf(topic);
 
   return (
-    <article className="fade-in">
+    <article className="reading fade-in">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {topic.category && <span className="rounded-full bg-card2 px-2.5 py-1 font-semibold text-ink2">{topic.category}</span>}
         {topic.must_know && <span className="rounded-full bg-orange/15 px-2.5 py-1 font-semibold text-orange">Must know</span>}
         <AffectsBadge tags={topic.interest_tags} />
       </div>
       <h1 className="mt-3 text-[26px] font-bold leading-tight">{topic.name}</h1>
-      {topic.one_liner && <p className="mt-1.5 text-sm text-muted">{topic.one_liner}</p>}
       {why.length > 0 && (
         <p className="mt-3 text-[13px] text-ink2"><span className="text-muted">Why it&apos;s here:</span> {why.join(" · ")}</p>
       )}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
-        <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
+        <span>{topic.source_count} independent sources{ordered.length > 0 && ` · ${ordered.length} links`}</span>
         <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.importance || topic.heat_score} legit={verdict} /></span>
       </div>
 
+      <div className="reading-key">
+        <VerdictBadge v={verdict}/>
+        {s.legit.length===0 && <span>No verified claims yet</span>}
+        {ordered.filter(o=>o.kind==="primary").slice(0,1).map(o=>
+          <a key={o.id} href={o.url} target="_blank" rel="noopener noreferrer">Primary · {hostOf(o.url)} ↗</a>)}
+      </div>
       <Section title="What is it?">
         {s.summary.length ? (
           <WhatIsIt summary={s.summary} eli5={s.eli5} num={num} glossary={glossary} topic={ref} area={area} />
@@ -57,11 +62,11 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         )}
       </Section>
 
-      {ex?.action && (
+      {ex?.action ? (
         <Section title="Should I care?">
           {ex.affects && <p className="mb-3 text-sm text-ink2"><span className="text-muted">Matters to:</span> {ex.affects}<Chips ids={ex.affects_source_ids ?? []} num={num} /></p>}
           <div className="card flex flex-wrap items-center gap-4 p-4">
-            <ActionChip a={ex.action} />
+
             <div className="min-w-0 flex-1 text-sm">
               {ex.action === "skip" ? (
                 <span className="text-ink2">{ex.action_reason}<Chips ids={ex.action_source_ids ?? []} num={num} /></span>
@@ -76,7 +81,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
             )}
           </div>
         </Section>
-      )}
+      ) : <Section title="Should I care?"><p>No sourced recommendation yet.</p></Section>}
 
       <Section title="Is it real?">
         <div className="mb-3 flex items-center gap-3">
@@ -101,12 +106,8 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         )}
       </Section>
 
-      <Section title="What builders think" id="voices">
-        <BuildersThink moods={d.voices.moods} posts={d.voices.posts} />
-      </Section>
-
-      <Section title="Sources" id="sources">
-        {ordered.length === 0 ? <p className="text-sm text-muted">Sources are attached when the explainer is generated.</p> : GROUPS.map((g) => {
+      <Section title="Evidence file" id="sources">
+        {ordered.length === 0 ? <p className="text-sm text-muted">Sources are attached when the explainer is generated.</p> : [...GROUPS].sort((a,b)=>Number(b.kind==="primary")-Number(a.kind==="primary")).map((g) => {
           const list = ordered.filter((o) => o.kind === g.kind);
           if (!list.length) return null;
           return (
@@ -114,20 +115,26 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
               <div className="mb-1.5 text-xs font-semibold text-muted">{g.label}</div>
               {list.map((o) => (
                 <div id={`src-${o.id}`} key={o.id} data-title={o.title ?? hostOf(o.url)}
-                  data-meta={[o.site ?? hostOf(o.url), o.published_at && fmtDate(o.published_at), o.engagement].filter(Boolean).join(" · ")}
+                  data-meta={[hostOf(o.url), o.published_at && fmtDate(o.published_at), o.engagement].filter(Boolean).join(" · ")}
                   data-url={o.url} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
-                  <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 text-[11px] font-bold text-[#8fb2ff]">{num[o.id]}</span>
+                  <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-blue/10 px-1.5 text-[11px] font-bold text-blue">{num[o.id]}</span>
                   <span className="min-w-0 flex-1">
-                    <span className="font-semibold">{o.title ?? hostOf(o.url)}</span>
-                    <span className="block text-xs text-muted md:ml-2 md:inline">{o.site ?? hostOf(o.url)}{o.published_at && ` · ${fmtDate(o.published_at)}`}{o.engagement && ` · ${o.engagement}`}</span>
+                    <span className="line-clamp-2 font-semibold">{o.title ?? hostOf(o.url)}</span>
+                    <span className="block text-xs text-muted md:ml-2 md:inline">{hostOf(o.url)}{o.published_at && ` · ${fmtDate(o.published_at)}`}{o.engagement && ` · ${o.engagement}`}</span>
                     {!o.available && <span className="ml-2 text-xs text-amber">Post no longer available (captured {fmtDate(o.captured_at)})</span>}
                   </span>
-                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[13px] text-[#8fb2ff]">Open ↗</a>
+                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[13px] text-blue">Open ↗</a>
                 </div>
               ))}
             </div>
           );
         })}
+      </Section>
+
+      {glossary.length > 0 && <Section title="Glossary"><GlossaryList glossary={glossary} topic={ref} area={area} num={num} /></Section>}
+
+      <Section title="What builders think" id="voices">
+        <BuildersThink moods={d.voices.moods} posts={d.voices.posts} />
       </Section>
 
       {s.timeline.length > 1 && (
@@ -139,7 +146,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
                 <li key={i} className="relative mb-3 text-[13px]">
                   <span className="absolute -left-[25px] top-1.5 size-2.5 rounded-full bg-blue" />
                   <span className="font-mono text-xs text-muted">{fmtDate(e.date)}</span>
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-2 text-ink2 hover:text-white">{e.event} ↗</a>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-2 text-ink2 hover:text-blue">{e.event} ↗</a>
                 </li>
               );
             })}
@@ -147,13 +154,11 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         </Section>
       )}
 
-      {glossary.length > 0 && <Section title="Glossary"><GlossaryList glossary={glossary} topic={ref} area={area} num={num} /></Section>}
-
       {(d.related.length > 0 || d.breakouts.length > 0) && (
         <Section title="Related">
           <div className="flex flex-wrap gap-2">
             {d.related.map((r) => (
-              <Link key={r.id} href={`/t/${r.slug}`} title={r.one_liner ?? undefined}
+              <Link key={r.id} href={`/t/${r.slug}`}
                 className="rounded-full border border-line2 px-3 py-1.5 text-[13px] text-ink2 hover:border-blue">{r.name}</Link>
             ))}
             {d.breakouts.map((b) => (
