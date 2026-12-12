@@ -48,7 +48,6 @@ function Card({ c, i, total, read, onRead }: { c: SignalCard; i: number; total: 
       <h2 className="mt-2 text-xl font-bold leading-snug">
         <Link href={`/t/${t.slug}`} className="hover:text-blue">{t.name}</Link>
       </h2>
-      {t.one_liner && <p className="mt-1 text-sm text-muted">{t.one_liner}</p>}
       <div className="mt-4"><MoodBar mood={c.mood} /></div>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <VoiceQuote post={c.pos} side="pos" />
@@ -60,7 +59,7 @@ function Card({ c, i, total, read, onRead }: { c: SignalCard; i: number; total: 
           <span className="font-mono">{fmtNum(c.seen)}</span> posts read
           {dropped > 0 && receiptLines(c.receipt)[0] && <> · most dropped: {receiptLines(c.receipt)[0].label}</>}
         </span>
-        <Link href={`/t/${t.slug}#voices`} className="ml-auto font-semibold text-[#8fb2ff] hover:text-white">All voices →</Link>
+        <Link href={`/t/${t.slug}#voices`} className="ml-auto font-semibold text-blue hover:text-blue">All voices →</Link>
       </div>
     </article>
   );
@@ -116,7 +115,7 @@ function CaughtUp({ run, readCount, total, streakDays, onReached }: {
         </div>
       )}
       <p className="border-t border-line px-5 py-3 text-center text-[12px] text-faint">
-        The next Signal lands tomorrow morning. <Link href="/" className="text-[#8fb2ff] hover:text-white">Browse the full Radar →</Link>
+        The next Signal lands tomorrow morning. <Link href="/" className="text-blue hover:text-blue">Browse the full Radar →</Link>
       </p>
     </section>
   );
@@ -164,7 +163,7 @@ export function SignalView({ cards, run, labs = [] }: { cards: SignalCard[]; run
         <p className="mx-auto mt-3 max-w-md text-sm text-muted">
           The first daily read of what credible builders think is on its way. It shows up here after the next Signal run.
         </p>
-        <Link href="/" className="mt-6 inline-block text-sm font-semibold text-[#8fb2ff] hover:text-white">Browse the Radar meanwhile →</Link>
+        <Link href="/" className="mt-6 inline-block text-sm font-semibold text-blue hover:text-blue">Browse the Radar meanwhile →</Link>
         <div className="text-left"><LabsLane posts={labs} /></div>
       </div>
     );

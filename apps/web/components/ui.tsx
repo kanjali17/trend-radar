@@ -42,9 +42,9 @@ const ACTION_HELP: Record<Action, string> = {
   skip: "Only matters to a narrow audience.",
 };
 const ACTION: Record<Action, [string, string, string]> = {
-  try: ["▶", "Try it", "#4f8cff"],
-  read: ["▤", "Read it", "#b48cff"],
-  skip: ["–", "Skip", "#8a96b3"],
+  try: ["▶", "Try it", "#993719"],
+  read: ["▤", "Read it", "#614189"],
+  skip: ["–", "Skip", "#48554a"],
 };
 
 export function ActionChip({ a }: { a: Action | null }) {
@@ -60,12 +60,4 @@ export function ActionChip({ a }: { a: Action | null }) {
 
 export function AffectsYou() {
   return <span className="whitespace-nowrap text-[11px] font-bold text-green">● Affects you</span>;
-}
-
-export function Logo() {
-  return (
-    <span className="inline-flex size-[22px] items-center justify-center rounded-full border-2 border-blue">
-      <span className="size-2 rounded-full bg-orange" />
-    </span>
-  );
 }

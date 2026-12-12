@@ -30,7 +30,7 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
   return (
     <article className="fade-in">
       <div className="sec text-orange">⚡ Breakout post</div>
-      <div className="card mt-3 bg-[#111a31] p-5">
+      <div className="card mt-3 bg-card p-5">
         <div className="flex items-center gap-3">
           <span className="inline-flex size-10 items-center justify-center rounded-full bg-orange/20 font-extrabold text-orange">{handle.replace(/^@/, "").slice(0, 2).toUpperCase()}</span>
           <div>
@@ -49,7 +49,7 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
             {postLinks(it).length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {postLinks(it).map((u) => (
-                  <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="truncate rounded-md bg-card2 px-2 py-1 text-[12px] text-[#8fb2ff] hover:underline">{hostOf(u)} ↗</a>
+                  <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="truncate rounded-md bg-card2 px-2 py-1 text-[12px] text-blue hover:underline">{hostOf(u)} ↗</a>
                 ))}
               </div>
             )}
@@ -66,7 +66,7 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
         {bars.length > 1 && (
           <div className="flex h-[70px] w-[320px] items-end gap-1.5" title="Engagement gained per hour">
             {bars.map((v, i) => (
-              <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${(v / max) * 100}%`, background: "linear-gradient(#ff8a3d,#4f8cff)" }} />
+              <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${(v / max) * 100}%`, background: "linear-gradient(#ff8a3d,#993719)" }} />
             ))}
           </div>
         )}
@@ -97,10 +97,10 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
             <div id={`src-${s.id}`} key={s.id} data-title={s.title ?? hostOf(s.url)}
               data-meta={[s.site ?? hostOf(s.url), s.published_at && fmtDate(s.published_at)].filter(Boolean).join(" · ")}
               data-url={s.url} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
-              <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 text-[11px] font-bold text-[#8fb2ff]">{num[s.id]}</span>
+              <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-blue/10 px-1.5 text-[11px] font-bold text-blue">{num[s.id]}</span>
               <span className="min-w-0 flex-1"><span className="font-semibold">{s.title ?? hostOf(s.url)}</span>
                 <span className="block text-xs text-muted md:ml-2 md:inline">{s.site ?? hostOf(s.url)}{s.published_at && ` · ${fmtDate(s.published_at)}`}</span></span>
-              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-[#8fb2ff]">Open ↗</a>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[13px] text-blue">Open ↗</a>
             </div>
           ))}
         </section>

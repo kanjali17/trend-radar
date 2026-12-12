@@ -28,14 +28,14 @@ export function LabsLane({ posts }: { posts: LabPost[] }) {
       </div>
       <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Your companies">
         <button type="button" onClick={() => setPicked(NONE)} aria-pressed={!mine.length}
-          className={`shrink-0 rounded-full border px-3 py-1 text-[12px] font-semibold ${!mine.length ? "border-blue bg-blue/15 text-white" : "border-line2 text-muted hover:text-ink2"}`}>
+          className={`shrink-0 rounded-full border px-3 py-1 text-[12px] font-semibold ${!mine.length ? "border-blue bg-blue/15 text-blue" : "border-line2 text-muted hover:text-ink2"}`}>
           All
         </button>
         {counts.map(({ company, n }) => {
           const on = mine.includes(company);
           return (
             <button key={company} type="button" onClick={() => toggle(company)} aria-pressed={on}
-              className={`shrink-0 rounded-full border px-3 py-1 text-[12px] font-semibold ${on ? "border-blue bg-blue/15 text-white" : "border-line2 text-muted hover:text-ink2"}`}>
+              className={`shrink-0 rounded-full border px-3 py-1 text-[12px] font-semibold ${on ? "border-blue bg-blue/15 text-blue" : "border-line2 text-muted hover:text-ink2"}`}>
               {company} <span className="font-mono text-faint">{n}</span>
             </button>
           );
@@ -54,7 +54,7 @@ export function LabsLane({ posts }: { posts: LabPost[] }) {
               <p className="mt-1.5 line-clamp-4 whitespace-pre-line text-[14px] leading-relaxed text-ink2">{labText(p.text)}</p>
               <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-faint">
                 <span className="font-mono">♥ {fmtNum(p.likes ?? 0)} · ⇄ {fmtNum(p.reposts ?? 0)}</span>
-                <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#8fb2ff] hover:text-white">
+                <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-blue hover:text-blue">
                   Open on X ↗
                 </a>
                 {(p.links ?? []).slice(0, 1).map((u) => (
@@ -67,7 +67,7 @@ export function LabsLane({ posts }: { posts: LabPost[] }) {
           ))}
         </ul>
       {list.length > SHOWN && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="mt-1 text-[13px] font-semibold text-[#8fb2ff] hover:text-white">
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-1 text-[13px] font-semibold text-blue hover:text-blue">
           {all ? "Show fewer" : `Show all ${list.length}`}
         </button>
       )}

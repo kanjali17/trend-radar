@@ -35,8 +35,7 @@ export function Onboarding() {
 function Welcome({ picked, onDone }: { picked: number; onDone: () => void }) {
   return (
     <section aria-labelledby="welcome-title" className="card fade-in mb-4 border-blue/40 p-5"
-      onKeyDown={(e) => e.key === "Escape" && onDone()}
-      style={{ background: "linear-gradient(120deg,#131c36,#10172a 70%)" }}>
+      onKeyDown={(e) => e.key === "Escape" && onDone()}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="welcome-title" className="text-base font-bold">Welcome to Trend Radar</h2>

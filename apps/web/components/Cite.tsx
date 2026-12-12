@@ -25,7 +25,7 @@ export function CiteChip({ n, sourceId }: { n: number; sourceId: number }) {
           void el.offsetWidth;
           el.classList.add("flash");
         }}
-        className="ml-1 inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 align-[2px] text-[11px] font-bold text-[#8fb2ff] hover:bg-[#28407a]"
+        className="ml-1 inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-blue/10 px-1.5 align-[2px] text-[11px] font-bold text-blue hover:bg-blue/20"
         aria-label={`Source ${n}`}
       >
         {n}
@@ -80,7 +80,7 @@ function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topi
     <span className="relative" ref={wrap}>
       <button
         aria-expanded={open}
-        className="border-b border-dashed border-blue/70 text-ink hover:text-white"
+        className="border-b border-dashed border-blue/70 text-ink hover:text-blue"
         onClick={() => {
           setOpen((o) => !o);
           setConcepts((prev) => {

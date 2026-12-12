@@ -116,3 +116,7 @@ With the ledger, TLC finds no state where spend passes the cap by more than one 
 ## 2026-12-12: Each news outlet is its own source
 
 The golden-set recheck found big press stories, such as Jensen Huang's second day in Congress, covered by The Verge, CNBC, Wired and Techmeme but by no HN thread. They stayed hidden because all press shared the one `news` source. `score.source_family` now counts each outlet separately (`news:<article host>`), so two outlets reporting the same story make it visible. A Techmeme entry counts as the outlet it links, so it plus the Verge article it points at is still one source. (A Lobsters item already links the article itself.) Every HN thread still counts as one source, and so do all of one company's own feeds (AWS ML blog and AWS What's New together count once). The same blog run also adds The Register, Wired, CNBC Tech, Bloomberg Technology and 404 Media, plus the Google, AWS What's New and Mozilla newsrooms.
+
+## 2026-12-12: Lead with the Morning Edition
+
+Radar uses the first cited summary and links its sources beside the headline. Rank reflects importance while the verdict describes evidence. Interest setup lives under For you so the story fits on the first phone screen. Direct, related and breakout-linked topics now apply the same two-source minimum as the index. The live audit covers Signal and search in place of the retired Brief and Scorecard.

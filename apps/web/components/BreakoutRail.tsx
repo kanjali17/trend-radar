@@ -20,7 +20,7 @@ export function BreakoutCardView({ b, wide }: { b: BreakoutCard; wide?: boolean 
           <div className="truncate text-[13px] font-bold">{handle}</div>
           <div className="text-[11px] text-muted">{aud.text}{aud.small && <span className="font-bold text-amber"> · {aud.tag}</span>}</div>
         </div>
-        <a href={it.url} target="_blank" rel="noopener noreferrer" className="relative z-10 ml-auto shrink-0 self-start whitespace-nowrap text-[11px] text-[#8fb2ff] hover:underline">Open on {siteName(it)} ↗</a>
+        <a href={it.url} target="_blank" rel="noopener noreferrer" className="relative z-10 ml-auto shrink-0 self-start whitespace-nowrap text-[11px] text-blue hover:underline">Open on {siteName(it)} ↗</a>
       </div>
       <p className="line-clamp-2 text-[12.5px] leading-snug">{postText(it)}</p>
       <div className="flex items-center justify-between gap-2">

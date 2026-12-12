@@ -102,8 +102,8 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
       ? all<Explainer>("explainers", () => supa.from("explainers").select(RADAR_EXPLAINER_COLS).in("topic_id", ids))
       : Promise.resolve([]),
     ids.length
-      ? all<Pick<Source, "id" | "topic_id" | "kind">>("sources", () =>
-          supa.from("sources").select("id,topic_id,kind").in("topic_id", ids).order("id"))
+      ? all<Pick<Source, "id" | "topic_id" | "kind" | "url">>("sources", () =>
+          supa.from("sources").select("id,topic_id,kind,url").in("topic_id", ids).order("id"))
       : Promise.resolve([]),
     supa.from("job_runs").select("finished_at").eq("job", "trends").eq("ok", true)
       .order("finished_at", { ascending: false }).limit(1),
@@ -115,9 +115,14 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
   const cards: TopicCard[] = topics.map((t) => {
     const ex = exBy.get(t.id) ?? null;
     // Same rule as the Trend page (lib/citations.ts presentExplainer), so badge/action/take match it.
-    const p = presentExplainer(ex, numberSources(srcBy.get(t.id) ?? []).num);
+    const { ordered, num } = numberSources(srcBy.get(t.id) ?? []);
+    const p = presentExplainer(ex, num);
+    const lead = p.summary[0] ?? null;
     return {
       ...t,
+      lead,
+      references: ordered.filter((s) => lead?.source_ids.includes(s.id))
+        .sort((a,b) => Number(b.kind === "primary") - Number(a.kind === "primary")),
       legit: p.verdict,
       action: p.action,
       topTake: p.topTake,
@@ -184,7 +189,7 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   cacheTag(`topic:${slug}`);
   const supa = db();
   if (!supa) return null;
-  const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).eq("slug", slug).maybeSingle(), "topic");
+  const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).eq("slug", slug).maybeSingle(), "topic");
   if (!t) return null;
   const [ex, srcRes, brk, moodRes, postRes] = await Promise.all([
     supa.from("explainers").select("*").eq("topic_id", t.id).maybeSingle(),
@@ -201,7 +206,7 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   const relIds = explainer?.related_topic_ids ?? [];
   const related = relIds.length
     ? rows<TopicDetail["related"][number]>(
-        await supa.from("topics").select("id,slug,name,one_liner").in("id", relIds), "related topics")
+        await supa.from("topics").select("id,slug,name,one_liner").gte("source_count", 2).in("id", relIds), "related topics")
     : [];
   return {
     topic: t,
@@ -235,7 +240,7 @@ export async function getBreakout(id: number): Promise<BreakoutDetail | null> {
   const [srcRes, topicRes] = await Promise.all([
     supa.from("sources").select("*").eq("breakout_id", id).order("id"),
     b.topic_id
-      ? supa.from("topics").select("slug,name").eq("id", b.topic_id).maybeSingle()
+      ? supa.from("topics").select("slug,name").gte("source_count", 2).eq("id", b.topic_id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
   const sources = rows<Source>(srcRes, "breakout sources");

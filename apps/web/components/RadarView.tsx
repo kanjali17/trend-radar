@@ -2,15 +2,26 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { hostOf } from "@/lib/format";
 import { ActionChip, AffectsYou, VerdictBadge } from "./ui";
 import { BreakoutRail } from "./BreakoutRail";
-import { FollowChangeBadge, useSeen } from "./Follow";
+import { FollowButton, FollowChangeBadge, useSeen } from "./Follow";
 import { Onboarding } from "./Onboarding";
 import { EMPTY, KEYS, useLocal, useNow } from "@/lib/local";
 import { matchesQuery, rankTopics, type RankedTopic } from "@/lib/radar";
 import {
-  baselineFor, diffSince, diffSummary, followChanges, hasChanges, nextVisit, seedSeen, sinceLabel,
-  type Change, type FollowChange, type RadarEntry, type VisitState,
+  baselineFor,
+  diffSince,
+  diffSummary,
+  followChanges,
+  hasChanges,
+  nextVisit,
+  seedSeen,
+  sinceLabel,
+  type Change,
+  type FollowChange,
+  type RadarEntry,
+  type VisitState,
 } from "@/lib/visits";
 import { CATEGORIES, type BreakoutCard, type TopicCard } from "@/lib/types";
 
@@ -18,7 +29,15 @@ const PAGE = 10;
 
 type Chip = "All" | "For you" | "Following" | (typeof CATEGORIES)[number];
 
-export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakouts: BreakoutCard[] }) {
+export function RadarView({
+  topics,
+  breakouts,
+  signal,
+}: {
+  signal: React.ReactNode;
+  topics: TopicCard[];
+  breakouts: BreakoutCard[];
+}) {
   const params = useSearchParams();
   const q = params.get("q") ?? "";
   const [chip, setChip] = useState<Chip>("All");
@@ -41,7 +60,6 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
   // The top story leads; the list doesn't repeat it.
   const hero = ranked[0];
   const showHero = !!hero && !q && chip === "All";
-  const rankOf = new Map(ranked.map((t) => [t.id, t.rank]));
   const active = filtered.filter((t) => !(showHero && t.id === hero.id));
   const visible = showAll ? active : active.slice(0, PAGE);
 
@@ -72,54 +90,85 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
     setSeen((prev) => seedSeen(follows, prev, entries, Date.now()) ?? prev);
   }, [hydrated, follows, entries, setSeen]);
 
-  const chips: Chip[] = ["All", "For you", ...(follows.length ? (["Following"] as Chip[]) : []), ...CATEGORIES];
+  const chips: Chip[] = ["All", "For you", "Following", ...CATEGORIES];
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-4 md:px-8">
-      <Onboarding />
-      {showHero && <Hero t={hero} change={changes[hero.slug]} follow={followed[hero.slug]} />}
-      {breakouts.length > 0 && (
-        <div className="mt-4 lg:hidden"><BreakoutRail breakouts={breakouts} horizontal /></div>
+    <div className="edition pb-16">
+      {chip === "For you" && (
+        <div className="mt-4">
+          <Onboarding />
+        </div>
       )}
+      {showHero && <Hero t={hero} change={changes[hero.slug]} follow={followed[hero.slug]} />}
+      <h2 className="index-title">{q ? "Search results" : showHero ? "Elsewhere today" : "Trend index"}</h2>
       <div className="mt-4 flex items-center gap-3">
-        <div className="no-scrollbar flex min-w-0 flex-1 gap-2 overflow-x-auto p-0.5">
+        <div className="sections flex flex-wrap gap-2">
           {chips.map((c) => (
-            <button key={c} onClick={() => setChip(c)} aria-pressed={chip === c}
-              aria-label={c === "Following" && followedChanged ? `Following, ${followedChanged} changed since you last looked` : undefined}
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[13px] ${chip === c ? "border-blue bg-blue font-semibold text-white" : "border-line2 bg-card text-grey hover:border-blue/60"}`}>
+            <button
+              key={c}
+              onClick={() => {
+                setChip(c);
+                setShowAll(false);
+              }}
+              aria-pressed={chip === c}
+              aria-label={
+                c === "Following" && followedChanged
+                  ? `Following, ${followedChanged} changed since you last looked`
+                  : undefined
+              }
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-4 text-[13px] ${chip === c ? "border-blue bg-blue font-semibold text-white" : "border-line2 bg-card text-grey hover:border-blue/60"}`}
+            >
               {c}
               {c === "Following" && followedChanged > 0 && (
-                <span aria-hidden className={`rounded-full px-1.5 font-mono text-[11px] font-bold ${chip === c ? "bg-white/25 text-white" : "bg-blue/20 text-blue"}`}>{followedChanged}</span>
+                <span
+                  aria-hidden
+                  className={`rounded-full px-1.5 font-mono text-[11px] font-bold ${chip === c ? "bg-white/25 text-white" : "bg-blue/20 text-blue"}`}
+                >
+                  {followedChanged}
+                </span>
               )}
             </button>
           ))}
         </div>
       </div>
-      {q && <p className="mt-3 text-sm text-muted">Results for “{q}” · <Link href="/" className="text-blue">clear</Link></p>}
+      {q && (
+        <p className="mt-3 text-sm text-muted">
+          Results for “{q}” ·{" "}
+          <Link href="/" className="text-blue">
+            clear
+          </Link>
+        </p>
+      )}
       {hasChanges(diff) && (
-        <SinceStrip label={sinceLabel(diff.since, clientNow ?? diff.since)} summary={diffSummary(diff)}
-          onDismiss={() => setVisit((prev) => (prev ? { ...prev, baseline: null } : prev))} />
+        <SinceStrip
+          label={sinceLabel(diff.since, clientNow ?? diff.since)}
+          summary={diffSummary(diff)}
+          onDismiss={() => setVisit((prev) => (prev ? { ...prev, baseline: null } : prev))}
+        />
       )}
 
-      <div className="mt-4 flex gap-5">
-        <section className="min-w-0 flex-1 lg:max-w-[70%]">
+      <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <section className="min-w-0">
           {active.length === 0 && !showHero ? (
             <Empty chip={chip} hasInterests={interests.length > 0} hydrated={hydrated} q={q} />
           ) : (
             <ol className="flex flex-col gap-2.5" aria-label="Trends, most important first">
-              {visible.map((t, i) => (
-                <TrendRow key={t.id} t={t} i={i} rank={rankOf.get(t.id)} change={changes[t.slug]} follow={followed[t.slug]} />
+              {visible.map((t) => (
+                <TrendRow key={t.id} t={t} change={changes[t.slug]} follow={followed[t.slug]} />
               ))}
             </ol>
           )}
           {active.length > PAGE && (
-            <button onClick={() => setShowAll((v) => !v)}
-              className="mt-3 h-10 w-full rounded-xl border border-line bg-card text-[13px] font-semibold text-grey hover:border-line2 hover:text-ink2">
+            <button
+              onClick={() => setShowAll((v) => !v)}
+              className="mt-3 h-10 w-full rounded-xl border border-line bg-card text-[13px] font-semibold text-grey hover:border-line2 hover:text-ink2"
+            >
               {showAll ? "Show fewer" : `Show ${active.length - PAGE} more`}
             </button>
           )}
         </section>
-        <aside className="hidden w-[30%] min-w-[300px] max-w-[340px] lg:block">
+        <aside className="min-w-0 space-y-6">
+          {signal}
           <BreakoutRail breakouts={breakouts} />
         </aside>
       </div>
@@ -127,76 +176,94 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
   );
 }
 
-function Why({ why, className = "" }: { why: string[]; className?: string }) {
-  if (!why.length) return null;
-  return <p className={`text-[11.5px] text-faint ${className}`}><span className="sr-only">Why it&apos;s here: </span>{why.join(" · ")}</p>;
-}
-
 function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow?: FollowChange }) {
   return (
-    <Link href={`/t/${t.slug}`} className="card fade-in relative flex flex-col gap-4 overflow-hidden border-[#2a3760] p-6 md:flex-row md:items-center"
-      style={{ background: "linear-gradient(120deg,#131c36,#10172a 60%)" }}>
-      <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-bold tracking-[.14em] text-orange">● {t.must_know ? "MUST KNOW" : "TOP STORY"}</div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-2xl font-bold">
-          {t.name}{change && <ChangeDot c={change} />}{t.affects && <AffectsYou />}{follow && <FollowChangeBadge c={follow} />}
+    <article className="front">
+      <div>
+        <div className="sec">
+          01 &nbsp; / &nbsp; {t.must_know ? "Must know" : "Top story"} &nbsp; · &nbsp;{" "}
+          {t.category ?? "Technology"}
         </div>
-        <p className="mt-1.5 text-sm text-muted">{t.one_liner}</p>
-        <Why why={t.why} className="mt-2 text-[12.5px] text-grey" />
+        <h1>
+          <Link href={`/t/${t.slug}`}>{t.name}</Link>
+        </h1>
+        {t.lead && <p>{t.lead.text}</p>}
+        <div className="byline">
+          {t.references.map((s) => (
+            <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">
+              {s.kind === "primary" ? "Primary · " : ""}
+              {hostOf(s.url)} ↗
+            </a>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
+          <VerdictBadge v={t.legit} />
+          <ActionChip a={t.action} />
+          {change && <ChangeDot c={change} />}
+          {t.affects && <AffectsYou />}
+          {follow && <FollowChangeBadge c={follow} />}
+        </div>
+        <div className="mt-5 flex items-center gap-4">
+          <Link className="read" href={`/t/${t.slug}`}>
+            Read the story →
+          </Link>
+          <FollowButton slug={t.slug} />
+        </div>
       </div>
-      <div className="flex flex-col items-start gap-2">
-        <VerdictBadge v={t.legit} />
-        <ActionChip a={t.action} />
-      </div>
-    </Link>
+      <div className="print" aria-hidden />
+    </article>
   );
 }
 
-function TrendRow({ t, i, rank, change, follow }: {
-  t: RankedTopic; i: number; rank?: number; change?: Change[]; follow?: FollowChange;
-}) {
+function TrendRow({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow?: FollowChange }) {
   return (
-    <li className="fade-in group relative" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
-      <Link href={`/t/${t.slug}`} className="card flex items-center gap-4 px-4 py-3 transition-colors hover:border-line2 hover:bg-[#121b33] md:px-5">
-        <div className="w-10 shrink-0">
-          <div className="font-mono text-lg font-bold">{rank ? `#${rank}` : "–"}</div>
-          {t.isNew && <span className="text-[11px] font-bold text-blue">NEW</span>}
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold leading-snug">
-            <span className="min-w-0 break-words md:truncate">{t.name}</span>
-            {t.must_know && <span className="rounded-full bg-orange/15 px-2 py-0.5 text-[10.5px] font-bold text-orange">Must know</span>}
-            {change && <ChangeDot c={change} />}{t.affects && <AffectsYou />}{follow && <FollowChangeBadge c={follow} />}
-          </div>
-          <div className="mt-1 line-clamp-2 text-[12.5px] text-muted md:truncate">{t.one_liner}</div>
-          <Why why={t.why} className="mt-1" />
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
+    <li className="entry">
+      <span className="number">{String(t.rank).padStart(2, "0")}</span>
+      <div className="min-w-0">
+        <Link href={`/t/${t.slug}`}>
+          <h3>{t.name}</h3>
+          <div className="flex flex-wrap items-center gap-2">
+            {t.must_know && <strong className="text-orange">Must know</strong>}
+            <span>
+              {t.category} · {t.source_count} sources
+            </span>
             <VerdictBadge v={t.legit} small />
             <ActionChip a={t.action} />
+            {change && <ChangeDot c={change} />}
+            {t.affects && <AffectsYou />}
+            {follow && <FollowChangeBadge c={follow} />}
           </div>
-        </div>
-        <div className="hidden w-[100px] flex-col items-start gap-1.5 md:flex">
-          <VerdictBadge v={t.legit} small />
-          <ActionChip a={t.action} />
-        </div>
-      </Link>
-      {t.topTake && (
-        <div className="pointer-events-none absolute left-16 top-full z-20 mt-1 hidden w-[420px] rounded-lg border border-line2 bg-panel p-3 text-xs shadow-xl group-focus-within:block group-hover:block">
-          <span className={t.topTake.side === "bull" ? "text-green" : "text-amber"}>{t.topTake.side === "bull" ? "Bullish" : "Skeptical"}</span>
-          <span className="text-ink2"> “{t.topTake.text}”</span>
-          <span className="text-muted"> · {t.topTake.author}</span>
-        </div>
-      )}
+        </Link>
+        {t.why.length > 0 && (
+          <details>
+            <summary>Why it ranks here</summary>
+            {t.why.join(" · ")}
+          </details>
+        )}
+      </div>
+      <FollowButton slug={t.slug} />
     </li>
   );
 }
 
-function Empty({ chip, hasInterests, hydrated, q }: { chip: Chip; hasInterests: boolean; hydrated: boolean; q: string }) {
+function Empty({
+  chip,
+  hasInterests,
+  hydrated,
+  q,
+}: {
+  chip: Chip;
+  hasInterests: boolean;
+  hydrated: boolean;
+  q: string;
+}) {
   let msg = "Nothing here yet. The radar fills up as the pipeline finds topics on two or more sources.";
   if (q) msg = `No trends match “${q}”.`;
-  else if (chip === "For you") msg = hydrated && !hasInterests
-    ? "Pick a few interests (⚙ Interests, top right) and matching trends show up here."
-    : "No current trends match your interests. Check back after the next update.";
+  else if (chip === "For you")
+    msg =
+      hydrated && !hasInterests
+        ? "Pick a few interests (Interests) and matching trends show up here."
+        : "No current trends match your interests. Check back after the next update.";
   else if (chip === "Following") msg = "You aren't following any trends that are on the radar right now.";
   else if (chip !== "All") msg = `No ${chip.toLowerCase()} trends on the radar right now.`;
   return <div className="card px-6 py-12 text-center text-sm text-muted">{msg}</div>;
@@ -205,27 +272,57 @@ function Empty({ chip, hasInterests, hydrated, q }: { chip: Chip; hasInterests: 
 const NO_CHANGES: Record<string, Change[]> = {};
 
 function changeText(cs: Change[]): string {
-  return cs.map((c) => (c.kind === "new" ? "New" : c.kind === "up" ? `Moved up ${c.n}` : `Verdict changed from ${c.from.replace("_", " ")} to ${c.to.replace("_", " ")}`))
-    .join(", ") + " since your last visit";
+  return (
+    cs
+      .map((c) =>
+        c.kind === "new"
+          ? "New"
+          : c.kind === "up"
+            ? `Moved up ${c.n}`
+            : `Verdict changed from ${c.from.replace("_", " ")} to ${c.to.replace("_", " ")}`,
+      )
+      .join(", ") + " since your last visit"
+  );
 }
 
 /** Small blue dot on rows that changed since the last visit. */
 function ChangeDot({ c }: { c: Change[] }) {
   const text = changeText(c);
   return (
-    <span title={text} className="inline-flex size-2 shrink-0 rounded-full bg-blue shadow-[0_0_0_3px_rgba(79,140,255,.18)]">
+    <span
+      title={text}
+      className="inline-flex size-2 shrink-0 rounded-full bg-blue shadow-[0_0_0_3px_rgba(79,140,255,.18)]"
+    >
       <span className="sr-only">{text}</span>
     </span>
   );
 }
 
-function SinceStrip({ label, summary, onDismiss }: { label: string; summary: string; onDismiss: () => void }) {
+function SinceStrip({
+  label,
+  summary,
+  onDismiss,
+}: {
+  label: string;
+  summary: string;
+  onDismiss: () => void;
+}) {
   return (
-    <div role="status" className="fade-in mt-3 flex items-center gap-3 rounded-xl border border-blue/35 bg-blue/[.07] py-2 pl-4 pr-2 text-[13px]">
+    <div
+      role="status"
+      className="fade-in mt-3 flex items-center gap-3 rounded-xl border border-blue/35 bg-blue/[.07] py-2 pl-4 pr-2 text-[13px]"
+    >
       <span aria-hidden className="size-2 shrink-0 rounded-full bg-blue" />
-      <p className="min-w-0 flex-1 text-ink2"><span className="font-semibold text-white">Since {label}:</span> {summary}</p>
-      <button onClick={onDismiss} aria-label="Dismiss changes since your last visit"
-        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-ink">✕</button>
+      <p className="min-w-0 flex-1 text-ink2">
+        <span className="font-semibold text-ink">Since {label}:</span> {summary}
+      </p>
+      <button
+        onClick={onDismiss}
+        aria-label="Dismiss changes since your last visit"
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-ink"
+      >
+        ✕
+      </button>
     </div>
   );
 }

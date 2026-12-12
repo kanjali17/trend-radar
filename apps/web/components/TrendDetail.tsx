@@ -39,7 +39,6 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <AffectsBadge tags={topic.interest_tags} />
       </div>
       <h1 className="mt-3 text-[26px] font-bold leading-tight">{topic.name}</h1>
-      {topic.one_liner && <p className="mt-1.5 text-sm text-muted">{topic.one_liner}</p>}
       {why.length > 0 && (
         <p className="mt-3 text-[13px] text-ink2"><span className="text-muted">Why it&apos;s here:</span> {why.join(" · ")}</p>
       )}
@@ -116,13 +115,13 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
                 <div id={`src-${o.id}`} key={o.id} data-title={o.title ?? hostOf(o.url)}
                   data-meta={[o.site ?? hostOf(o.url), o.published_at && fmtDate(o.published_at), o.engagement].filter(Boolean).join(" · ")}
                   data-url={o.url} className="flex items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] hover:bg-card">
-                  <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-[#1d2c55] px-1.5 text-[11px] font-bold text-[#8fb2ff]">{num[o.id]}</span>
+                  <span className="inline-flex h-[18px] min-w-5 items-center justify-center rounded-[5px] bg-blue/10 px-1.5 text-[11px] font-bold text-blue">{num[o.id]}</span>
                   <span className="min-w-0 flex-1">
                     <span className="font-semibold">{o.title ?? hostOf(o.url)}</span>
                     <span className="block text-xs text-muted md:ml-2 md:inline">{o.site ?? hostOf(o.url)}{o.published_at && ` · ${fmtDate(o.published_at)}`}{o.engagement && ` · ${o.engagement}`}</span>
                     {!o.available && <span className="ml-2 text-xs text-amber">Post no longer available (captured {fmtDate(o.captured_at)})</span>}
                   </span>
-                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[13px] text-[#8fb2ff]">Open ↗</a>
+                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="shrink-0 text-[13px] text-blue">Open ↗</a>
                 </div>
               ))}
             </div>
@@ -139,7 +138,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
                 <li key={i} className="relative mb-3 text-[13px]">
                   <span className="absolute -left-[25px] top-1.5 size-2.5 rounded-full bg-blue" />
                   <span className="font-mono text-xs text-muted">{fmtDate(e.date)}</span>
-                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-2 text-ink2 hover:text-white">{e.event} ↗</a>
+                  <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-2 text-ink2 hover:text-blue">{e.event} ↗</a>
                 </li>
               );
             })}
@@ -153,7 +152,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <Section title="Related">
           <div className="flex flex-wrap gap-2">
             {d.related.map((r) => (
-              <Link key={r.id} href={`/t/${r.slug}`} title={r.one_liner ?? undefined}
+              <Link key={r.id} href={`/t/${r.slug}`}
                 className="rounded-full border border-line2 px-3 py-1.5 text-[13px] text-ink2 hover:border-blue">{r.name}</Link>
             ))}
             {d.breakouts.map((b) => (
