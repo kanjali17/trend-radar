@@ -107,7 +107,10 @@ export function RadarView({
     saved,
     Object.keys(changes),
   );
-  const reasons = new Map(personal.map((x) => [x.t.slug, x.reason]));
+  const reasons = new Map(personal.map((x) => [x.t.slug, x.explanation]));
+  const shortlist = personal
+    .filter((x) => x.t.id !== ranked[0]?.id)
+    .slice(0, 3);
   const filtered = (
     chip === "For you" ? personal.map((x) => x.t) : ranked
   ).filter((t) => {
@@ -125,7 +128,13 @@ export function RadarView({
     .filter((t) => t.lesson)
     .slice(0, 3);
   const showHero = !!hero && !q && chip === "All";
-  const active = filtered.filter((t) => !(showHero && t.id === hero.id));
+  const active = filtered.filter(
+    (t) =>
+      !(
+        showHero &&
+        (t.id === hero.id || shortlist.some((x) => x.t.id === t.id))
+      ),
+  );
   const visible = showAll ? active : active.slice(0, PAGE);
 
   // Record this view once per mount. nextVisit keeps the same baseline that `diff` used above.
@@ -155,17 +164,18 @@ export function RadarView({
       {chip === "For you" && (
         <div className="mt-4">
           <Onboarding />
-          <PersonalBrief />
+          <PersonalBrief topics={ranked} />
         </div>
       )}
       {showHero && (
         <Hero
           t={hero}
+          reason={reasons.get(hero.slug)}
           change={changes[hero.slug]}
           follow={followed[hero.slug]}
         />
       )}
-      {showHero && personal.some((x) => x.t.id !== hero.id) && (
+      {showHero && shortlist.length > 0 && (
         <section className="personal" aria-label="Your morning brief">
           <div className="flex justify-between items-center">
             <b>Your morning brief</b>
@@ -180,18 +190,18 @@ export function RadarView({
             </button>
           </div>
           <div className="brief-grid">
-            {personal
-              .filter((x) => x.t.id !== hero.id)
-              .slice(0, 3)
-              .map(({ t, reason }) => (
-                <Link prefetch={false} key={t.id} href={`/t/${t.slug}`}>
-                  <small>
-                    {changes[t.slug] ? "Updated · " : ""}
-                    {reason}
-                  </small>
-                  {t.name}
-                </Link>
-              ))}
+            {shortlist.map(({ t, explanation }) => (
+              <Link prefetch={false} key={t.id} href={`/t/${t.slug}`}>
+                <small>
+                  {changes[t.slug] ? "Updated · " : ""}
+                  {explanation}
+                </small>
+                {t.name}
+                <span className="block mt-2 text-sm font-normal font-sans leading-relaxed">
+                  {t.lead?.text}
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
       )}
@@ -322,10 +332,12 @@ export function RadarView({
 
 function Hero({
   t,
+  reason,
   change,
   follow,
 }: {
   t: RankedTopic;
+  reason?: string;
   change?: Change[];
   follow?: FollowChange;
 }) {
@@ -339,6 +351,9 @@ function Hero({
         <h1>
           <Link href={`/t/${t.slug}`}>{t.name}</Link>
         </h1>
+        {reason && (
+          <div className="text-blue text-xs font-semibold">{reason}</div>
+        )}
         {t.lead && <p>{t.lead.text}</p>}
         {t.audience && (
           <div className="audience">
@@ -448,8 +463,7 @@ function Empty({
   hydrated: boolean;
   q: string;
 }) {
-  let msg =
-    "Nothing here yet. The radar fills up as the pipeline finds topics on two or more sources.";
+  let msg = "No stories with a sourced explanation are ready yet.";
   if (q) msg = `No trends match “${q}”.`;
   else if (chip === "For you")
     msg =

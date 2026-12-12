@@ -40,7 +40,7 @@ export async function getBrief(): Promise<BriefData> {
       trends.push({
         slug: d.topic.slug,
         name: d.topic.name,
-        one_liner: d.topic.one_liner,
+        one_liner: null,
         category: d.topic.category,
         why: whyOf(d.topic),
         updated_at: d.topic.updated_at,

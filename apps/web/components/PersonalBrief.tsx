@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { EMPTY, useLocal, useStorageAvailable } from "@/lib/local";
-import { parseProfile, stack } from "@/lib/personal";
+import type { RankedTopic } from "@/lib/radar";
+import { parseProfile, stack, recallMatch } from "@/lib/personal";
 
 export const savedKey = "tr.savedStories",
   recallKey = "tr.recallTopics",
@@ -26,7 +27,7 @@ export function Save({ slug }: { slug: string }) {
   );
 }
 
-export function PersonalBrief() {
+export function PersonalBrief({ topics }: { topics: RankedTopic[] }) {
   const [current, set] = useLocal<string[]>(recallKey, EMPTY);
   const [tools, setTools] = useLocal<string[]>(stackKey, EMPTY);
   const [choices, preview] = useState<string[]>([]);
@@ -49,6 +50,8 @@ export function PersonalBrief() {
       );
     }
   }
+  const matches = (label: string) =>
+    topics.filter((t) => recallMatch(t, [label]));
   return (
     <div className="personal">
       <div className="flex items-center flex-wrap gap-3">
@@ -77,14 +80,25 @@ export function PersonalBrief() {
             : "Suggest topics from this Mac"}
         </summary>
         <p className="my-3">
-          Run <code>python3 scripts/recall_interests.py</code> in the Since
-          checkout on your Mac. It checks the past 14 days for repeated
-          browser matches. Choose the resulting Recall-interests.json here.
+          Choose a Recall topic file to see which stories match before you
+          decide. The helper looks for repeated browser activity over 14 days. A
+          match can be incidental.
         </p>
         <p>
           Only labels you approve stay in this browser. Import again to refresh.
           New picks replace previous Recall picks.
         </p>
+        <details className="my-2">
+          <summary>Create or refresh a topic file</summary>
+          <p>
+            From the Since checkout on your Mac, run{" "}
+            <code>
+              python3 scripts/recall_interests.py --output
+              Recall-interests-$(date +%s).json
+            </code>{" "}
+            with your Recall profile selected.
+          </p>
+        </details>
         <input
           className="block w-full my-3 file:underline"
           type="file"
@@ -98,24 +112,38 @@ export function PersonalBrief() {
         />
         {error && <p role="alert">{error}</p>}
         {!!choices.length && (
-          <fieldset className="flex flex-wrap gap-4 my-3">
+          <fieldset className="grid gap-3 my-3">
             <legend className="font-bold mb-2">Choose topics to use</legend>
-            {choices.map((s) => (
-              <label key={s}>
-                <input
-                  type="checkbox"
-                  checked={checked.includes(s)}
-                  onChange={() =>
-                    select(
-                      checked.includes(s)
-                        ? checked.filter((x) => x !== s)
-                        : [...checked, s],
-                    )
-                  }
-                />{" "}
-                {s}
-              </label>
-            ))}
+            {choices.map((s) => {
+              const hits = matches(s);
+              return (
+                <label className="cursor-pointer" key={s}>
+                  <input
+                    aria-label={s}
+                    type="checkbox"
+                    checked={checked.includes(s)}
+                    onChange={() =>
+                      select(
+                        checked.includes(s)
+                          ? checked.filter((x) => x !== s)
+                          : [...checked, s],
+                      )
+                    }
+                  />{" "}
+                  <b>{s}</b> ·{" "}
+                  {hits.length ? hits.length + " today" : "No matches today"}
+                  {hits.length > 0 && (
+                    <span className="block ml-5 text-muted">
+                      {hits
+                        .slice(0, 3)
+                        .map((t) => t.name)
+                        .join(" · ")}
+                      {hits.length > 3 ? " …" : ""}
+                    </span>
+                  )}
+                </label>
+              );
+            })}
             <button
               disabled={!checked.length}
               onClick={() => {

@@ -6,7 +6,21 @@ from pathlib import Path
 import subprocess
 from datetime import datetime
 
+# Prefer a concrete tool or task to a broad category when both qualify.
 TERMS = {
+    "Coding agents": ["Codex", "Claude Code", "coding agent", "GitHub Copilot"],
+    "Speech recognition": ["Whisper", "speech recognition", "speech to text", "transcription"],
+    "Local models": ["Ollama", "llama.cpp", "LM Studio", "local inference", "MLX"],
+    "Video generation": ["text to video", "video generation"],
+    "Music generation": ["music generation", "text to music"],
+    "Image generation": ["image generation", "text to image"],
+    "Retrieval": ["embeddings", "vector search", "semantic search"],
+    "iOS": ["SwiftUI", "Xcode", "iOS"],
+    "Android": ["Android"],
+    "Gemini": ["Gemini"],
+    "Claude": ["Claude"],
+    "ChatGPT": ["ChatGPT"],
+    "Qwen": ["Qwen"],
     "python": ["python", "pytorch"],
     "llm-apps": ["LLM", "Claude", "Codex", "ChatGPT", "Gemini"],
     "computer-vision": ["computer vision", "OpenCV"],
