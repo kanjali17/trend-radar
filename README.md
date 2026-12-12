@@ -99,7 +99,7 @@ Every Monday, topics and breakout claims from 27–37 days ago are re-measured w
 last week, HN threads that mention them, and GitHub star growth. Each gets **stuck**, **faded** or **too early**. The first
 verdict for each topic is logged from week 1 (`verdict_log`), so the job can report "verdicts held up: N of M".
 
-**Verdict accuracy:** the first scorecard reviews land 30 days after verdict logging started (Jan 2027); `/scorecard`
+**Verdict accuracy:** the first scorecard reviews land 30 days after verdict logging started (Jan 2027); the weekly scorecard job
 will then report the running "verdicts held up: N of M".
 
 **Hand-checked match rate (Dec 10, 2026):** 10 explainers (all that existed; the pipeline writes them for the top 10
