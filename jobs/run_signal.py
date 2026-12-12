@@ -35,11 +35,14 @@ _STOP = {"the", "and", "for", "with", "new", "launch", "launches", "released", "
 
 
 def topic_terms(name: str) -> list[str]:
-    """Search terms for a topic: its name plus distinctive words (names with digits, mixed case,
-    or long proper nouns). "GPT-6.3 Astra launch" -> ["GPT-6.3 Astra launch", "GPT-6.3", "Astra"]."""
+    """Search terms for a topic: its name plus words that name the thing on their own, i.e. model
+    names with letters and digits (GPT-6.3) or CamelCase products (DeepSeek, OpenFace). Plain
+    capitalised words ("Universal", "Brain") and bare versions ("2.0", "V4") match unrelated posts,
+    and every unrelated author still costs a paid profile read, so they are left out.
+    "GPT-6.3 Astra launch" -> ["GPT-6.3 Astra launch", "GPT-6.3"]."""
     words = [w.strip(".,:;!?()'\"") for w in name.split()]
-    keep = [w for w in words if w.lower() not in _STOP and len(w) >= 2 and
-            (re.search(r"\d", w) or re.search(r"[a-z][A-Z]|^[A-Z]{2,}", w) or (w[:1].isupper() and len(w) >= 5))]
+    keep = [w for w in words if w.lower() not in _STOP and
+            ((len(w) >= 4 and re.search(r"\d", w) and re.search(r"[A-Za-z]", w)) or re.search(r"[a-z][A-Z]", w))]
     return [name] + [w for w in dict.fromkeys(keep) if w.lower() != name.lower()]
 
 

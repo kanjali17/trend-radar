@@ -19,9 +19,9 @@ NOW = datetime(2026, 12, 12, 8, 0, tzinfo=timezone.utc)
 def seed(conn):
     conn.execute("truncate signal_posts, topic_mood, signal_runs, voice_authors restart identity cascade")
     tid = conn.execute("insert into topics (slug, name, one_liner, source_count, heat_score) "
-                       "values ('m8b', 'Acme 8B model', 'A small open model', 2, 90) returning id").fetchone()[0]
+                       "values ('m8b', '8B model', 'A small open model', 2, 90) returning id").fetchone()[0]
     iid = conn.execute("insert into items (source, external_id, url, title, score, comments) "
-                       "values ('hn', '42', 'https://news.ycombinator.com/item?id=42', 'Acme 8B model', 300, 80) "
+                       "values ('hn', '42', 'https://news.ycombinator.com/item?id=42', '8B model', 300, 80) "
                        "returning id").fetchone()[0]
     conn.execute("insert into topic_items values (%s, %s)", (tid, iid))
     conn.commit()

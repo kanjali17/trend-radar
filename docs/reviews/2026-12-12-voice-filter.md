@@ -39,3 +39,7 @@ Separate review pass (subagent, correctness only):
 1. `.card` sat outside any cascade layer, so it beat every Tailwind utility: the banner's gradient and blue border never showed, and existing overrides (hero border, row hover, Onboarding border, InterestsSheet mobile corners) were silently dead too. **Fixed:** `.card` moved into `@layer components`.
 2. Banner streams in after the Radar on a cold cache and can push the list down. **Accepted:** `getSignal` is cached for minutes, so this only happens on the first request after expiry.
 Fields, caching and the mood-bar animation (including reduced motion) checked and correct.
+
+## First live X run (2026-12-12, run 48946782535)
+7 of 8 topics before the $2.50 per-run cap stopped it at $2.18. 314 posts seen (160 HN, 154 X), 99 kept. Every X author was new, so profile reads were most of the cost.
+Queries like `"Universal Brain Model" OR Universal OR Brain` and `... OR Cohere OR Transcribe OR 2.0` pulled unrelated posts, and each unrelated author was a paid profile read. **Fixed (PR 23):** `topic_terms` keeps only letter+digit model names (GPT-6.3) and CamelCase names (DeepSeek); plain capitalised words and bare versions are dropped.
