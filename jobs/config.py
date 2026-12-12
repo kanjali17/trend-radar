@@ -50,6 +50,10 @@ RSS_FEEDS = [
     ("NVIDIA Developer", "https://developer.nvidia.com/blog/feed"),
     ("AWS Machine Learning", "https://aws.amazon.com/blogs/machine-learning/feed/"),
     ("AWS News", "https://aws.amazon.com/blogs/aws/feed/"),
+    ("GitHub", "https://github.blog/feed/"),
+    ("GitHub Changelog", "https://github.blog/changelog/feed/"),
+    ("Google Developers", "https://developers.googleblog.com/rss/"),
+    ("Cloudflare", "https://blog.cloudflare.com/rss/"),
 ]
 # Tech press and aggregators: stored as source "news", a source of their own, so a story covered by
 # the press and by a company's own post counts as two sources. Never primary evidence for a verdict.
