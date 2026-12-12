@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
 import {
-  editionLead, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
+  readableStory, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
 } from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 import type { MoodRow, SignalPost } from "./signal";
@@ -88,7 +88,7 @@ export async function getRadar(): Promise<RadarData> {
 
 /** Explainer columns the Radar needs to apply the same citation rule as the Trend page. */
 const RADAR_EXPLAINER_COLS =
-  "topic_id,summary,affects,affects_source_ids,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
+  "topic_id,summary,eli5,affects,affects_source_ids,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
 
 async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
   // Topics the ranking job scored (importance > 0), plus any still hot that it hasn't scored yet.
@@ -112,12 +112,14 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
 
   const srcBy = groupBy(srcs, (s) => s.topic_id);
   const exBy = new Map(explainers.map((e) => [e.topic_id, e]));
-  const cards: TopicCard[] = topics.map((t) => {
+  const cards: TopicCard[] = topics.flatMap((t) => {
     const ex = exBy.get(t.id) ?? null;
     // Same rule as the Trend page (lib/citations.ts presentExplainer), so badge/action/take match it.
     const { ordered, num } = numberSources(srcBy.get(t.id) ?? []);
-    const p = presentExplainer(ex, num);
-    const lead = editionLead(p.summary, num);
+    const story = readableStory(t.source_count, ex, ordered);
+    if (!story) return [];
+    const { lead } = story;
+    const p = presentExplainer(story.explainer, num);
     return {
       ...t,
       lead,
@@ -207,11 +209,12 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   ]);
   const sources = rows<Source>(srcRes, "sources");
   // Unsourced elements dropped; verdict/action set by the same rule the Radar uses.
-  const explainer = normalizeExplainer(row<Explainer>(ex, "explainer"), numberSources(sources).num);
-  const relIds = explainer?.related_topic_ids ?? [];
-  const related = relIds.length
-    ? rows<TopicDetail["related"][number]>(
-        await supa.from("topics").select("id,slug,name,one_liner").gte("source_count", 2).in("id", relIds), "related topics")
+  const story = readableStory(t.source_count, row<Explainer>(ex, "explainer"), sources);
+  if (!story) return null;
+  const { explainer } = story;
+  const relIds = new Set(explainer.related_topic_ids ?? []);
+  const related = relIds.size
+    ? (await getRadar()).topics.filter(t => relIds.has(t.id)).map(({id,slug,name})=>({id,slug,name,one_liner:null}))
     : [];
   return {
     topic: t,
@@ -244,15 +247,13 @@ export async function getBreakout(id: number): Promise<BreakoutDetail | null> {
   if (!b) return null;
   const [srcRes, topicRes] = await Promise.all([
     supa.from("sources").select("*").eq("breakout_id", id).order("id"),
-    b.topic_id
-      ? supa.from("topics").select("slug,name").gte("source_count", 2).eq("id", b.topic_id).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
+    b.topic_id ? getRadar().then(r => r.topics.find(t => t.id === b.topic_id)) : null,
   ]);
   const sources = rows<Source>(srcRes, "breakout sources");
   return {
     breakout: withClaimCheck(b, sources),
     sources,
-    topic: row<NonNullable<BreakoutDetail["topic"]>>(topicRes, "breakout topic"),
+    topic: topicRes ? {slug:topicRes.slug, name:topicRes.name} : null,
   };
 }
 

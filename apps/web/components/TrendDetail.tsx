@@ -50,22 +50,17 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
 
       <div className="reading-key">
         <VerdictBadge v={verdict}/>
-        {s.legit.length===0 && <span>No verified claims yet</span>}
         {ordered.filter(o=>o.kind==="primary").slice(0,1).map(o=>
           <a key={o.id} href={o.url} target="_blank" rel="noopener noreferrer">Primary · {hostOf(o.url)} ↗</a>)}
       </div>
       <Section title="What is it?">
-        {s.summary.length ? (
           <WhatIsIt summary={s.summary} eli5={s.eli5} num={num} glossary={glossary} topic={ref} area={area} />
-        ) : (
-          <p className="text-sm text-muted">No sourced summary yet. Summaries are written for the top trends once they have enough sources.</p>
-        )}
       </Section>
 
-      {ex?.action ? (
+      {(ex?.action || ex?.affects) && (
         <Section title="Should I care?">
           {ex.affects && <p className="mb-3 text-sm text-ink2"><span className="text-muted">Matters to:</span> {ex.affects}<Chips ids={ex.affects_source_ids ?? []} num={num} /></p>}
-          <div className="card flex flex-wrap items-center gap-4 p-4">
+          {ex.action && <div className="card flex flex-wrap items-center gap-4 p-4">
 
             <div className="min-w-0 flex-1 text-sm">
               {ex.action === "skip" ? (
@@ -79,18 +74,15 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
                 {ex.action === "try" ? "Try it ↗" : "Read it ↗"}
               </a>
             )}
-          </div>
+          </div>}
         </Section>
-      ) : <Section title="Should I care?"><p>No sourced recommendation yet.</p></Section>}
+      )}
 
-      <Section title="Is it real?">
+      {s.legit.length > 0 && <Section title="Is it real?">
         <div className="mb-3 flex items-center gap-3">
           <VerdictBadge v={verdict} />
           {s.legit.length > 0 && verdict !== "too_early" && ex?.legit_confidence && <span className="text-xs text-muted">{ex.legit_confidence} confidence</span>}
         </div>
-        {s.legit.length === 0 ? (
-          <p className="text-sm text-muted">Too early to judge: not enough primary sources yet.</p>
-        ) : (
           <div className="flex flex-col gap-2">
             <div className="hidden grid-cols-[1fr_28px_1fr] gap-3 px-3.5 text-[11px] font-semibold text-faint md:grid">
               <span>What people are saying</span><span /><span>What the source shows</span>
@@ -103,11 +95,10 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
               </div>
             ))}
           </div>
-        )}
-      </Section>
+      </Section>}
 
       <Section title="Evidence file" id="sources">
-        {ordered.length === 0 ? <p className="text-sm text-muted">Sources are attached when the explainer is generated.</p> : [...GROUPS].sort((a,b)=>Number(b.kind==="primary")-Number(a.kind==="primary")).map((g) => {
+        {[...GROUPS].sort((a,b)=>Number(b.kind==="primary")-Number(a.kind==="primary")).map((g) => {
           const list = ordered.filter((o) => o.kind === g.kind);
           if (!list.length) return null;
           return (
@@ -133,9 +124,9 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
 
       {glossary.length > 0 && <Section title="Glossary"><GlossaryList glossary={glossary} topic={ref} area={area} num={num} /></Section>}
 
-      <Section title="What builders think" id="voices">
+      {d.voices.posts.length > 0 && d.voices.moods.some(m => m.kept > 0) && <Section title="What builders think" id="voices">
         <BuildersThink moods={d.voices.moods} posts={d.voices.posts} />
-      </Section>
+      </Section>}
 
       {s.timeline.length > 1 && (
         <Section title="Timeline">

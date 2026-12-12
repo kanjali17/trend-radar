@@ -163,3 +163,24 @@ export function numberInOrder(sources: Pick<Source, "id">[]): CiteNumbers {
   sources.forEach((s, i) => (num[s.id] = i + 1));
   return num;
 }
+
+/** Publication gate shared by the index and direct links. Never use an uncited one-liner. */
+export function readableStory(sourceCount: number, ex: Explainer | null,
+  sources: Pick<Source,"id"|"kind"|"url">[]) {
+  if (sourceCount < 2 || !ex) return null;
+  const {num} = numberSources(sources.filter(s => {
+    try { return ["https:", "http:"].includes(new URL(s.url).protocol); }
+    catch { return false; }
+  }));
+  const clean = normalizeExplainer(ex, num);
+  if (!clean) return null;
+  const usable = (blocks: Cited[] | null) => (blocks ?? []).filter(c =>
+    c.text.split(/\s+/).length >= 4 &&
+    !/^(?:no (?:sourced )?(?:summary|information|details|description)\b|(?:summary|information|details) (?:unavailable|not available)|coming soon\b)/i.test(c.text));
+  const regular = usable(clean.summary);
+  const simple = usable(clean.eli5);
+  const summary = regular.length ? regular : simple;
+  const lead = editionLead(summary, num);
+  if (!lead) return null;
+  return {lead, explainer: {...clean, summary, eli5: regular.length ? simple : []}};
+}

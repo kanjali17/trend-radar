@@ -151,3 +151,7 @@ Since is the product name. Radar remains the main view. Preserve existing links,
 ## 2026-12-12: HN threads count once per site they link
 
 The golden-set recheck after PR 45 still found stories carried only by HN, such as the TRACE Act (five threads about articles on different sites) and IBM's HashiCorp incident (three threads). Every HN thread shared the one `hn` source, so they stayed hidden. An HN link post now counts as `hn:<linked site>`, the same publisher rule that news outlets follow: two threads about articles on two different sites are two sources, a resubmission of the same site is one, and text posts (Ask HN, Show HN) share one. A thread with under 50 points and under 20 comments (the importance floor for reposts) never adds a second source. An HN thread plus the article it links still counts as two, as before. Grouping was also checked: MiniLM puts Jensen Huang's Congress stories from TechCrunch and Wired at 0.57 cosine, below the stories about his salary (0.84 between outlets), so lowering the 0.70 threshold would merge different Huang stories; the threshold stays.
+
+## 2026-12-12 · Publish readable stories
+
+Require a cited explanation before a topic enters the edition. A cited plain-language explanation can fill in for an absent summary. Private Recall interests can select only from published stories, and readers can review the matching titles before applying suggestions.
