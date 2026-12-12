@@ -98,3 +98,7 @@ autocommit connection, and `can_spend` re-reads month-to-date spend before every
 concurrency groups each read spend once at start, and a run killed by its Actions timeout never wrote its spend.
 With the ledger, TLC finds no state where spend passes the cap by more than one call per running job, plus one call per run killed after the provider billed it but before `record()` ran (in the old design a killed run lost its whole spend).
 **Trade-off:** one extra database connection per job, and a small query before each paid call.
+
+## 2026-12-12: Batch the trends job's writes
+
+`PostgresStore.apply` made two or three database round trips per topic (insert or update, snapshot, memberships), so a run that touched 870 topics spent most of its database time waiting on the network to Supabase. It now sends one pipelined `executemany` per statement (psycopg pipelines these, and `returning=True` hands back the new topic ids in order). The same transaction and the same rows, just fewer round trips. Replaying the 12 December dry-run data (3,765 items, 3,561 topics) against a local Postgres behind a 40 ms round-trip proxy: first run 454 s → 12 s, rerun → 10 s.
