@@ -66,3 +66,10 @@ test("property: merging twice gives the same result as merging once", () => {
     }),
   );
 });
+
+test("the database accepts exactly the keys the app syncs", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const sql = await readFile(new URL("../../../db/migrations/0013_user_state.sql", import.meta.url), "utf8");
+  const listed = sql.match(/key in \(([^)]*)\)/)[1].match(/'([^']+)'/g).map((k) => k.slice(1, -1));
+  assert.deepEqual(listed.sort(), [...SYNCED_KEYS].sort());
+});

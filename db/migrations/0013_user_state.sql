@@ -17,7 +17,9 @@ end $$;
 
 create table if not exists user_state (
   user_id uuid not null references auth.users(id) on delete cascade,
-  key text not null check (key ~ '^tr\.[A-Za-z]{1,40}$'),
+  -- The keys the app syncs (SYNCED_KEYS in apps/web/lib/merge.ts), so one reader can't fill the database.
+  key text not null check (key in ('tr.interests', 'tr.follows', 'tr.concepts', 'tr.visit', 'tr.seen',
+    'tr.onboarded', 'tr.signalRead', 'tr.caughtUp', 'tr.companies', 'tr.savedStories', 'tr.recallTopics', 'tr.stack')),
   value jsonb not null check (pg_column_size(value) <= 262144),
   updated_at timestamptz not null default now(),
   primary key (user_id, key)

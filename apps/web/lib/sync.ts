@@ -77,25 +77,41 @@ async function upsert(c: SupabaseClient, userId: string, keys: SyncedKey[]): Pro
   }
 }
 
-/** Save pending keys now. Keys changed again while saving stay pending for the next flush. */
-async function flush(): Promise<void> {
+let inflight: Promise<void> = Promise.resolve();
+
+/** Save pending keys now, one save at a time so an older save can't land after a newer one. */
+function flush(): Promise<void> {
   if (timer) clearTimeout(timer);
   timer = null;
+  inflight = inflight.then(flushOnce, flushOnce);
+  return inflight;
+}
+
+async function flushOnce(): Promise<void> {
   const s = session;
+  // Until the first merge on this browser is done, the account's copy isn't known: saving now
+  // would overwrite it with this browser's values. pull() saves the merged result instead.
+  if (!s || readLocal(OWNER) !== s.userId) return;
   const keys = pending();
-  if (!s || !keys.length) return;
-  const snapshot = JSON.stringify(keys.map((k) => readLocal(k)));
+  if (!keys.length) return;
+  const sent = new Map(keys.map((k) => [k, JSON.stringify(readLocal(k))]));
   setStatus("syncing");
   try {
     await upsert(s.client, s.userId, keys);
     if (session !== s) return;
-    const changed = JSON.stringify(keys.map((k) => readLocal(k))) !== snapshot;
-    if (!changed) writeLocal({ [PENDING]: pending().filter((k) => !keys.includes(k)) });
+    // A key changed while saving stays pending and is saved again.
+    const left = pending().filter((k) => !sent.has(k) || JSON.stringify(readLocal(k)) !== sent.get(k));
+    writeLocal({ [PENDING]: left });
     setStatus("saved");
-    if (changed) schedule();
+    if (left.length) schedule();
   } catch {
     setStatus("offline");
   }
+}
+
+/** Whether some change made here hasn't reached the account yet. */
+export function hasUnsaved(): boolean {
+  return pending().length > 0;
 }
 
 function schedule() {
@@ -129,8 +145,7 @@ async function pull(): Promise<void> {
       const local = readLocal(OWNER) == null ? localValues() : {};
       const { values, push } = mergeAll(local, remote);
       const cleared = Object.fromEntries(SYNCED_KEYS.map((k) => [k, values[k]]));
-      writeLocal({ ...cleared, [OWNER]: s.userId });
-      markPending(push);
+      writeLocal({ ...cleared, [OWNER]: s.userId, [PENDING]: push });
       await flush();
     }
     setStatus("saved");
@@ -168,9 +183,14 @@ function stopSync() {
   setStatus("idle");
 }
 
-/** Save what's pending, stop syncing, and clear this reader's state from the browser. */
-export async function endSync(): Promise<void> {
-  await flush().catch(() => {});
+/**
+ * Save what's pending, stop syncing, and clear this reader's state from the browser. With
+ * `force` false, stops and returns false (clearing nothing) if a change still couldn't be saved.
+ */
+export async function endSync(force = true): Promise<boolean> {
+  await flush();
+  if (!force && hasUnsaved()) return false;
   stopSync();
   writeLocal(Object.fromEntries([...SYNCED_KEYS, OWNER, PENDING].map((k) => [k, undefined])));
+  return true;
 }

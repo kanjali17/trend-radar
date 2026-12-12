@@ -27,6 +27,7 @@ export function AccountButton() {
   const [sheet, setSheet] = useState<{ reason?: string } | null>(null);
   const [menu, setMenu] = useState(false);
   const [toast, setToast] = useState("");
+  const [unsaved, setUnsaved] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const userId = account.status === "signed-in" ? account.user.id : null;
@@ -119,17 +120,23 @@ export function AccountButton() {
             <i className={`inline-block size-1.5 rounded-full ${sync === "offline" ? "bg-amber" : "bg-green"}`} aria-hidden />
             {STATUS[sync] || "Connected"}
           </div>
+          {unsaved && (
+            <p role="alert" className="mt-3 text-xs text-amber">
+              Some changes haven&apos;t reached your account yet (you seem to be offline). Signing out now loses them.
+            </p>
+          )}
           <button
             role="menuitem"
             className="mt-3 h-9 w-full rounded-lg border border-line2 font-semibold hover:border-ink2"
             onClick={async () => {
+              if (!(await endSync(unsaved))) return setUnsaved(true);
+              setUnsaved(false);
               setMenu(false);
-              await endSync();
               await signOut();
               setToast("Signed out. Your picks stay safe in your account.");
             }}
           >
-            Sign out
+            {unsaved ? "Sign out anyway" : "Sign out"}
           </button>
         </div>
       )}

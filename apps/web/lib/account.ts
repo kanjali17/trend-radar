@@ -51,14 +51,22 @@ function start() {
   started = true;
   const c = authClient();
   if (!c) return set({ status: "signed-out" });
-  const error = takeRedirectError();
+  let error = takeRedirectError(); // shown once, with the first signed-out state
+  const signedOut = (): AccountState => {
+    const out: AccountState = { status: "signed-out", error };
+    error = undefined;
+    return out;
+  };
   c.auth.onAuthStateChange((_event, session) => {
     // Called synchronously inside the auth lock: never await auth calls here.
-    set(session?.user ? { status: "signed-in", user: session.user } : { status: "signed-out", error });
+    set(session?.user ? { status: "signed-in", user: session.user } : signedOut());
   });
   c.auth.getSession().then(({ data, error: e }) => {
     if (data.session?.user) set({ status: "signed-in", user: data.session.user });
-    else set({ status: "signed-out", error: error ?? e?.message });
+    else if (state.status === "loading") {
+      const out = signedOut();
+      set(out.status === "signed-out" && !out.error && e ? { ...out, error: e.message } : out);
+    }
   });
 }
 
