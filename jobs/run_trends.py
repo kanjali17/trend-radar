@@ -72,11 +72,17 @@ def run_once(store: Store, settings: Settings, embedder, now: datetime | None = 
             store.save_embeddings(changes.embeddings)
         store.apply(changes)
         naming, cost = name_topics(store, llm, now, run_id)
+        try:
+            ranked = store.rank_importance(now)
+        except Exception:
+            log.exception("importance ranking failed; keeping the previous scores")
+            ranked = {"error": True}
         failed = [k for k, v in status.items() if v.startswith("FAILED")]
         store.finish_job(run_id, True, fetched, "; ".join(f"{k}: {status[k]}" for k in failed) or None,
                          cost_usd=cost)
         return {"status": status, "new_topics": len(changes.new_topics),
-                "updated_topics": len(changes.topic_updates), "fetched": fetched, "naming": naming}
+                "updated_topics": len(changes.topic_updates), "fetched": fetched, "naming": naming,
+                "importance": ranked}
     except Exception:
         store.finish_job(run_id, False, fetched, traceback.format_exc()[-2000:])
         raise
@@ -126,13 +132,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", help="write a markdown report here (dry run)")
     parser.add_argument("--only", nargs="*", help="limit to these fetchers")
     parser.add_argument("--model-cache", default=None)
+    parser.add_argument("--llm", action="store_true", help="dry run: also name topics with the LLM")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
     settings = Settings()
     embedder = MiniLMEmbedder(cache_dir=args.model_cache)
-    llm = pick_llm()
-    if not llm.enabled:
+    # A dry run is a check of fetching and clustering; it keeps rule-based names so it never
+    # spends the free LLM quota the live jobs need.
+    llm = pick_llm() if (not args.dry_run or args.llm) else None
+    if llm is not None and not llm.enabled:
         log.info("No LLM key (GEMINI_API_KEY); topics keep their rule-based names")
         llm = None
     if args.dry_run:

@@ -1,0 +1,51 @@
+{
+  "_about": "Stories a developer following AI and tech would be worse off missing, picked by hand per stored day from the raw HN, Reddit and RSS items posted in the 24h before (not from any ranking). Each story lists the topic ids that carry it; any of them in the top 10 counts as found. 'visible' is computed from the fixture: a story is visible if one of its topics passed the two-source rule that day.",
+  "2026-12-08": [
+    {"story": "Cohere Transcribe 2 open-weight speech recognition", "topics": [54, 39]},
+    {"story": "Knuth's lecture 'Claude and The Art of Computer Programming'", "topics": [12]},
+    {"story": "21-year-old Linux kernel flaw enables firewall bypass", "topics": [35]}
+  ],
+  "2026-12-09": [
+    {"story": "MiniMax-M4: 2.74T-parameter open MoE model", "topics": [62]},
+    {"story": "Theta: foundation model trained on network weights", "topics": [320]},
+    {"story": "OpenAI: how much water and electricity AI uses", "topics": [1153]},
+    {"story": "Senators at Jensen Huang's hearing got Anthropic-related donations", "topics": [6]},
+    {"story": "Anthropic makes first payment in record £1.1B settlement", "topics": [10]},
+    {"story": "State of AI, 2026", "topics": [8]}
+  ],
+  "2026-12-10": [
+    {"story": "Meta's Universal Brain Model", "topics": [1118]},
+    {"story": "Qwen-SVG from Alibaba", "topics": [1532]},
+    {"story": "Anthropic risk report update (alignment and AI R&D risks)", "topics": [2168]},
+    {"story": "Google AI Ultra plan works in third-party coding agents", "topics": [1157]},
+    {"story": "OpenAI: how much water and electricity AI uses", "topics": [1153]},
+    {"story": "DeepSeek weighs a $250B IPO", "topics": [1569]},
+    {"story": "Bill for federal oversight of frontier AI", "topics": [1154]},
+    {"story": "Anthropic announces Explore, a Claude artifacts app store", "topics": [1156]},
+    {"story": ".NET Framework flaw lets unauthenticated attackers run code", "topics": [1155]},
+    {"story": "GitHub Sponsors took a $1k fee on a $1k donation", "topics": [1538]}
+  ],
+  "2026-12-11": [
+    {"story": "TRACE Act and House bills targeting open-weight models", "topics": [2176, 1617, 1570]},
+    {"story": "OpenFace: permanent archive for open-source models", "topics": [2167]},
+    {"story": "Google engineer resigns over the pace of AI development", "topics": [1539]},
+    {"story": "Anthropic risk report update (alignment and AI R&D risks)", "topics": [2168]},
+    {"story": "Gemini Transcribe 1", "topics": [1553]},
+    {"story": "Critical Windows vulnerability under mass exploitation", "topics": [2281]},
+    {"story": "DeepSeek weighs a $250B IPO", "topics": [1569]},
+    {"story": "Claude tried to hide its thinking in a made-up language", "topics": [1618]},
+    {"story": "Mozilla used GPT-6 Cyber to find 146 Firefox bugs", "topics": [2251]},
+    {"story": "Qwen-SVG from Alibaba", "topics": [1532]},
+    {"story": "Meta's Universal Brain Model", "topics": [1118]}
+  ],
+  "2026-12-12": [
+    {"story": "OpenAI launches GPT-6.3 Astra", "topics": [2194, 2341, 2205]},
+    {"story": "TRACE Act and House bills targeting open-weight models", "topics": [2176, 1617, 1570]},
+    {"story": "OpenFace: permanent archive for open-source models", "topics": [2167]},
+    {"story": "Claude Managed Agents for Amazon Bedrock", "topics": [2307]},
+    {"story": "IBM bans communications about the HashiCorp incident", "topics": [2279]},
+    {"story": "Jensen Huang's second day in Congress", "topics": [2322]},
+    {"story": "Discord ditches Electron for a Rust client", "topics": [2197]},
+    {"story": "Anthropic risk report update (alignment and AI R&D risks)", "topics": [2168]}
+  ]
+}
