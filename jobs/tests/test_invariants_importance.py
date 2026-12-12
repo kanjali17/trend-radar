@@ -71,3 +71,10 @@ def test_counterexample_old_item_leaving_the_window():
     values = [importance.compute(items, "Acme new model", "A new model", 40, T0, T0 + timedelta(hours=h))[0]
               for h in (30, 35.9, 36.1, 40, 60)]
     assert values == sorted(values, reverse=True), values
+
+
+def test_future_dated_item_does_not_hide_recent_ones():
+    now = T0 + timedelta(hours=50)
+    items = [Item(source="hn", external_id="1", url="u1", title="Acme launches", posted_at=now - timedelta(hours=10)),
+             Item(source="rss", external_id="2", url="u2", title="Acme launches", posted_at=now + timedelta(hours=30))]
+    assert importance.burst_age_h(items, None, now) == 10.0

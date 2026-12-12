@@ -184,7 +184,7 @@ def burst_age_h(items: list[Item], first_seen: datetime | None, now: datetime) -
     as heat is. The window is anchored to the newest activity, not to now, so with no new activity
     the age only grows: a topic never gets fresher just because an old item left the window."""
     now, first_seen = _aware(now), _aware(first_seen)
-    times = [t for it in items if (t := _when(it))]
+    times = [min(t, now) for it in items if (t := _when(it))]     # a future date (clock or zone slip) counts as now
     if not times:
         return max(0.0, (now - first_seen).total_seconds() / 3600) if first_seen else 0.0
     latest = max(times)
