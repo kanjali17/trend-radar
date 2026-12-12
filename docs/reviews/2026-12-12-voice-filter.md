@@ -32,3 +32,10 @@ PR 19, 6 findings, all fixed with tests:
 # Review: trend page voices (PR 21)
 
 5 findings, all fixed: a failing Signal query threw inside `getTopic` and could empty the trend page, `/brief` and the feed (voices are now optional and logged); mixed and neutral posts had green borders; "prev" was any earlier day, giving false "Mood flipped" pills (now the day before or nothing); an old mood showed as current (now labelled "As of <day>", and the post window is stated); the mood line was spaced by row instead of by date.
+
+## PR 22: Signal banner on the Radar home
+
+Separate review pass (subagent, correctness only):
+1. `.card` sat outside any cascade layer, so it beat every Tailwind utility: the banner's gradient and blue border never showed, and existing overrides (hero border, row hover, Onboarding border, InterestsSheet mobile corners) were silently dead too. **Fixed:** `.card` moved into `@layer components`.
+2. Banner streams in after the Radar on a cold cache and can push the list down. **Accepted:** `getSignal` is cached for minutes, so this only happens on the first request after expiry.
+Fields, caching and the mood-bar animation (including reduced motion) checked and correct.
