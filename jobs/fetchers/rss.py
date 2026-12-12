@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import re
 import xml.etree.ElementTree as ET
-from datetime import timedelta
+from datetime import timedelta, timezone
 from email.utils import parsedate_to_datetime
 
 from ..config import RSS_FEEDS, Settings
@@ -34,9 +34,10 @@ def _date(value: str):
     if not value:
         return None
     try:
-        return parsedate_to_datetime(value)          # RSS 2.0: RFC 822
+        dt = parsedate_to_datetime(value)            # RSS 2.0: RFC 822
     except (TypeError, ValueError):
         return parse_ts(value)                       # Atom: ISO 8601
+    return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)   # "-0000" or no zone
 
 
 def parse(xml_text: str | bytes, site: str) -> list[Item]:

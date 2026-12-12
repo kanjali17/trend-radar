@@ -74,23 +74,29 @@ def _short_name(item: Item) -> str | None:
     return None
 
 
-# Repos, papers and models already get sharper keys (gh:, arxiv:, hf:).
-_OWN_KEY_HOSTS = {"github.com", "arxiv.org", "huggingface.co"}
+# Query parameters that only track where a click came from; every other parameter can name
+# the page (youtube.com/watch?v=..., item.php?id=...), so it stays in the key.
+_TRACKING = re.compile(r"^(utm_\w+|ref|ref_src|source|fbclid|gclid|s|t)$", re.I)
 
 
 def url_key(url: str | None) -> str | None:
     """The page an item is about, so a lab's blog post meets the HN story that links to it.
 
-    Scheme, `www.`, query, fragment and trailing slash are dropped. Bare home pages are not
-    keys: two stories linking to openai.com are not about the same thing.
+    Scheme, `www.`, fragment, tracking parameters and trailing slash are dropped. Bare home
+    pages are not keys (two stories linking to openai.com are not about the same thing), and
+    neither are repo, paper or model links, which already get sharper gh:/arxiv:/hf: keys.
     """
-    m = re.match(r"https?://(?:www\.)?([^/?#\s]+)(/[^?#\s]*)?", (url or "").strip(), re.I)
+    m = re.match(r"https?://(?:www\.)?([^/?#\s]+)(/[^?#\s]*)?(?:\?([^#\s]*))?", (url or "").strip(), re.I)
     if not m:
         return None
     host, path = m.group(1).lower(), (m.group(2) or "").rstrip("/")
-    if not path or host in _OWN_KEY_HOSTS:
+    query = "&".join(sorted(p for p in (m.group(3) or "").split("&")
+                            if p and not _TRACKING.match(p.split("=", 1)[0])))
+    if not path and not query:
         return None
-    return f"url:{host}{path}"
+    if _GH.search(url) or _ARXIV.search(url) or any(o.lower() not in _HF_RESERVED for o, _ in _HF.findall(url)):
+        return None
+    return f"url:{host}{path}" + (f"?{query}" if query else "")
 
 
 def _outbound_urls(item: Item) -> list[str]:

@@ -32,12 +32,25 @@ def test_parses_atom_and_strips_html():
     assert item.posted_at.isoformat() == "2026-12-11T21:40:00+00:00"
 
 
-def test_url_key_ignores_scheme_www_query_slash_and_home_pages():
+def test_url_key_ignores_scheme_www_tracking_slash_and_home_pages():
     k = "url:openai.com/index/introducing-gpt-6-3-astra"
     assert url_key("https://openai.com/index/introducing-gpt-6-3-astra/") == k
-    assert url_key("http://www.openai.com/index/introducing-gpt-6-3-astra?utm=x#top") == k
+    assert url_key("http://www.openai.com/index/introducing-gpt-6-3-astra?utm_source=x#top") == k
     assert url_key("https://openai.com/") is None
     assert url_key("https://github.com/acme/x") is None      # gh: key already covers repos
+    assert url_key("https://huggingface.co/acme/model-7b") is None
+    assert url_key("https://huggingface.co/blog/gemma-5") == "url:huggingface.co/blog/gemma-5"
+
+
+def test_url_key_keeps_query_params_that_name_the_page():
+    a = url_key("https://www.youtube.com/watch?v=AAA&utm_source=hn")
+    b = url_key("https://youtube.com/watch?v=BBB")
+    assert a == "url:youtube.com/watch?v=AAA" and a != b
+    assert url_key("https://example.com/item.php?id=7&ref=x") == "url:example.com/item.php?id=7"
+
+
+def test_rfc822_dates_without_a_zone_are_utc():
+    assert rss._date("Fri, 11 Dec 2026 19:00:00 -0000").isoformat() == "2026-12-11T19:00:00+00:00"
 
 
 def test_blog_post_and_hn_story_share_a_key():
