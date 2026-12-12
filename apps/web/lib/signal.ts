@@ -121,14 +121,16 @@ export function dayKey(ms: number): string {
  */
 export function streak(days: string[], now: number): number {
   const set = new Set(days);
-  const DAY = 86400_000;
-  let t = now;
-  if (!set.has(dayKey(t))) t -= DAY;
+  const d = new Date(now);
+  const back = () => d.setDate(d.getDate() - 1);   // calendar days, so DST changes never skip a date
+  const key = () => dayKey(d.getTime());
+  if (!set.has(key())) back();
   let n = 0;
   let graceUsedAt = -Infinity;
-  for (let i = 0; i < 400; i++, t -= DAY) {
-    if (set.has(dayKey(t))) { n++; continue; }
-    if (n > 0 && i - graceUsedAt >= 7 && set.has(dayKey(t - DAY))) { graceUsedAt = i; continue; }
+  for (let i = 0; i < 400; i++, back()) {
+    if (set.has(key())) { n++; continue; }
+    const prev = new Date(d); prev.setDate(prev.getDate() - 1);
+    if (n > 0 && i - graceUsedAt >= 7 && set.has(dayKey(prev.getTime()))) { graceUsedAt = i; continue; }
     break;
   }
   return n;
@@ -139,4 +141,25 @@ export function markCaughtUp(days: string[], now: number): string[] {
   const today = dayKey(now);
   if (days.includes(today)) return days;
   return [...days, today].sort().slice(-60);
+}
+
+/** Show the post around the quote that backs its stance, with the quote highlighted. */
+export function excerpt(text: string, quote: string | null, max = 240): { before: string; hit: string; after: string } {
+  const clean = text.replace(/\s+/g, " ").trim();
+  const q = (quote ?? "").replace(/\s+/g, " ").trim();
+  const cut = () => ({ before: clean.length > max ? clean.slice(0, max - 1) + "…" : clean, hit: "", after: "" });
+  if (!q) return cut();
+  // Case-insensitive search on the original string, so positions line up with what is shown.
+  const m = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").exec(clean);
+  if (!m) return cut();
+  const at = m.index;
+  const len = m[0].length;
+  const room = Math.max(0, max - len);
+  const start = Math.max(0, at - Math.floor(room / 2));
+  const end = Math.min(clean.length, at + len + Math.ceil(room / 2));
+  return {
+    before: (start > 0 ? "…" : "") + clean.slice(start, at),
+    hit: clean.slice(at, at + len),
+    after: clean.slice(at + len, end) + (end < clean.length ? "…" : ""),
+  };
 }

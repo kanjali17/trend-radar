@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestPair, dayKey, markCaughtUp, minutesSaved, moodOf, moodScore, moodShift, overallMood, receiptLines, streak } from "./signal.ts";
+import { bestPair, dayKey, excerpt, markCaughtUp, minutesSaved, moodOf, moodScore, moodShift, overallMood, receiptLines, streak } from "./signal.ts";
 
 const m = (positive, mixed, skeptical, neutral) => ({ positive, mixed, skeptical, neutral });
 
@@ -57,4 +57,22 @@ test("streak counts back from today or yesterday and forgives one gap a week", (
   assert.equal(streak([], now), 0);
   assert.deepEqual(markCaughtUp([k(1)], now), [k(1), k(0)]);
   assert.deepEqual(markCaughtUp([k(0)], now), [k(0)]);
+});
+
+test("streak steps by calendar day across DST", () => {
+  // Nine days in a row ending just after the US spring-forward night.
+  const end = new Date(2026, 2, 9, 0, 30).getTime();
+  const days = [];
+  for (let i = 0; i < 9; i++) { const d = new Date(end); d.setDate(d.getDate() - i); days.push(dayKey(d.getTime())); }
+  assert.equal(streak(days, end), 9);
+  assert.equal(streak([dayKey(new Date(2026, 10, 1, 12).getTime())], new Date(2026, 10, 1, 23, 30).getTime()), 1);
+});
+
+test("excerpt highlights the quote and handles odd input", () => {
+  const e = excerpt("İİİİ great model, works locally", "works locally");
+  assert.equal(e.hit, "works locally");
+  const blank = excerpt("x".repeat(300), "   ");
+  assert.equal(blank.hit, "");
+  assert.equal(blank.before.length, 240);
+  assert.equal(excerpt("Fast (really) fast", "(really)").hit, "(really)");
 });

@@ -24,3 +24,7 @@ PR 19, 6 findings, all fixed with tests:
 4. Paid X profiles were rolled back with a failed topic save. They are committed right after purchase, and NUL bytes are stripped.
 5. A failed LLM rerun overwrote the day's mood with zeros. Labels fall back to the word list instead.
 6. `{"labels": 5}` crashed the run. Malformed labels are ignored.
+
+# Review: the Signal page (PR 20)
+
+6 findings, all fixed: posts were read as one 1000-row query across topics (now 25 per topic) and `captured_at` never refreshed on upsert; stale moods from topics that left the top 8 showed as "today" (cards now need a row for the latest run's day, and "prev" is the day before); the streak counted when the end section came into view without reading (now needs every card read); a stray "0" rendered under HN posts with no reasons; the streak skipped a date across DST (now steps by calendar day); quote highlighting broke on whitespace-only quotes and case-changing characters. Tall cards on short screens can now count as read.

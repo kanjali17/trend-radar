@@ -137,7 +137,7 @@ def save_topic(conn, topic_id: int, day: date, kept, labels, receipt: dict, seen
                 "credibility = excluded.credibility, reasons = excluded.reasons, "
                 "stance = coalesce(excluded.stance, signal_posts.stance), "
                 "stance_quote = coalesce(excluded.stance_quote, signal_posts.stance_quote), "
-                "likes = excluded.likes, reposts = excluded.reposts, replies = excluded.replies",
+                "likes = excluded.likes, reposts = excluded.reposts, replies = excluded.replies, captured_at = now()",
                 (topic_id, p.source, p.external_id, p.url, _clean(p.text)[:2000], p.author.handle, _clean(p.author.name), v.role,
                  v.tier, v.credibility, v.sourced, v.reasons, stance, quote, p.likes, p.reposts, p.replies, p.posted_at))
             rows.append((v.credibility, stance))

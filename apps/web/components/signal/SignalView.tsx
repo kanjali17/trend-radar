@@ -21,7 +21,7 @@ function useReadOnView(onRead: () => void) {
     const io = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) timer = setTimeout(onRead, 1200);
       else if (timer) clearTimeout(timer);
-    }, { threshold: 0.6 });
+    }, { threshold: Math.min(0.6, (window.innerHeight * 0.8) / Math.max(1, el.offsetHeight)) });
     io.observe(el);
     return () => { io.disconnect(); if (timer) clearTimeout(timer); };
   }, [onRead]);
@@ -139,10 +139,7 @@ export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun
     }
     return fns;
   }, [cards, runDay, setReadMap]);
-  const onReached = useMemo(() => () => {
-    setReached(true);
-    setDays((prev) => markCaughtUp(prev, Date.now()));
-  }, [setDays]);
+  const onReached = useMemo(() => () => setReached(true), []);
 
   const overall = overallMood(cards.map((c) => ({ mood: c.mood, kept: c.kept })));
   const mover = [...cards]
@@ -152,6 +149,11 @@ export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun
   const total = cards.length;
   const readCount = cards.filter((c) => read.has(c.topic.slug)).length;
   const streakDays = now ? streak(days, now) : 0;
+  // The day counts toward the streak only once every card was read and the reader got to the end.
+  const done = reached && total > 0 && readCount >= total;
+  useEffect(() => {
+    if (done) setDays((prev) => markCaughtUp(prev, Date.now()));
+  }, [done, setDays]);
 
   if (!total) {
     return (
@@ -212,7 +214,7 @@ export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun
         ))}
       </div>
 
-      <CaughtUp run={run} readCount={readCount} total={total} streakDays={reached ? Math.max(1, streakDays) : streakDays} onReached={onReached} />
+      <CaughtUp run={run} readCount={readCount} total={total} streakDays={streakDays} onReached={onReached} />
       <p className="mt-4 text-center text-[11px] text-faint">
         Mood is the share of credible posts that are positive, mixed, skeptical or neutral, weighted by credibility. Every post links to the original.
       </p>
