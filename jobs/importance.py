@@ -4,7 +4,7 @@ Heat measures reaction: how much louder a topic is today than its own last week.
 it comes from, what kind of event it is, how many independent sources and credible people carry it,
 and whether there is a primary source. The feed ranks by importance; heat is one input (attention).
 
-    base       = 0.20 corroboration + 0.20 discussion + 0.15 actor + 0.15 event + 0.20 attention + 0.10 substance
+    base       = 0.10 corroboration + 0.35 discussion + 0.15 actor + 0.15 event + 0.15 attention + 0.10 substance
     importance = 100 x base x freshness(event type, age), then the must-know floor
 
 Pure functions, no I/O, so every weight is unit-tested and can be backtested on stored days.
@@ -19,7 +19,9 @@ from datetime import datetime, timedelta, timezone
 from . import actors, links, score
 from .models import Item
 
-WEIGHTS = {"corroboration": 0.20, "discussion": 0.20, "actor": 0.15, "event": 0.15, "attention": 0.20,
+# Tuned on the golden-set eval (jobs/eval_golden.py): discussion by people outside the company is the
+# strongest single signal that builders care; corroboration mostly double-counts it.
+WEIGHTS = {"corroboration": 0.10, "discussion": 0.35, "actor": 0.15, "event": 0.15, "attention": 0.15,
            "substance": 0.10}
 
 # Event types, checked in this order on the topic name, one-liner and item titles. Drama involving
@@ -214,7 +216,8 @@ def _looks_like_product(name: str | None, owner: actors.Actor | None, ranked: li
     name = name or ""
     if _QUESTION.search(name) or (ranked and _QUESTION.search(ranked[0].title or "")):
         return False
-    return bool(re.search(r"\d", name)) or any(a is owner for a in actors.subjects(name))
+    product = name.replace(owner.name, "") if owner else name      # "OpenAI Residency" is not a product name
+    return bool(re.search(r"\d", name)) or any(a is owner for a in actors.subjects(product))
 
 
 def _engagement(it: Item) -> float:

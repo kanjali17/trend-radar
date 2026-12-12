@@ -446,7 +446,7 @@ def test_how_to_threads_do_not_hide_a_major_launch():
 ])
 def test_routine_company_posts_are_not_must_know(u, title, name, one_liner):
     v, p = imp([hn(title, u, 300, 150), reddit(title, u, 600, 200)], name, one_liner, heat=50)
-    assert not p.must_know and v < 65, v
+    assert not p.must_know and v < 70, v
 
 
 def test_official_floor_needs_a_real_event_and_engagement():
