@@ -159,3 +159,13 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 **Why:** the owner asked that each person has their own account and that everything is saved to Supabase. Keeping the browser copy avoids rewriting every component and keeps pages static on Vercel Hobby.
 **Sign-in methods:** the sheet asks Supabase which providers are on and shows only those, so nothing breaks before setup. GitHub first because the readers are developers. Email needs a custom SMTP sender: Supabase's built-in sender only mails the project's team members, and new free projects can't edit templates without one. Setup steps: docs/accounts.md.
 **Overrides:** the spec's "no accounts in v1" and "store follow/interests/concepts in localStorage".
+
+## 2026-12-12: For you follows importance; a match boosts a story by at most ×1.5
+
+**Choice:** For you and the morning brief order matches by importance × (1 + 0.5 × match strength), where a follow, a direct pick or a change since the last visit counts fully and weaker hints (saved, Recall label, similar tags) count less. Must-knows come first. `lib/foryou.ts`, with a property test that a story more than 1.5× as important is never placed below a match.
+**Why:** For you sorted by match type first, so a followed 30-point story sat above a 70-point launch that matched a weaker hint. The plan in importance-ranking.md says interests reorder but never lift a weak story over a strong one. The All list keeps the public order for everyone, as decided earlier today.
+
+## 2026-12-12: Recall picks stay, because Recall only chooses among stories that already cite sources
+
+**Question:** should Recall (the ReCall screen-history project) shape the feed, given every sentence must cite a source?
+**Answer:** yes, in its current form. Recall never adds content: the local helper turns history into allowlisted labels such as `python`, the reader accepts them by hand, and the labels only pick and order stories from the Radar, which already passed the two-source rule and the citation checks. A signed-in reader's accepted labels sync to their account; Recall history never leaves their Mac. If Recall ever suggested stories or wrote text of its own, it would need the same citation rule, and we would drop it instead.

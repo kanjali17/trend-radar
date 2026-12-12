@@ -7,6 +7,7 @@ import {
   savedKey,
 } from "./PersonalBrief";
 import { personalize } from "@/lib/personal";
+import { byImportance } from "@/lib/foryou";
 import { StudyDeck } from "./StudyDeck";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -99,14 +100,14 @@ export function RadarView({
   );
   const followedChanged = Object.keys(followed).length;
 
-  const personal = personalize(
+  const personal = byImportance(personalize(
     ranked,
     [...interests, ...companies, ...stack],
     recall,
     follows,
     saved,
     Object.keys(changes),
-  );
+  ));
   const reasons = new Map(personal.map((x) => [x.t.slug, x.reason]));
   const filtered = (
     chip === "For you" ? personal.map((x) => x.t) : ranked
