@@ -22,6 +22,14 @@ def test_query_quotes_phrases_dedupes_and_fits_the_limit():
     assert len(long) <= x_search.QUERY_MAX and long.startswith('(' + "x" * 100)
 
 
+def test_query_keeps_short_model_names_and_quotes_operators():
+    assert x_search.build_query("o3", ["R1"]) == "(o3) -is:retweet -is:reply lang:en"
+    q = x_search.build_query("C# 14", ["$NVDA", "lang:ja", "#AI"])
+    assert q == '("C# 14" OR "$NVDA" OR "lang:ja" OR "#AI") -is:retweet -is:reply lang:en'
+    assert x_search.build_query("", []) is None
+    assert x_search.build_query("y" * 600) is None
+
+
 def test_search_and_users_bill_per_resource_and_join():
     calls = []
 
@@ -65,6 +73,26 @@ def test_error_status_raises():
 
 def test_estimate():
     assert x_search.estimate(8, 25) == 8 * 25 * 0.005 + 8 * 25 * 0.6 * 0.010
+
+
+def test_long_posts_use_the_full_note_text():
+    payload = {"data": [{"id": "9", "author_id": "1", "text": "Short cut-off text https://t.co/x",
+                         "note_tweet": {"text": "The full long write-up " * 20,
+                                        "entities": {"urls": [{"expanded_url": "https://arxiv.org/abs/1"}]}}}]}
+    [r] = x_search.parse_posts(payload)
+    assert r["text"].startswith("The full long write-up") and r["links"] == ["https://arxiv.org/abs/1"]
+
+
+def test_hn_ranked_order_breadth_first_and_full_hrefs():
+    tree = {"children": [
+        {"id": 1, "type": "comment", "author": "a", "text": "old", "children": [
+            {"id": 11, "type": "comment", "author": "c", "text": "reply", "children": []}]},
+        {"id": 2, "type": "comment", "author": "b",
+         "text": 'see <a href="https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;2612.01234v2#section-4-evaluation">https://arxiv.org/abs/2612.01234v2#section-4-evalu...</a>',
+         "children": []}]}
+    raw = hn_voices.parse_tree(tree, rank=[2, 1])
+    assert [r["id"] for r in raw] == ["2", "1", "11"]
+    assert raw[0]["links"] == ["https://arxiv.org/abs/2612.01234v2#section-4-evaluation"]
 
 
 def test_hn_tree_two_levels_and_users():

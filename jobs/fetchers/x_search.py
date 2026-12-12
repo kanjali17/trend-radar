@@ -9,7 +9,8 @@ Endpoints: https://docs.x.com/x-api/posts/search-recent-posts, https://docs.x.co
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta
+import time
+from datetime import datetime, timedelta, timezone
 
 import httpx
 
@@ -24,15 +25,28 @@ AUTHOR_TTL = timedelta(days=30)
 FILTERS = " -is:retweet -is:reply lang:en"
 
 
-def build_query(name: str, keywords: list[str] | None = None) -> str:
-    """("Topic name" OR kw1 OR kw2 ...) plus filters, kept under the API's query length limit.
-    Multi-word terms are quoted; terms shorter than 3 chars are dropped (too noisy)."""
+def _term(t: str) -> str:
+    """Plain words stay bare; anything else is quoted so ':', '$', '#', '@' can't act as operators."""
+    return t if re.fullmatch(r"[\w.]+", t) else f'"{t}"'
+
+
+def build_query(name: str, keywords: list[str] | None = None) -> str | None:
+    """("Topic name" OR kw1 OR kw2 ...) plus filters, under the query length limit.
+    The topic name is always kept (o3, R1 are real model names); extra keywords shorter than
+    3 chars are dropped as noise. None when there is nothing to search for."""
     terms: list[str] = []
-    for t in [name, *(keywords or [])]:
+    seen: set[str] = set()
+    for i, t in enumerate([name, *(keywords or [])]):
         t = re.sub(r'["()]', "", (t or "")).strip()
-        if len(t) < 3 or t.lower() in (x.lower().strip('"') for x in terms):
+        if not t or t.lower() in seen or (i > 0 and len(t) < 3):
             continue
-        terms.append(f'"{t}"' if " " in t or "-" in t else t)
+        seen.add(t.lower())
+        terms.append(_term(t))
+    if not terms:
+        return None
+    room = QUERY_MAX - len(FILTERS) - 2
+    if len(terms[0]) > room:
+        return None
     q = ""
     for i in range(len(terms), 0, -1):
         q = "(" + " OR ".join(terms[:i]) + ")" + FILTERS
@@ -46,9 +60,11 @@ def parse_posts(payload: dict) -> list[dict]:
     out = []
     for t in payload.get("data") or []:
         m = t.get("public_metrics") or {}
-        links = [u.get("expanded_url") for u in ((t.get("entities") or {}).get("urls") or []) if u.get("expanded_url")]
+        note = t.get("note_tweet") or {}          # posts over 280 chars: full text lives here
+        ents = (note.get("entities") or t.get("entities") or {}).get("urls") or []
+        links = [u.get("expanded_url") for u in ents if u.get("expanded_url")]
         out.append({
-            "id": str(t["id"]), "author_id": str(t.get("author_id") or ""), "text": t.get("text") or "",
+            "id": str(t["id"]), "author_id": str(t.get("author_id") or ""), "text": note.get("text") or t.get("text") or "",
             "likes": m.get("like_count", 0) or 0,
             "reposts": (m.get("retweet_count", 0) or 0) + (m.get("quote_count", 0) or 0),
             "replies": m.get("reply_count", 0) or 0,
@@ -78,17 +94,24 @@ class XSearch:
         self.headers = {"Authorization": f"Bearer {bearer}"}
         self.spent = 0.0
 
-    def _get(self, url: str, params: dict) -> dict:
-        resp = self.client.get(url, headers=self.headers, params=params)
-        if resp.status_code >= 400:
-            raise RuntimeError(f"X API {resp.status_code}: {resp.text[:300]}")
-        return resp.json()
+    def _get(self, url: str, params: dict, retries: int = 3) -> dict:
+        delay = 2.0
+        for attempt in range(retries):
+            resp = self.client.get(url, headers=self.headers, params=params)
+            if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries - 1:
+                time.sleep(min(float(resp.headers.get("retry-after") or delay), 60))
+                delay *= 2
+                continue
+            if resp.status_code >= 400:
+                raise RuntimeError(f"X API {resp.status_code}: {resp.text[:300]}")
+            return resp.json()
+        raise RuntimeError("unreachable")
 
     def search(self, query: str, since: datetime, max_results: int = 25) -> list[dict]:
         payload = self._get(SEARCH, {
             "query": query, "max_results": max(10, min(100, max_results)), "sort_order": "relevancy",
-            "start_time": since.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "tweet.fields": "public_metrics,created_at,author_id,entities",
+            "start_time": since.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "tweet.fields": "public_metrics,created_at,author_id,entities,note_tweet",
         })
         posts = parse_posts(payload)
         self.spent += len(posts) * PRICE_POST
