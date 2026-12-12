@@ -8,6 +8,8 @@ const SIDE = {
 
 const SOURCE = { x: "X", hn: "Hacker News", bsky: "Bluesky" };
 
+const TONE_BORDER = { positive: "border-green/30", skeptical: "border-red/30", mixed: "border-amber/30", neutral: "border-line2" };
+
 export function VoiceQuote({ post, side, label }: { post: SignalPost | null; side: "pos" | "neg"; label?: string }) {
   const s = SIDE[side];
   if (!post) {
@@ -21,7 +23,7 @@ export function VoiceQuote({ post, side, label }: { post: SignalPost | null; sid
   const e = excerpt(post.text, post.stance_quote);
   const who = post.source === "x" ? `@${post.author_handle}` : post.author_handle;
   return (
-    <figure className={`flex flex-col rounded-[10px] border bg-card2 p-3.5 ${s.cls}`}>
+    <figure className={`flex flex-col rounded-[10px] border bg-card2 p-3.5 ${label ? TONE_BORDER[post.stance ?? "neutral"] : s.cls}`}>
       {!label && (
         <div className={`text-[11px] font-bold uppercase tracking-wider ${s.head}`}>{s.icon} {s.title}{post.stance === "mixed" ? " (mixed)" : ""}</div>
       )}

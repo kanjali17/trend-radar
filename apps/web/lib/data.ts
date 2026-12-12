@@ -220,9 +220,10 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
     related,
     breakouts: rows<{ id: number; item: { title: string | null; author: string | null } | null }>(brk, "topic breakouts")
       .map((b) => ({ id: b.id, title: b.item?.title ?? null, author: b.item?.author ?? null })),
+    // Optional: a Signal read failing must never take the trend page, brief or feed down with it.
     voices: {
-      moods: rows<MoodRow>(moodRes, "topic mood").filter((m) => m.kept > 0),
-      posts: rows<SignalPost>(postRes, "signal posts"),
+      moods: moodRes.error ? (console.error("topic mood", moodRes.error.message), []) : (moodRes.data ?? []) as MoodRow[],
+      posts: postRes.error ? (console.error("signal posts", postRes.error.message), []) : (postRes.data ?? []) as SignalPost[],
     },
   };
 }

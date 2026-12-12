@@ -28,3 +28,7 @@ PR 19, 6 findings, all fixed with tests:
 # Review: the Signal page (PR 20)
 
 6 findings, all fixed: posts were read as one 1000-row query across topics (now 25 per topic) and `captured_at` never refreshed on upsert; stale moods from topics that left the top 8 showed as "today" (cards now need a row for the latest run's day, and "prev" is the day before); the streak counted when the end section came into view without reading (now needs every card read); a stray "0" rendered under HN posts with no reasons; the streak skipped a date across DST (now steps by calendar day); quote highlighting broke on whitespace-only quotes and case-changing characters. Tall cards on short screens can now count as read.
+
+# Review: trend page voices (PR 21)
+
+5 findings, all fixed: a failing Signal query threw inside `getTopic` and could empty the trend page, `/brief` and the feed (voices are now optional and logged); mixed and neutral posts had green borders; "prev" was any earlier day, giving false "Mood flipped" pills (now the day before or nothing); an old mood showed as current (now labelled "As of <day>", and the post window is stated); the mood line was spaced by row instead of by date.
