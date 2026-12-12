@@ -1,7 +1,6 @@
 """HTTP helpers shared by fetchers: retries, a polite User-Agent, raw dumps."""
 from __future__ import annotations
 
-import json
 import logging
 import re
 import time
@@ -69,10 +68,6 @@ def get(client: httpx.Client, url: str, *, params=None, settings: Settings | Non
             (out / safe).write_bytes(resp.content)
         return resp
     raise RuntimeError("unreachable")
-
-
-def dump_json(obj) -> str:
-    return json.dumps(obj, default=str)
 
 
 def strip_html(text: str) -> str:
