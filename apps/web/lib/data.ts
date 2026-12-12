@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
 import {
-  citedText, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
+  normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
 } from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 import type { MoodRow, SignalPost } from "./signal";
@@ -244,59 +244,6 @@ export async function getBreakout(id: number): Promise<BreakoutDetail | null> {
     sources,
     topic: row<NonNullable<BreakoutDetail["topic"]>>(topicRes, "breakout topic"),
   };
-}
-
-export interface Review {
-  id: number;
-  verdict_then: string | null;
-  outcome_now: "stuck" | "faded" | "too_early" | "held" | "overstated";
-  evidence: string | null;
-  evidence_url: string | null;
-  reviewed_at: string;
-  topic: { slug: string; name: string } | null;
-  breakout: { id: number; claim_summary: string | null; claim_summary_source_ids?: number[] | null } | null;
-}
-
-export async function getScorecard(): Promise<{ configured: boolean; error?: boolean; reviews: Review[]; firstRun: string | null }> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("scorecard");
-  const supa = db();
-  if (!supa) return { configured: false, reviews: [], firstRun: null };
-  const [rev, first] = await Promise.all([
-    supa.from("verdict_reviews")
-      .select("id,verdict_then,outcome_now,evidence,evidence_url,reviewed_at,topic:topics(slug,name)," +
-        "breakout:breakouts(id,claim_summary,claim_summary_source_ids)")
-      .gte("reviewed_at", daysAgo(35)).order("reviewed_at", { ascending: false }),
-    supa.from("job_runs").select("started_at").eq("job", "trends").order("started_at").limit(1),
-  ]);
-  try {
-    return {
-      configured: true,
-      reviews: await withCitedClaims(supa, rows<Review>(rev, "verdict_reviews")),
-      firstRun: rows<{ started_at: string | null }>(first, "first job run")[0]?.started_at ?? null,
-    };
-  } catch (err) {
-    // Not thrown: /scorecard is prerendered, and a DB blip at build time must not fail the deploy.
-    console.error("getScorecard failed", err);
-    cacheLife("seconds"); // shortest cacheLife wins: an outage is not cached for hours
-    return { configured: true, error: true, reviews: [], firstRun: null };
-  }
-}
-
-/** Null out breakout claim summaries whose source ids are missing or not stored for that breakout. */
-async function withCitedClaims(supa: NonNullable<ReturnType<typeof db>>, reviews: Review[]): Promise<Review[]> {
-  const ids = [...new Set(reviews.flatMap((r) => (r.breakout ? [r.breakout.id] : [])))];
-  if (!ids.length) return reviews;
-  const srcs = rows<Pick<Source, "id" | "breakout_id">>(
-    await supa.from("sources").select("id,breakout_id").in("breakout_id", ids).order("id"), "scorecard breakout sources");
-  const srcBy = groupBy(srcs, (s) => s.breakout_id);
-  return reviews.map((r) => {
-    if (!r.breakout) return r;
-    const num = numberInOrder(srcBy.get(r.breakout.id) ?? []);
-    const { text, ids: cited } = citedText(r.breakout.claim_summary, r.breakout.claim_summary_source_ids, num);
-    return { ...r, breakout: { ...r.breakout, claim_summary: text, claim_summary_source_ids: cited } };
-  });
 }
 
 export async function getLastUpdated(): Promise<string | null> {

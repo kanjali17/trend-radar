@@ -29,11 +29,6 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
   const area = topic.category ?? "General";
   const glossary = ex?.glossary ?? [];
   const verdict = s.legit.length ? ex?.legit_verdict ?? "too_early" : "too_early";
-  const bulls = s.takes.filter((t) => t.side === "bull");
-  const bears = s.takes.filter((t) => t.side === "bear");
-  const xPosts = ordered.filter((o) => o.kind === "x_post" || o.kind === "post");
-  const authors = new Map<string, number>();
-  for (const p of xPosts) if (p.author) authors.set(p.author, (authors.get(p.author) ?? 0) + 1);
   const why = whyOf(topic);
 
   return (
@@ -110,43 +105,6 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <BuildersThink moods={d.voices.moods} posts={d.voices.posts} />
       </Section>
 
-      {s.takes.length > 0 && (
-        <Section title="Key takes">
-          <div className="grid gap-3 md:grid-cols-2">
-            {[["Bullish", bulls, "text-green"], ["Skeptical", bears, "text-amber"]].map(([label, list, cls]) => (
-              <div key={label as string}>
-                <div className={`mb-2 text-xs font-bold ${cls}`}>{label as string}</div>
-                <div className="flex flex-col gap-2">
-                  {(list as typeof bulls).map((t, i) => {
-                    const src = ordered.find((o) => o.id === t.source_id)!;
-                    return (
-                      <div key={i} className="card p-3 text-[13px]">
-                        <p className="text-ink2">“{t.text}”<Chips ids={[t.source_id]} num={num} /></p>
-                        <div className="mt-2 flex items-center gap-2 text-[11.5px] text-muted">
-                          <span className="font-semibold text-ink">{t.author}</span>{t.role && <span>· {t.role}</span>}
-                          <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-auto text-[#8fb2ff]">Open post ↗</a>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {(list as typeof bulls).length === 0 && <p className="text-xs text-muted">None found.</p>}
-                </div>
-              </div>
-            ))}
-          </div>
-          {authors.size > 0 && (
-            <div className="mt-4">
-              <div className="mb-1.5 text-[11px] font-semibold text-faint">Who&apos;s talking</div>
-              <div className="flex h-2 overflow-hidden rounded-full bg-line">
-                <div className="bg-green" style={{ width: `${(bulls.length / Math.max(1, s.takes.length)) * 100}%` }} />
-                <div className="bg-amber" style={{ width: `${(bears.length / Math.max(1, s.takes.length)) * 100}%` }} />
-              </div>
-              <div className="mt-1.5 text-[11px] text-muted">{bulls.length} bullish · {bears.length} skeptical · {authors.size} {authors.size === 1 ? "person" : "people"}</div>
-            </div>
-          )}
-        </Section>
-      )}
-
       <Section title="Sources" id="sources">
         {ordered.length === 0 ? <p className="text-sm text-muted">Sources are attached when the explainer is generated.</p> : GROUPS.map((g) => {
           const list = ordered.filter((o) => o.kind === g.kind);
@@ -172,7 +130,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         })}
       </Section>
 
-      {s.timeline.length > 0 && (
+      {s.timeline.length > 1 && (
         <Section title="Timeline">
           <ol className="relative ml-2 border-l border-line2 pl-5">
             {s.timeline.map((e, i) => {

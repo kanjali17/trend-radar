@@ -98,3 +98,8 @@ autocommit connection, and `can_spend` re-reads month-to-date spend before every
 concurrency groups each read spend once at start, and a run killed by its Actions timeout never wrote its spend.
 With the ledger, TLC finds no state where spend passes the cap by more than one call per running job, plus one call per run killed after the provider billed it but before `record()` ran (in the old design a killed run lost its whole spend).
 **Trade-off:** one extra database connection per job, and a small query before each paid call.
+
+## 2026-12-12: Cut what a tech learner doesn't need
+
+**Choice:** remove the Scorecard page, the Brief page, the trend page's "Key takes" and "Who's talking" bar, the onboarding tour, and the Timeline when it has a single event. Keep the Radar, Signal, trend pages (What is it, Explain like I'm new, glossary, Should I care, Is it real, What builders think, Sources), the breakout rail and page, My concepts, follow, search, interests and the RSS feed.
+**Why:** the owner asked for a sweep from the point of view of someone into tech who wants to learn, cutting anything not clearly useful. The Scorecard grades our own verdicts and stays empty until 30 days of data exist. The Brief repeats the Radar. Key takes repeat "What builders think" with fewer posts. The tour explained two badges that already explain themselves. A one-event timeline says nothing the header doesn't. This overrides the spec's Scorecard (Phase 5) and the Brief; the weekly scorecard job keeps logging verdicts, so the page can return once there is history worth showing.

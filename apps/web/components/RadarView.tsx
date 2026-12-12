@@ -145,8 +145,8 @@ function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow
         <Why why={t.why} className="mt-2 text-[12.5px] text-grey" />
       </div>
       <div className="flex flex-col items-start gap-2">
-        <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} /></span>
-        <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
+        <VerdictBadge v={t.legit} />
+        <ActionChip a={t.action} />
       </div>
     </Link>
   );
@@ -171,13 +171,13 @@ function TrendRow({ t, i, rank, change, follow }: {
           <div className="mt-1 line-clamp-2 text-[12.5px] text-muted md:truncate">{t.one_liner}</div>
           <Why why={t.why} className="mt-1" />
           <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
-            <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} small /></span>
-            <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
+            <VerdictBadge v={t.legit} small />
+            <ActionChip a={t.action} />
           </div>
         </div>
         <div className="hidden w-[100px] flex-col items-start gap-1.5 md:flex">
-          <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} small /></span>
-          <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
+          <VerdictBadge v={t.legit} small />
+          <ActionChip a={t.action} />
         </div>
       </Link>
       {t.topTake && (
