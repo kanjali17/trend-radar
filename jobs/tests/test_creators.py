@@ -133,3 +133,36 @@ def test_fetch_records_spend_and_respects_the_budget():
     xs2 = FakeXS(xs.posts, xs._users)
     assert creators.fetch(xs2, broke, NOW, ("karpathy",), None, None, FakeConn()) == []
     assert xs2.searches == 0
+
+
+def test_window_matches_the_rotation():
+    assert creators.window(2, 3) == timedelta(hours=18)
+    assert creators.window(1, 3) == timedelta(hours=10)
+    assert creators.window(3, 1) == timedelta(hours=74)
+    assert creators.window(50, 1) == timedelta(hours=167)       # recent search only reaches back 7 days
+
+
+def test_a_roundup_post_links_nothing_and_promo_links_are_ignored():
+    roundup = mk("x", "1", "Today in AI", author="rowancheung",
+                 body="Today in AI\nhttps://openai.com/index/new-model\nhttps://github.com/acme/agentkit")
+    assert keys_for(roundup) == set()
+    promo = mk("x", "2", "Big launch today", author="rowancheung",
+               body="Big launch today\nhttps://openai.com/index/new-model\nhttps://www.therundown.ai/subscribe?utm_source=x")
+    assert keys_for(promo) == {"url:openai.com/index/new-model"}
+
+
+def test_no_key_ends_up_in_two_topics_after_a_roundup():
+    from jobs.cluster import ExistingTopic, NewItem, cluster
+    import numpy as np
+    roundup = mk("x", "1", "Today in AI", body="x\nhttps://openai.com/index/new-model\nhttps://github.com/acme/agentkit")
+    hn = mk("hn", "2", "AgentKit", body="https://github.com/acme/agentkit")
+    v1, v2 = np.eye(384)[0], np.eye(384)[1]
+    topics = [ExistingTopic(1, v1, {"url:openai.com/index/new-model"}), ExistingTopic(2, v2, {"gh:acme/agentkit"})]
+    out = cluster([NewItem(10, v1 * 0 + np.eye(384)[2], keys_for(roundup)), NewItem(11, v2, keys_for(hn))], topics, 0.7)
+    assert out.assignments.get(11) == 2 and out.assignments.get(10) != 1
+
+
+def test_social_posts_on_two_networks_are_still_one_source():
+    a = mk("x", "1", "New model", author="karpathy")
+    b = mk("bsky", "2", "New model")
+    assert score.source_families([a, b]) == 1

@@ -72,6 +72,8 @@ def source_family(item: Item) -> str:
     host), and so are two HN threads on articles from two different sites. Company posts (rss) stay one family whatever the feed."""
     if item.kind in PAPER_KINDS:
         return "papers"
+    if item.source in ("x", "bsky"):
+        return "social"            # posts on any network are one source: chatter alone never shows a topic
     if item.source == "news":
         return f"news:{_outlet_host(item)}"
     if item.source == "hn":

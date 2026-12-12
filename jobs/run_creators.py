@@ -52,7 +52,8 @@ def main() -> int:
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
                     run_cap=creators.worst_case(creators.posts_per_run()), ledger=open_ledger(run_id, now))
     try:
-        items = creators.fetch(x_search.XSearch(bearer), budget, now, group, cached_authors, save_authors, store.conn)
+        items = creators.fetch(x_search.XSearch(bearer), budget, now, group, cached_authors, save_authors, store.conn,
+                               since=creators.window(len(gs), len(hours)))
         stored = store.upsert_items(items, now)
     except Exception as exc:
         store.finish_job(run_id, False, 0, repr(exc)[:2000], budget.spent)

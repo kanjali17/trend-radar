@@ -81,7 +81,6 @@ CREATORS: dict[str, str] = {
 }
 CREATOR_BY_HANDLE = {h.lower(): h for h in CREATORS}
 MIN_FOLLOWERS = 20_000          # every listed account has far more; a wrong or squatted handle won't
-WINDOW = timedelta(hours=26)    # each group is searched once a day; overlap rather than gap
 DEFAULT_HOURS = "1,9,17"        # UTC; one group per run, in order
 
 
@@ -136,6 +135,12 @@ def group_for(now: datetime, slot: int, n_groups: int, n_slots: int) -> int:
     return (day * n_slots + slot) % n_groups
 
 
+def window(n_groups: int, n_slots: int) -> timedelta:
+    """How far back a search looks: the usual time since this group's last turn, plus 2 hours of
+    overlap. Looking further back would buy posts an earlier search already paid for."""
+    return timedelta(hours=min(24 * 7 - 1, -(-24 * n_groups // max(1, n_slots)) + 2))
+
+
 def worst_case(n_posts: int) -> float:
     return n_posts * (x_search.PRICE_POST + x_search.PRICE_USER)
 
@@ -171,13 +176,13 @@ def to_items(raw: list[dict], authors: dict[str, Author]) -> list[Item]:
 
 
 def fetch(xs: x_search.XSearch, budget: Budget, now: datetime, group: tuple[str, ...],
-          cached_authors, save_authors, conn) -> list[Item]:
+          cached_authors, save_authors, conn, since: timedelta = timedelta(hours=26)) -> list[Item]:
     """One search over one group, then profiles for authors not cached. Spend goes through `budget`."""
     n = posts_per_run()
     if not budget.can_spend(worst_case(n)):
         log.warning("creators: over budget; skipping")
         return []
-    raw = xs.search(build_query(group), now - WINDOW, n)
+    raw = xs.search(build_query(group), now - since, n)
     budget.record("x_creators_search", xs.take_unrecorded())
     ids = sorted({r["author_id"] for r in raw if r["author_id"]})
     authors = cached_authors(conn, "x", ids, now)
