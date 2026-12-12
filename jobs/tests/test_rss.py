@@ -143,3 +143,18 @@ def test_sitemap_fetch_reads_only_recent_pages(monkeypatch):
     items = rss.fetch_rss(Settings())
     assert fetched == ["map", "https://www.anthropic.com/news/claude-fable-5-2"]   # old post never fetched
     assert [i.title for i in items] == ["Introducing Claude Fable 5.2"]
+
+
+def test_meta_values_keep_apostrophes_and_inner_quotes():
+    page = """<meta property="og:title" content="Anthropic's new model"/>
+<meta content='The "Fable" launch' name='description'/>"""
+    it = rss.parse_page(page, "u", "Anthropic", NOW)
+    assert (it.title, it.body) == ("Anthropic's new model", 'The "Fable" launch')
+    assert rss.parse_page("<title>Claude Fable 5.2 – Anthropic</title>", "u", "Anthropic", NOW).title == "Claude Fable 5.2"
+
+
+def test_sitemap_index_lists_children():
+    index = b"""<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<sitemap><loc>https://x.example/sitemap-news.xml</loc></sitemap></sitemapindex>"""
+    assert rss.child_sitemaps(index) == ["https://x.example/sitemap-news.xml"]
+    assert rss.parse_sitemap(index, "https://x.example/news/") == []

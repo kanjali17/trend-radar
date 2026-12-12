@@ -25,6 +25,10 @@ def test_hn_tech_filter():
     assert hn.is_tech("Show HN: my Rust CLI", "")
     assert hn.is_tech("Something", "https://github.com/a/b")
     assert not hn.is_tech("A history of medieval bread", "https://example.com")
+    assert hn.is_tech("Anthropic and Apple sign a cloud deal", "") and hn.is_tech("Meta cuts 5% of staff", "")
+    for title in ("Arm wrestling champion retires", "Meta-analysis of coffee and sleep",
+                  "Replacing the windows in my 1920s house", "Cloud seeding in Utah"):
+        assert not hn.is_tech(title, ""), title
 
 
 def test_reddit_skips_stickies_and_keeps_outbound_link():

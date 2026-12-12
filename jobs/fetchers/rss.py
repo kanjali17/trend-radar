@@ -72,13 +72,24 @@ def _item(site: str, link: str, title: str, summary: str, author: str, posted) -
 
 SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
 MAX_PAGES_PER_SITE = 8
-_META = re.compile(r'<meta\s+[^>]*?(?:property|name)=["\']([\w:]+)["\'][^>]*?content=["\']([^"\']*)["\']', re.I)
-_META_REV = re.compile(r'<meta\s+[^>]*?content=["\']([^"\']*)["\'][^>]*?(?:property|name)=["\']([\w:]+)["\']', re.I)
+MAX_CHILD_SITEMAPS = 5
+# A <meta> tag, reading quoted values whole (they may hold ">" or the other quote: "Anthropic's").
+_META_TAG = re.compile(r"""<meta\b(?:[^>"']|"[^"]*"|'[^']*')*>""", re.I)
+_ATTR = re.compile(r"""([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
 _TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
 
 
+def child_sitemaps(xml_text: str | bytes) -> list[str]:
+    """A sitemap index lists other sitemaps instead of pages."""
+    root = ET.fromstring(xml_text)
+    return [(s.findtext(f"{SITEMAP}loc") or "").strip() for s in root.iter(f"{SITEMAP}sitemap")]
+
+
 def parse_sitemap(xml_text: str | bytes, prefix: str) -> list[tuple[str, object]]:
-    """(url, lastmod) for sitemap entries under `prefix`, e.g. https://www.anthropic.com/news/."""
+    """(url, lastmod) for sitemap entries under `prefix`, e.g. https://www.anthropic.com/news/.
+
+    Entries with no lastmod are kept with None; the caller can't tell their age, so it skips them.
+    """
     root = ET.fromstring(xml_text)
     out = []
     for u in root.iter(f"{SITEMAP}url"):
@@ -92,11 +103,15 @@ def parse_page(html_text: str, url: str, site: str, lastmod) -> Item | None:
     """A news page with no feed: title, description and publish date from its meta tags."""
     import html as _html
 
-    meta = {k.lower(): v for k, v in _META.findall(html_text)}
-    meta.update({k.lower(): v for v, k in _META_REV.findall(html_text) if k.lower() not in meta})
+    meta = {}
+    for tag in _META_TAG.findall(html_text):
+        attrs = {k.lower(): dq or sq for k, dq, sq in _ATTR.findall(tag)}
+        key = (attrs.get("property") or attrs.get("name") or "").lower()
+        if key and "content" in attrs:
+            meta.setdefault(key, attrs["content"])
     title = meta.get("og:title") or (m.group(1) if (m := _TITLE.search(html_text)) else "")
     title = " ".join(_html.unescape(title).split()).translate(_HYPHENS)
-    title = re.sub(r"\s+[|\\-]\s+" + re.escape(site) + r"$", "", title, flags=re.I)
+    title = re.sub(r"\s+[|\\\-–—]\s+" + re.escape(site) + r"$", "", title, flags=re.I)
     if not title:
         return None
     desc = _html.unescape(meta.get("og:description") or meta.get("description") or "")
@@ -106,7 +121,10 @@ def parse_page(html_text: str, url: str, site: str, lastmod) -> Item | None:
 
 def _fetch_sitemap(client, settings: Settings, site: str, url: str, prefix: str, cutoff) -> list[Item]:
     resp = get(client, url, settings=settings, dump_name=f"sitemap_{site}.xml")
-    recent = sorted(((loc, lm) for loc, lm in parse_sitemap(resp.content, prefix) if lm and lm >= cutoff),
+    entries = parse_sitemap(resp.content, prefix)
+    for child in child_sitemaps(resp.content)[:MAX_CHILD_SITEMAPS]:
+        entries += parse_sitemap(get(client, child, settings=settings).content, prefix)
+    recent = sorted(((loc, lm) for loc, lm in entries if lm and lm >= cutoff),
                     key=lambda e: e[1], reverse=True)[:MAX_PAGES_PER_SITE]
     items = []
     for loc, lastmod in recent:

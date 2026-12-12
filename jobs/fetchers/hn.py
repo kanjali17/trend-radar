@@ -22,10 +22,11 @@ _TECH = re.compile(
     r"python|rust|typescript|javascript|compiler|kernel|database|postgres|sqlite|"
     r"show hn|launch hn|api|sdk|framework|library|cli|github|copilot|cursor|coding|"
     # the tech industry: big companies, platforms, chips, security, startups
-    r"apple|google|alphabet|microsoft|meta|facebook|amazon|aws|azure|nvidia|amd|intel|tsmc|arm|"
-    r"samsung|qualcomm|tesla|xai|mistral|perplexity|cohere|ibm|oracle|salesforce|"
-    r"iphone|ipad|macos|ios|android|windows|linux|chrome|firefox|browser|cloud|semiconductors?|"
-    r"software|startups?|y combinator|yc|vc|security|vulnerabilit\w*|cve|breach|exploit|malware|"
+    # (words with a common non-tech meaning, like "windows", "cloud" or "arm", are left out)
+    r"apple|google|alphabet|microsoft|meta(?!-)|facebook|aws|azure|nvidia|amd|tsmc|"
+    r"samsung|qualcomm|xai|mistral|perplexity|cohere|ibm|oracle|salesforce|"
+    r"iphone|ipad|macos|ios|android|linux|firefox|browsers?|semiconductors?|"
+    r"software|startups?|y combinator|vulnerabilit\w*|cve|malware|ransomware|"
     r"open ?ai|chatgpt|codex|gpu|datacenters?|data centers?|antitrust|ftc|eu ai act)\b",
     re.I,
 )
