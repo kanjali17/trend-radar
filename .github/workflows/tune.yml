@@ -29,7 +29,7 @@ jobs:
           path: ~/.cache/fastembed
           key: fastembed-minilm-l6-v2
       - run: pip install -r jobs/requirements.txt
-      - run: python scripts/tune_cluster.py --thresholds "${{ inputs.thresholds }}" --out tune.md --model-cache ~/.cache/fastembed
+      - run: python scripts/pair_sims.py
       - name: Publish to the dry-run-output branch
         if: always()
         run: |
