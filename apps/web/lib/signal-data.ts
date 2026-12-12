@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
-import { getRadar } from "./data";
+import { getRadar, SIGNAL_POST_COLS as POST_COLS } from "./data";
 import { bestPair, type Mood, type MoodRow, type SignalPost, type SignalRun } from "./signal";
 import type { TopicCard } from "./types";
 
@@ -26,8 +26,6 @@ export interface SignalData {
   run: SignalRun | null;
 }
 
-const POST_COLS =
-  "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
 
 function daysAgo(n: number) {
   return new Date(Date.now() - n * 86400_000).toISOString().slice(0, 10);
