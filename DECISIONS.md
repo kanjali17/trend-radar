@@ -121,3 +121,8 @@ The golden-set recheck found big press stories, such as Jensen Huang's second da
 
 **Choice:** a security story whose subject is a tier-1 company and whose text says the flaw is under active attack ("actively exploited", "in the wild", "mass exploitation", "zero-day") scores at least 45 for 48 hours. "Windows" followed by vulnerability, flaw, zero-day, exploit, bug, patch or security now counts as Microsoft.
 **Why:** after the per-outlet source change, the golden recheck showed the critical Windows mass-exploitation story visible but ranked 51st of 98: one Ars article and an 18-point HN thread, so attention and discussion were near zero. Anyone running Windows servers needs it that day. With the floor it ranks 7th; the golden eval and all invariant tests still pass, and a plain Windows bug or an unknown product's zero-day gets no floor.
+
+## 2026-12-12: HN threads count once per site they link
+
+The golden-set recheck after PR 45 still found stories carried only by HN, such as the TRACE Act (five threads about articles on different sites) and IBM's HashiCorp incident (three threads). Every HN thread shared the one `hn` source, so they stayed hidden. An HN link post now counts as `hn:<linked site>`, the same publisher rule that news outlets follow: two threads about articles on two different sites are two sources, a resubmission of the same site is one, and text posts (Ask HN, Show HN) share one. An HN thread plus the article it links still counts as two, as before. Grouping was also checked: MiniLM puts Jensen Huang's Congress stories from TechCrunch and Wired at 0.57 cosine, below the stories about his salary (0.84 between outlets), so lowering the 0.70 threshold would merge different Huang stories; the threshold stays.
+
