@@ -3,6 +3,10 @@ import Link from "next/link";
 import { Shell } from "@/components/Shell";
 import { PanelSkeleton } from "@/components/Skeletons";
 import { TrendLoader } from "@/components/loaders";
+import { topicSlugs } from "@/lib/static-params";
+
+/** Prerender the pages people open most; see lib/static-params.ts. */
+export const generateStaticParams = topicSlugs;
 
 export default function Page({ params }: PageProps<"/t/[slug]">) {
   return (

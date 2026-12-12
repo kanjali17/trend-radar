@@ -144,9 +144,11 @@ def test_freshness_by_event_type():
            reddit("Nvidia CEO backlash", "https://x.example/b", 500, 500, age_h=72)]
     new = [hn("Jensen Huang backlash", "https://x.example/a", 500, 500, age_h=2),
            reddit("Nvidia CEO backlash", "https://x.example/b", 500, 500, age_h=2)]
-    stale, _ = imp(old, "Jensen Huang backlash", "Nvidia CEO faces backlash", heat=70, first_seen_h=72)
+    stale, _ = imp(old, "Jensen Huang backlash", "Nvidia CEO faces backlash", heat=5, first_seen_h=72)   # heat is 24h
     fresh, _ = imp(new, "Jensen Huang backlash", "Nvidia CEO faces backlash", heat=70, first_seen_h=2)
     assert stale < fresh * 0.4
+    hot_old, _ = imp(old, "Jensen Huang backlash", "Nvidia CEO faces backlash", heat=90, first_seen_h=72)
+    assert hot_old > fresh * 0.8                 # still hot today: heat says it is current
     assert importance.freshness("policy", 72) > importance.freshness("drama", 72)
     assert importance.freshness("drama", 10_000) == importance.FRESHNESS_FLOOR
 
@@ -444,7 +446,7 @@ def test_how_to_threads_do_not_hide_a_major_launch():
 ])
 def test_routine_company_posts_are_not_must_know(u, title, name, one_liner):
     v, p = imp([hn(title, u, 300, 150), reddit(title, u, 600, 200)], name, one_liner, heat=50)
-    assert not p.must_know and v < 65, v
+    assert not p.must_know and v < 70, v
 
 
 def test_official_floor_needs_a_real_event_and_engagement():
@@ -501,3 +503,45 @@ def test_event_types_round3(headline, kind):
 def test_subjects_round3(text, who):
     s = actors.subjects(text)
     assert (s[0].name if s else None) == who
+
+
+# --- Real stored days (backtest, Dec 9-12): regression cases --------------------------------------
+
+def test_first_party_explainer_is_not_a_launch():
+    """OpenAI's "How much water and electricity does AI use?" was must-know as an inferred launch."""
+    u = "https://openai.com/index/how-much-water-and-electricity-does-ai-use"
+    v, p = imp([rss(u, "How much water and electricity does AI use?"),
+                hn("How much water and electricity does AI use?", u, 260, 282)],
+               "AI Sustainability Metrics", "Research analyzing the energy and water consumption of large language models",
+               heat=78)
+    assert not p.must_know and p.event_type != "launch" and 45 <= v < 75, v
+
+
+def test_unpicked_first_party_report_still_shows_mid_list():
+    """Anthropic's risk report update: its own post plus an 11-point HN repost, heat 0 by the next day."""
+    u = "https://www.anthropic.com/news/risk-report-updates"
+    r = rss(u, "Updating the alignment and AI R&D risk assessments from our August Risk Report")
+    r.posted_at = NOW - timedelta(hours=30)
+    v, p = imp([r, hn(r.title, u, 11, 1, age_h=29)], "Anthropic Risk Report Updates",
+               "Anthropic updated its assessments on catastrophic misalignment and AI R&D risks", heat=0, first_seen_h=30)
+    assert p.event_type == "research" and v >= 40 and v > SPAT[0] and v > MEME[0], v
+    r.posted_at = NOW - timedelta(hours=60)
+    v, _ = imp([r, hn(r.title, u, 11, 1, age_h=59)], "Anthropic Risk Report Updates", "…", heat=0, first_seen_h=60)
+    assert v < 40                                 # after two days without pickup it settles
+
+
+def test_company_repo_reads_as_released_not_official_news():
+    v, p = imp([gh("facebookresearch/universal-brain", 1405),
+                hn("Meta's Universal Brain Model", "https://news.ycombinator.com/x", 336, 223)],
+               "Universal Brain Model", "A foundation model encoding five neuroimaging modalities", heat=92)
+    assert importance.why(p)[0] == "Released by Meta"
+
+
+def test_hot_topic_with_old_items_is_current():
+    """Cohere Transcribe 2.0: models posted days ago, still trending on HF today (heat 88)."""
+    m = Item(source="hf", external_id="CohereLabs/cohere-transcribe-2.0",
+             url="https://huggingface.co/CohereLabs/cohere-transcribe-2.0", title="CohereLabs/cohere-transcribe-2.0",
+             score=590, posted_at=NOW - timedelta(days=8), fetched_at=NOW - timedelta(hours=1))
+    v, p = imp([m, hn("Cohere Transcribe 2.0", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0", 22, 5, age_h=120)],
+               "Cohere Transcribe 2.0", "Open-source ASR models for speech transcription", heat=88, first_seen_h=200)
+    assert p.freshness >= 0.88

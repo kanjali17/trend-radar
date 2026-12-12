@@ -57,6 +57,10 @@ class ChatLLM:
                 self._last = time.monotonic()
                 resp = self.client.post(f"{self.base_url}/chat/completions", json=body,
                                         headers={"Authorization": f"Bearer {self.api_key}"})
+                if resp.status_code == 429 and "PerDay" in resp.text:
+                    # A daily quota won't come back in a minute: go straight to the fallback model.
+                    log.warning("LLM daily quota used up on %s", model)
+                    break
                 if resp.status_code == 429 or resp.status_code >= 500:
                     delay = 15 * (attempt + 1)
                     # The body says whether a 429 is a per-minute limit, a daily quota or overload.
