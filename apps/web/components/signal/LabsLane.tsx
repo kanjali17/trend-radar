@@ -43,7 +43,6 @@ export function LabsLane({ posts }: { posts: LabPost[] }) {
       </div>
       {mine.length > 0 && <p className="mt-1 text-[11px] text-faint">Saved on this device. Tap a company again to drop it.</p>}
 
-      {list.length ? (
         <ul className="mt-3 divide-y divide-line">
           {shown.map((p) => (
             <li key={p.external_id} className="py-3">
@@ -67,9 +66,6 @@ export function LabsLane({ posts }: { posts: LabPost[] }) {
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="mt-3 text-[13px] text-muted">Nothing from your companies in the last two days.</p>
-      )}
       {list.length > SHOWN && (
         <button type="button" onClick={() => setAll((v) => !v)} className="mt-1 text-[13px] font-semibold text-[#8fb2ff] hover:text-white">
           {all ? "Show fewer" : `Show all ${list.length}`}

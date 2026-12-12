@@ -108,12 +108,15 @@ export async function getLabs(): Promise<LabPost[]> {
   cacheTag("radar");
   const supa = db();
   if (!supa) return [];
-  const { data, error } = await supa.from("lab_posts").select(LAB_COLS)
-    .gte("posted_at", daysAgo(2)).order("posted_at", { ascending: false }).limit(80);
-  if (error) {
-    console.error("getLabs failed", error.message);
+  try {
+    const since = new Date(Date.now() - 48 * 3600_000).toISOString();
+    const { data, error } = await supa.from("lab_posts").select(LAB_COLS)
+      .gte("posted_at", since).order("posted_at", { ascending: false }).limit(80);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as LabPost[];
+  } catch (err) {
+    console.error("getLabs failed", err);         // the lane is optional: never take the Signal page down
     cacheLife("seconds");
     return [];
   }
-  return (data ?? []) as LabPost[];
 }

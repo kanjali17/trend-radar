@@ -38,7 +38,14 @@ LAB_ACCOUNTS: dict[str, str] = {
     "github": "GitHub",
 }
 COMPANY_BY_HANDLE = {h.lower(): c for h, c in LAB_ACCOUNTS.items()}
+# Two searches so busy platform accounts (AWS, Microsoft, GitHub...) can't fill every slot and push an
+# Anthropic or OpenAI post out. Same total cap; X bills per post, so the split costs nothing extra.
+AI_LABS = ("AnthropicAI", "OpenAI", "OpenAIDevs", "GoogleDeepMind", "AIatMeta", "xai", "MistralAI",
+           "deepseek_ai", "Alibaba_Qwen", "huggingface")
+PLATFORMS = tuple(h for h in LAB_ACCOUNTS if h not in AI_LABS)
 LAB_MAX = 40
+PER_QUERY = LAB_MAX // 2
+WINDOW = timedelta(hours=26)        # daily cron, but Actions often starts late: overlap rather than gap
 MIN_CHARS = 40
 
 
@@ -85,7 +92,9 @@ def run(conn, xs: x_search.XSearch, budget: Budget, now: datetime, cached_author
     if not budget.can_spend(worst_case()):
         log.warning("labs: over budget; skipping")
         return 0
-    raw = xs.search(build_lab_query(), now - timedelta(days=1), LAB_MAX)
+    raw = []
+    for group in (AI_LABS, PLATFORMS):
+        raw += xs.search(build_lab_query(group), now - WINDOW, PER_QUERY)
     ids = sorted({r["author_id"] for r in raw if r["author_id"]})
     authors = cached_authors(conn, "x", ids, now)
     missing = [i for i in ids if i not in authors]
