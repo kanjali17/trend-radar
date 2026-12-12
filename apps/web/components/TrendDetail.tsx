@@ -2,15 +2,12 @@ import Link from "next/link";
 import { ActionChip, VerdictBadge } from "./ui";
 import { Chips, GlossaryList, WhatIsIt } from "./Cite";
 import { AffectsBadge, FollowButton } from "./Follow";
-import { HeatChart } from "./HeatChart";
 import { GROUPS, numberSources, sourced } from "@/lib/citations";
-import { fmtDate, heatColor, hostOf } from "@/lib/format";
+import { fmtDate, hostOf } from "@/lib/format";
+import { whyOf } from "@/lib/radar";
 import type { TopicDetail } from "@/lib/data";
 import { BuildersThink } from "./signal/BuildersThink";
 
-const STATUS: Record<string, string> = {
-  rising: "bg-orange/15 text-orange", peaking: "bg-blue/15 text-blue", fading: "bg-grey/15 text-grey",
-};
 const ICON: Record<string, [string, string]> = {
   ok: ["✓", "bg-green/15 text-green"], warn: ["!", "bg-amber/15 text-amber"], false: ["✕", "bg-red/15 text-red"],
 };
@@ -32,37 +29,24 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
   const area = topic.category ?? "General";
   const glossary = ex?.glossary ?? [];
   const verdict = s.legit.length ? ex?.legit_verdict ?? "too_early" : "too_early";
-  const bulls = s.takes.filter((t) => t.side === "bull");
-  const bears = s.takes.filter((t) => t.side === "bear");
-  const xPosts = ordered.filter((o) => o.kind === "x_post" || o.kind === "post");
-  const authors = new Map<string, number>();
-  for (const p of xPosts) if (p.author) authors.set(p.author, (authors.get(p.author) ?? 0) + 1);
-  const events = s.timeline.map((e) => {
-    const src = ordered.find((o) => o.id === e.source_id)!;
-    return { t: e.date, label: e.event, url: src.url };
-  });
+  const why = whyOf(topic);
 
   return (
     <article className="fade-in">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {topic.category && <span className="rounded-full bg-card2 px-2.5 py-1 font-semibold text-ink2">{topic.category}</span>}
-        {topic.status && <span className={`rounded-full px-2.5 py-1 font-semibold capitalize ${STATUS[topic.status]}`}>{topic.status}</span>}
+        {topic.must_know && <span className="rounded-full bg-orange/15 px-2.5 py-1 font-semibold text-orange">Must know</span>}
         <AffectsBadge tags={topic.interest_tags} />
       </div>
-      <div className="mt-3 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-bold leading-tight">{topic.name}</h1>
-          {topic.one_liner && <p className="mt-1.5 text-sm text-muted">{topic.one_liner}</p>}
-        </div>
-        <div className="text-right">
-          <div className="font-mono text-4xl font-bold leading-none" style={{ color: heatColor(topic.heat_score) }}>{Math.round(topic.heat_score)}</div>
-          <div className="mt-1 text-[10px] tracking-widest text-muted">HEAT</div>
-        </div>
-      </div>
+      <h1 className="mt-3 text-[26px] font-bold leading-tight">{topic.name}</h1>
+      {topic.one_liner && <p className="mt-1.5 text-sm text-muted">{topic.one_liner}</p>}
+      {why.length > 0 && (
+        <p className="mt-3 text-[13px] text-ink2"><span className="text-muted">Why it&apos;s here:</span> {why.join(" · ")}</p>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
         <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
-        <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.heat_score} legit={verdict} /></span>
+        <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.importance || topic.heat_score} legit={verdict} /></span>
       </div>
 
       <Section title="What is it?">
@@ -94,8 +78,6 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         </Section>
       )}
 
-      <Section title="Heat, last 30 days"><HeatChart points={d.snapshots} events={events} /></Section>
-
       <Section title="Is it real?">
         <div className="mb-3 flex items-center gap-3">
           <VerdictBadge v={verdict} />
@@ -123,43 +105,6 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <BuildersThink moods={d.voices.moods} posts={d.voices.posts} />
       </Section>
 
-      {s.takes.length > 0 && (
-        <Section title="Key takes">
-          <div className="grid gap-3 md:grid-cols-2">
-            {[["Bullish", bulls, "text-green"], ["Skeptical", bears, "text-amber"]].map(([label, list, cls]) => (
-              <div key={label as string}>
-                <div className={`mb-2 text-xs font-bold ${cls}`}>{label as string}</div>
-                <div className="flex flex-col gap-2">
-                  {(list as typeof bulls).map((t, i) => {
-                    const src = ordered.find((o) => o.id === t.source_id)!;
-                    return (
-                      <div key={i} className="card p-3 text-[13px]">
-                        <p className="text-ink2">“{t.text}”<Chips ids={[t.source_id]} num={num} /></p>
-                        <div className="mt-2 flex items-center gap-2 text-[11.5px] text-muted">
-                          <span className="font-semibold text-ink">{t.author}</span>{t.role && <span>· {t.role}</span>}
-                          <a href={src.url} target="_blank" rel="noopener noreferrer" className="ml-auto text-[#8fb2ff]">Open post ↗</a>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {(list as typeof bulls).length === 0 && <p className="text-xs text-muted">None found.</p>}
-                </div>
-              </div>
-            ))}
-          </div>
-          {authors.size > 0 && (
-            <div className="mt-4">
-              <div className="mb-1.5 text-[11px] font-semibold text-faint">Who&apos;s talking</div>
-              <div className="flex h-2 overflow-hidden rounded-full bg-line">
-                <div className="bg-green" style={{ width: `${(bulls.length / Math.max(1, s.takes.length)) * 100}%` }} />
-                <div className="bg-amber" style={{ width: `${(bears.length / Math.max(1, s.takes.length)) * 100}%` }} />
-              </div>
-              <div className="mt-1.5 text-[11px] text-muted">{bulls.length} bullish · {bears.length} skeptical · {authors.size} {authors.size === 1 ? "person" : "people"}</div>
-            </div>
-          )}
-        </Section>
-      )}
-
       <Section title="Sources" id="sources">
         {ordered.length === 0 ? <p className="text-sm text-muted">Sources are attached when the explainer is generated.</p> : GROUPS.map((g) => {
           const list = ordered.filter((o) => o.kind === g.kind);
@@ -185,7 +130,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         })}
       </Section>
 
-      {s.timeline.length > 0 && (
+      {s.timeline.length > 1 && (
         <Section title="Timeline">
           <ol className="relative ml-2 border-l border-line2 pl-5">
             {s.timeline.map((e, i) => {
@@ -208,9 +153,8 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <Section title="Related">
           <div className="flex flex-wrap gap-2">
             {d.related.map((r) => (
-              <Link key={r.id} href={`/t/${r.slug}`} className="rounded-full border border-line2 px-3 py-1.5 text-[13px] text-ink2 hover:border-blue">
-                {r.name} <span className="font-mono text-xs" style={{ color: heatColor(r.heat_score) }}>{Math.round(r.heat_score)}</span>
-              </Link>
+              <Link key={r.id} href={`/t/${r.slug}`} title={r.one_liner ?? undefined}
+                className="rounded-full border border-line2 px-3 py-1.5 text-[13px] text-ink2 hover:border-blue">{r.name}</Link>
             ))}
             {d.breakouts.map((b) => (
               <Link key={b.id} href={`/b/${b.id}`} className="rounded-full border border-orange/40 px-3 py-1.5 text-[13px] text-orange">⚡ @{b.author}</Link>

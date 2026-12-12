@@ -20,9 +20,9 @@ export async function GET(request: Request) {
   const trends = brief.trends.filter((t) => !category || t.category === category).slice(0, FEED_SIZE);
   const xml = renderFeed({
     title: category ? `Trend Radar · ${category}` : "Trend Radar · Daily brief",
-    link: `${origin}/brief`,
+    link: `${origin}/`,
     selfLink: `${origin}/feed.xml${category ? `?category=${category}` : ""}`,
-    description: "What's heating up in AI, with every claim linked to its source.",
+    description: "What matters in AI and tech today, with every claim linked to its source.",
     items: buildFeedItems(trends, origin),
     buildDate: new Date(brief.generatedAt),
   });

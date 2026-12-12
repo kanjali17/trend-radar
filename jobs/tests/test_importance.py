@@ -545,3 +545,11 @@ def test_hot_topic_with_old_items_is_current():
     v, p = imp([m, hn("Cohere Transcribe 2.0", "https://huggingface.co/CohereLabs/cohere-transcribe-2.0", 22, 5, age_h=120)],
                "Cohere Transcribe 2.0", "Open-source ASR models for speech transcription", heat=88, first_seen_h=200)
     assert p.freshness >= 0.88
+
+
+def test_paper_listings_are_one_source_for_visibility():
+    from jobs import score
+    paper = [arxiv("2612.1", "A paper"), Item(source="hf", external_id="paper:2612.1", url="https://huggingface.co/papers/2612.1",
+                                               title="A paper")]
+    assert score.source_families(paper) == 1                   # arXiv + HF Papers: still one source
+    assert score.source_families([*paper, gh("lab/code")]) == 2  # code or a thread makes it two

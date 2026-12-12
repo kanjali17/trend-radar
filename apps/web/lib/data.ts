@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
 import {
-  citedText, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
+  normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
 } from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 import type { MoodRow, SignalPost } from "./signal";
@@ -10,7 +10,8 @@ export const SIGNAL_POST_COLS =
   "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
 
 const TOPIC_COLS =
-  "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at";
+  "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at," +
+  "importance,must_know,importance_parts";
 
 /**
  * Supabase results, loosely typed. The client has no generated DB types, so `data` is cast once
@@ -90,17 +91,13 @@ const RADAR_EXPLAINER_COLS =
   "topic_id,summary,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
 
 async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
-  // Heat-0 topics are dead weight: never list them.
+  // Topics the ranking job scored (importance > 0), plus any still hot that it hasn't scored yet.
   const topics = await all<TopicRow>("topics", () =>
-    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).gt("heat_score", 0).order("heat_score", { ascending: false }),
+    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).or("importance.gt.0,heat_score.gt.0")
+      .order("importance", { ascending: false }).order("heat_score", { ascending: false }),
   );
   const ids = topics.map((t) => t.id);
-  const [snaps, explainers, srcs, run, breakouts] = await Promise.all([
-    ids.length
-      ? all<{ topic_id: number; taken_at: string; heat_score: number }>("snapshots", () =>
-          supa.from("snapshots").select("topic_id,taken_at,heat_score").in("topic_id", ids)
-            .gte("taken_at", daysAgo(30)).order("taken_at"))
-      : Promise.resolve([]),
+  const [explainers, srcs, run, breakouts] = await Promise.all([
     ids.length
       ? all<Explainer>("explainers", () => supa.from("explainers").select(RADAR_EXPLAINER_COLS).in("topic_id", ids))
       : Promise.resolve([]),
@@ -113,7 +110,6 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     getBreakouts(),
   ]);
 
-  const sparkBy = groupBy(snaps, (s) => s.topic_id);
   const srcBy = groupBy(srcs, (s) => s.topic_id);
   const exBy = new Map(explainers.map((e) => [e.topic_id, e]));
   const cards: TopicCard[] = topics.map((t) => {
@@ -122,7 +118,6 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     const p = presentExplainer(ex, numberSources(srcBy.get(t.id) ?? []).num);
     return {
       ...t,
-      spark: (sparkBy.get(t.id) ?? []).map((s) => ({ t: s.taken_at, h: s.heat_score })),
       legit: p.verdict,
       action: p.action,
       topTake: p.topTake,
@@ -177,8 +172,7 @@ export interface TopicDetail {
   topic: TopicRow;
   explainer: Explainer | null;
   sources: Source[];
-  snapshots: { t: string; h: number }[];
-  related: Pick<TopicRow, "id" | "slug" | "name" | "heat_score">[];
+  related: Pick<TopicRow, "id" | "slug" | "name" | "one_liner">[];
   breakouts: { id: number; title: string | null; author: string | null }[];
   /** The Signal: daily mood rows (oldest first) and the credible posts behind them. */
   voices: { moods: MoodRow[]; posts: SignalPost[] };
@@ -192,12 +186,9 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   if (!supa) return null;
   const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).eq("slug", slug).maybeSingle(), "topic");
   if (!t) return null;
-  const [ex, srcRes, snaps, brk, moodRes, postRes] = await Promise.all([
+  const [ex, srcRes, brk, moodRes, postRes] = await Promise.all([
     supa.from("explainers").select("*").eq("topic_id", t.id).maybeSingle(),
     supa.from("sources").select("*").eq("topic_id", t.id).order("id"),
-    all<{ taken_at: string; heat_score: number }>("snapshots", () =>
-      supa.from("snapshots").select("taken_at,heat_score").eq("topic_id", t.id)
-        .gte("taken_at", daysAgo(30)).order("taken_at")),
     supa.from("breakouts").select("id,item:items(title,author)").eq("topic_id", t.id).limit(5),
     supa.from("topic_mood").select("topic_id,day,positive,mixed,skeptical,neutral,kept,seen,receipt")
       .eq("topic_id", t.id).gte("day", daysAgo(14).slice(0, 10)).order("day"),
@@ -210,13 +201,12 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   const relIds = explainer?.related_topic_ids ?? [];
   const related = relIds.length
     ? rows<TopicDetail["related"][number]>(
-        await supa.from("topics").select("id,slug,name,heat_score").in("id", relIds), "related topics")
+        await supa.from("topics").select("id,slug,name,one_liner").in("id", relIds), "related topics")
     : [];
   return {
     topic: t,
     explainer,
     sources,
-    snapshots: snaps.map((s) => ({ t: s.taken_at, h: s.heat_score })),
     related,
     breakouts: rows<{ id: number; item: { title: string | null; author: string | null } | null }>(brk, "topic breakouts")
       .map((b) => ({ id: b.id, title: b.item?.title ?? null, author: b.item?.author ?? null })),
@@ -254,59 +244,6 @@ export async function getBreakout(id: number): Promise<BreakoutDetail | null> {
     sources,
     topic: row<NonNullable<BreakoutDetail["topic"]>>(topicRes, "breakout topic"),
   };
-}
-
-export interface Review {
-  id: number;
-  verdict_then: string | null;
-  outcome_now: "stuck" | "faded" | "too_early" | "held" | "overstated";
-  evidence: string | null;
-  evidence_url: string | null;
-  reviewed_at: string;
-  topic: { slug: string; name: string } | null;
-  breakout: { id: number; claim_summary: string | null; claim_summary_source_ids?: number[] | null } | null;
-}
-
-export async function getScorecard(): Promise<{ configured: boolean; error?: boolean; reviews: Review[]; firstRun: string | null }> {
-  "use cache";
-  cacheLife("hours");
-  cacheTag("scorecard");
-  const supa = db();
-  if (!supa) return { configured: false, reviews: [], firstRun: null };
-  const [rev, first] = await Promise.all([
-    supa.from("verdict_reviews")
-      .select("id,verdict_then,outcome_now,evidence,evidence_url,reviewed_at,topic:topics(slug,name)," +
-        "breakout:breakouts(id,claim_summary,claim_summary_source_ids)")
-      .gte("reviewed_at", daysAgo(35)).order("reviewed_at", { ascending: false }),
-    supa.from("job_runs").select("started_at").eq("job", "trends").order("started_at").limit(1),
-  ]);
-  try {
-    return {
-      configured: true,
-      reviews: await withCitedClaims(supa, rows<Review>(rev, "verdict_reviews")),
-      firstRun: rows<{ started_at: string | null }>(first, "first job run")[0]?.started_at ?? null,
-    };
-  } catch (err) {
-    // Not thrown: /scorecard is prerendered, and a DB blip at build time must not fail the deploy.
-    console.error("getScorecard failed", err);
-    cacheLife("seconds"); // shortest cacheLife wins: an outage is not cached for hours
-    return { configured: true, error: true, reviews: [], firstRun: null };
-  }
-}
-
-/** Null out breakout claim summaries whose source ids are missing or not stored for that breakout. */
-async function withCitedClaims(supa: NonNullable<ReturnType<typeof db>>, reviews: Review[]): Promise<Review[]> {
-  const ids = [...new Set(reviews.flatMap((r) => (r.breakout ? [r.breakout.id] : [])))];
-  if (!ids.length) return reviews;
-  const srcs = rows<Pick<Source, "id" | "breakout_id">>(
-    await supa.from("sources").select("id,breakout_id").in("breakout_id", ids).order("id"), "scorecard breakout sources");
-  const srcBy = groupBy(srcs, (s) => s.breakout_id);
-  return reviews.map((r) => {
-    if (!r.breakout) return r;
-    const num = numberInOrder(srcBy.get(r.breakout.id) ?? []);
-    const { text, ids: cited } = citedText(r.breakout.claim_summary, r.breakout.claim_summary_source_ids, num);
-    return { ...r, breakout: { ...r.breakout, claim_summary: text, claim_summary_source_ids: cited } };
-  });
 }
 
 export async function getLastUpdated(): Promise<string | null> {

@@ -1,5 +1,4 @@
 import type { Action, ClaimVerdict, Verdict } from "@/lib/types";
-import { heatColor } from "@/lib/format";
 
 const VERDICT: Record<Verdict | ClaimVerdict, [string, string]> = {
   verified: ["green", "Verified"],
@@ -61,42 +60,6 @@ export function ActionChip({ a }: { a: Action | null }) {
 
 export function AffectsYou() {
   return <span className="whitespace-nowrap text-[11px] font-bold text-green">● Affects you</span>;
-}
-
-export function Spark({ values, w = 110, h = 34, end }: { values: number[]; w?: number; h?: number; end?: string }) {
-  if (values.length < 2) {
-    return <svg width={w} height={h}><line x1={0} x2={w} y1={h - 2} y2={h - 2} stroke="#1c2540" strokeWidth={2} strokeDasharray="4 4" /></svg>;
-  }
-  const max = 100;
-  const pts = values.map((v, i) => `${((i / (values.length - 1)) * w).toFixed(1)},${(h - (Math.max(v, 2) / max) * h).toFixed(1)}`).join(" ");
-  const col = end ?? heatColor(values[values.length - 1]);
-  let hash = 0;
-  for (const c of pts + col) hash = (hash * 31 + c.charCodeAt(0)) | 0;
-  const id = `g${(hash >>> 0).toString(36)}`;
-  return (
-    <svg width={w} height={h} style={{ overflow: "visible" }} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" x2="1">
-          <stop offset="0" stopColor="#4f8cff" />
-          <stop offset="1" stopColor={col} />
-        </linearGradient>
-      </defs>
-      <polyline className="spark-line" points={pts} fill="none" stroke={`url(#${id})`} strokeWidth={2.5}
-        strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
-    </svg>
-  );
-}
-
-export function HeatBar({ h }: { h: number }) {
-  const col = heatColor(h);
-  return (
-    <div className="flex flex-col gap-1.5" title="Heat 0–100: how fast discussion is growing versus its usual level, across sources">
-      <span className="font-mono text-[19px] font-bold leading-none" style={{ color: col }}>{Math.round(h)}</span>
-      <div className="h-[5px] w-16 rounded bg-line">
-        <div className="h-[5px] rounded" style={{ width: `${Math.max(2, h)}%`, background: `linear-gradient(90deg,#4f8cff,${col})` }} />
-      </div>
-    </div>
-  );
 }
 
 export function Logo() {

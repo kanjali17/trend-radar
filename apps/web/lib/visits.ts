@@ -14,6 +14,8 @@ export type RadarSnapshot = Record<string, TopicMark>;
 export interface Baseline {
   at: number;
   topics: RadarSnapshot;
+  /** The radar had more topics than SNAPSHOT_MAX, so some were left out of `topics`. */
+  truncated?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export interface Baseline {
 export interface VisitState {
   seenAt: number;
   topics: RadarSnapshot;
+  truncated?: boolean;
   baseline: Baseline | null;
 }
 
@@ -30,8 +33,8 @@ export interface VisitState {
 export const VISIT_GAP_MS = 3600_000;
 /** Followed topics get a badge when heat moved by more than this since the user last looked. */
 export const FOLLOW_HEAT_DELTA = 15;
-/** Cap the snapshot so localStorage stays small. */
-const SNAPSHOT_MAX = 200;
+/** Cap the snapshot so localStorage stays small (about 90 bytes a topic, twice: latest view and baseline). */
+export const SNAPSHOT_MAX = 1000;
 
 export interface RadarEntry {
   slug: string;
@@ -51,14 +54,19 @@ const isObject = (v: unknown): boolean => !!v && typeof v === "object" && !Array
 /** The baseline to compare with right now, or null (first visit, or dismissed in this visit). */
 export function baselineFor(state: VisitState | null, now: number): Baseline | null {
   if (!state || !Number.isFinite(state.seenAt)) return null;
-  if (now - state.seenAt > VISIT_GAP_MS) return { at: state.seenAt, topics: isObject(state.topics) ? state.topics : {} };
+  if (now - state.seenAt > VISIT_GAP_MS) {
+    const topics = isObject(state.topics) ? state.topics : {};
+    return state.truncated === true ? { at: state.seenAt, topics, truncated: true } : { at: state.seenAt, topics };
+  }
   const b = state.baseline;
   return b && Number.isFinite(b.at) && isObject(b.topics) ? b : null;
 }
 
 /** State to store after viewing the radar now. Keeps the same baseline baselineFor returned. */
 export function nextVisit(state: VisitState | null, topics: RadarEntry[], now: number): VisitState {
-  return { seenAt: now, topics: snapshotOf(topics), baseline: baselineFor(state, now) };
+  const next: VisitState = { seenAt: now, topics: snapshotOf(topics), baseline: baselineFor(state, now) };
+  if (topics.length > SNAPSHOT_MAX) next.truncated = true;
+  return next;
 }
 
 export type Change = { kind: "new" } | { kind: "up"; n: number } | { kind: "verdict"; from: Verdict; to: Verdict };
@@ -72,15 +80,19 @@ export interface VisitDiff {
   changes: Record<string, Change[]>;
 }
 
-/** Compare the current radar with a baseline. Topics without a rank only count for verdicts. */
+/**
+ * Compare the current radar with a baseline. Topics without a rank only count for verdicts. A topic
+ * missing from a truncated snapshot may just have been past the cap, so it is not called new.
+ */
 export function diffSince(base: Baseline, topics: RadarEntry[]): VisitDiff {
+  const full = base.truncated === true;
   const changes: Record<string, Change[]> = {};
   let newCount = 0, upCount = 0, verdictCount = 0;
   const add = (slug: string, c: Change) => (changes[slug] ??= []).push(c);
   for (const t of topics) {
     const was = base.topics[t.slug];
     if (!was) {
-      if (t.rank != null) { add(t.slug, { kind: "new" }); newCount++; }
+      if (t.rank != null && !full) { add(t.slug, { kind: "new" }); newCount++; }
       continue;
     }
     if (t.rank != null && was.rank != null && t.rank < was.rank) { add(t.slug, { kind: "up", n: was.rank - t.rank }); upCount++; }
@@ -137,10 +149,10 @@ export function followChanges(follows: string[], seen: SeenMap, topics: RadarEnt
   return out;
 }
 
-/** Short badge text: "Heat +18", "Verdict changed", or both. */
+/** Short badge text: "More important now", "Quieter now", "Verdict changed", or a mix. */
 export function followBadge(c: FollowChange): string {
   const parts: string[] = [];
-  if (Math.abs(c.heatDelta) > FOLLOW_HEAT_DELTA) parts.push(`Heat ${c.heatDelta > 0 ? "+" : "−"}${Math.abs(c.heatDelta)}`);
+  if (Math.abs(c.heatDelta) > FOLLOW_HEAT_DELTA) parts.push(c.heatDelta > 0 ? "More important now" : "Quieter now");
   if (c.verdict) parts.push("Verdict changed");
   return parts.join(" · ");
 }

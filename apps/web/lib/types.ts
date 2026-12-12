@@ -3,7 +3,6 @@ export const CATEGORIES: Category[] = ["Models", "Tools", "Research", "Companies
 export type Verdict = "verified" | "mixed" | "mostly_hype" | "too_early";
 export type ClaimVerdict = "checks_out" | "overstated" | "unverified" | "false";
 export type Action = "try" | "read" | "skip";
-export type Range = "24h" | "7d" | "30d";
 
 export const INTERESTS = [
   "python", "llm-apps", "computer-vision", "robotics", "mobile", "infra", "startups", "research", "policy",
@@ -69,10 +68,14 @@ export interface TopicRow {
   source_count: number;
   interest_tags: string[];
   updated_at: string;
+  /** Importance 0-100 (jobs/rank.py, docs/importance.md); 0 before the ranking job has scored it. */
+  importance: number;
+  must_know: boolean;
+  /** The score's parts plus `why`: plain-words reasons it is on the list. */
+  importance_parts: { why?: unknown; event_type?: string } | null;
 }
 
 export interface TopicCard extends TopicRow {
-  spark: { t: string; h: number }[];
   legit: Verdict;
   action: Action | null;
   topTake: Take | null;

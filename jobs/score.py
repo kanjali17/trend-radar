@@ -15,7 +15,8 @@ STATUS_BAND = 5.0
 STICKY_KINDS = {"github", "hf_model"}
 # arXiv and HF daily papers list the same papers, so together they are one source family
 # for the multi-source bonus, and a topic seen only there gets PAPER_ONLY_PENALTY.
-# Visibility (Topic.source_count >= 2) still counts raw sources.
+# Visibility (Topic.source_count >= 2) counts families too: a paper's arXiv and HF Papers listings are
+# the same paper, not two independent sources (golden-set eval, docs/importance.md).
 PAPER_KINDS = {"arxiv", "hf_paper"}
 PAPER_ONLY_PENALTY = 0.6
 # HN-style time decay on topic age: heat_raw / (age_hours + 2) ** GRAVITY.
@@ -66,6 +67,11 @@ def activity_time(item: Item) -> datetime | None:
 
 def source_family(item: Item) -> str:
     return "papers" if item.kind in PAPER_KINDS else item.source
+
+
+def source_families(items: list[Item]) -> int:
+    """Independent sources for the two-source rule (Topic.source_count)."""
+    return len({source_family(i) for i in items})
 
 
 @dataclass

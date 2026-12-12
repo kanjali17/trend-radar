@@ -66,7 +66,7 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
             continue
         topic.centroid = centroid_of([m.embedding for m in items])
         was_visible = topic.visible
-        topic.source_count = max(topic.source_count, len({m.source for m in items}))
+        topic.source_count = max(topic.source_count, score.source_families(items))
         if not was_visible:
             # Still a candidate (or just became visible): refresh its name from all members.
             name, one_liner = name_topic(items, norm)
@@ -85,7 +85,7 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
             one_liner=one_liner,
             category=categorize(items, name, one_liner),
             first_seen=min((score.activity_time(i) or now) for i in items),
-            source_count=len({i.source for i in items}),
+            source_count=score.source_families(items),
             centroid=centroid_of([i.embedding for i in items]),
         )
         changes.new_topics.append(NewTopic(topic, group))
