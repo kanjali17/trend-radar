@@ -11,11 +11,11 @@ from urllib.parse import urlsplit
 
 from .models import Item
 
-_GH = re.compile(r"github\.com/([A-Za-z0-9][\w.-]*)/([\w.-]+)", re.I)
+_GH = re.compile(r"(?<![\w.-])(?:www\.)?github\.com/([A-Za-z0-9][\w.-]*)/([\w.-]+)", re.I)
 _ARXIV = re.compile(
     r"(?:arxiv\.org/(?:abs|pdf|html)/|huggingface\.co/papers/|arxiv:\s?)(\d{4}\.\d{4,5})", re.I
 )
-_HF = re.compile(r"huggingface\.co/([A-Za-z0-9][\w.-]*)/([\w.-]+)", re.I)
+_HF = re.compile(r"(?<![\w.-])(?:www\.)?huggingface\.co/([A-Za-z0-9][\w.-]*)/([\w.-]+)", re.I)
 
 _GH_RESERVED = {
     "orgs", "sponsors", "features", "topics", "settings", "marketplace", "about",

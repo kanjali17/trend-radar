@@ -14,7 +14,7 @@ import traceback
 from datetime import datetime, timezone
 
 from . import llm_naming
-from .budget import Budget, month_start, monthly_budget
+from .budget import Budget, month_start, monthly_budget, open_ledger
 from .config import Settings
 from .embed import MiniLMEmbedder
 from .fetchers import FETCHERS
@@ -42,10 +42,11 @@ def fetch_all(settings: Settings, only: list[str] | None = None) -> tuple[list[I
     return items, status
 
 
-def name_topics(store: Store, llm, now: datetime) -> tuple[dict, float]:
+def name_topics(store: Store, llm, now: datetime, run_id: int | None = None) -> tuple[dict, float]:
     """LLM naming post-pass. Best effort: any failure leaves the rule-based names in place."""
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
-                    run_cap=float(os.environ.get("NAMING_RUN_CAP_USD", "0.25")))
+                    run_cap=float(os.environ.get("NAMING_RUN_CAP_USD", "0.25")),
+                    ledger=open_ledger(run_id, now) if isinstance(store, PostgresStore) else None)
     try:
         return llm_naming.run(store, llm, budget, now), budget.spent
     except Exception:
@@ -70,7 +71,7 @@ def run_once(store: Store, settings: Settings, embedder, now: datetime | None = 
         if changes.embeddings:
             store.save_embeddings(changes.embeddings)
         store.apply(changes)
-        naming, cost = name_topics(store, llm, now)
+        naming, cost = name_topics(store, llm, now, run_id)
         try:
             ranked = store.rank_importance(now)
         except Exception:

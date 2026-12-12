@@ -15,7 +15,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 from . import claimcheck, score
-from .budget import Budget, month_start, monthly_budget
+from .budget import Budget, month_start, monthly_budget, open_ledger
 from .config import Settings
 from .fetchers import bluesky
 from .fetchers.hn_breakouts import fetch_hn_breakouts
@@ -131,7 +131,7 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     run_id = store.start_job("breakouts", now)
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
-                    run_cap=float(os.environ.get("BREAKOUT_RUN_CAP_USD", "1.0")))
+                    run_cap=float(os.environ.get("BREAKOUT_RUN_CAP_USD", "1.0")), ledger=open_ledger(run_id, now))
     xai = pick_llm()
     created = updated = checked = 0
     client = claimcheck.http_client()
