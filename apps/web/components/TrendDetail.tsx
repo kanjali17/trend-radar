@@ -2,15 +2,12 @@ import Link from "next/link";
 import { ActionChip, VerdictBadge } from "./ui";
 import { Chips, GlossaryList, WhatIsIt } from "./Cite";
 import { AffectsBadge, FollowButton } from "./Follow";
-import { HeatChart } from "./HeatChart";
 import { GROUPS, numberSources, sourced } from "@/lib/citations";
-import { fmtDate, heatColor, hostOf } from "@/lib/format";
+import { fmtDate, hostOf } from "@/lib/format";
+import { whyOf } from "@/lib/radar";
 import type { TopicDetail } from "@/lib/data";
 import { BuildersThink } from "./signal/BuildersThink";
 
-const STATUS: Record<string, string> = {
-  rising: "bg-orange/15 text-orange", peaking: "bg-blue/15 text-blue", fading: "bg-grey/15 text-grey",
-};
 const ICON: Record<string, [string, string]> = {
   ok: ["✓", "bg-green/15 text-green"], warn: ["!", "bg-amber/15 text-amber"], false: ["✕", "bg-red/15 text-red"],
 };
@@ -37,32 +34,24 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
   const xPosts = ordered.filter((o) => o.kind === "x_post" || o.kind === "post");
   const authors = new Map<string, number>();
   for (const p of xPosts) if (p.author) authors.set(p.author, (authors.get(p.author) ?? 0) + 1);
-  const events = s.timeline.map((e) => {
-    const src = ordered.find((o) => o.id === e.source_id)!;
-    return { t: e.date, label: e.event, url: src.url };
-  });
+  const why = whyOf(topic);
 
   return (
     <article className="fade-in">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {topic.category && <span className="rounded-full bg-card2 px-2.5 py-1 font-semibold text-ink2">{topic.category}</span>}
-        {topic.status && <span className={`rounded-full px-2.5 py-1 font-semibold capitalize ${STATUS[topic.status]}`}>{topic.status}</span>}
+        {topic.must_know && <span className="rounded-full bg-orange/15 px-2.5 py-1 font-semibold text-orange">Must know</span>}
         <AffectsBadge tags={topic.interest_tags} />
       </div>
-      <div className="mt-3 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] font-bold leading-tight">{topic.name}</h1>
-          {topic.one_liner && <p className="mt-1.5 text-sm text-muted">{topic.one_liner}</p>}
-        </div>
-        <div className="text-right">
-          <div className="font-mono text-4xl font-bold leading-none" style={{ color: heatColor(topic.heat_score) }}>{Math.round(topic.heat_score)}</div>
-          <div className="mt-1 text-[10px] tracking-widest text-muted">HEAT</div>
-        </div>
-      </div>
+      <h1 className="mt-3 text-[26px] font-bold leading-tight">{topic.name}</h1>
+      {topic.one_liner && <p className="mt-1.5 text-sm text-muted">{topic.one_liner}</p>}
+      {why.length > 0 && (
+        <p className="mt-3 text-[13px] text-ink2"><span className="text-muted">Why it&apos;s here:</span> {why.join(" · ")}</p>
+      )}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
         <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
-        <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.heat_score} legit={verdict} /></span>
+        <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.importance || topic.heat_score} legit={verdict} /></span>
       </div>
 
       <Section title="What is it?">
@@ -93,8 +82,6 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
           </div>
         </Section>
       )}
-
-      <Section title="Heat, last 30 days"><HeatChart points={d.snapshots} events={events} /></Section>
 
       <Section title="Is it real?">
         <div className="mb-3 flex items-center gap-3">
@@ -208,9 +195,8 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <Section title="Related">
           <div className="flex flex-wrap gap-2">
             {d.related.map((r) => (
-              <Link key={r.id} href={`/t/${r.slug}`} className="rounded-full border border-line2 px-3 py-1.5 text-[13px] text-ink2 hover:border-blue">
-                {r.name} <span className="font-mono text-xs" style={{ color: heatColor(r.heat_score) }}>{Math.round(r.heat_score)}</span>
-              </Link>
+              <Link key={r.id} href={`/t/${r.slug}`} title={r.one_liner ?? undefined}
+                className="rounded-full border border-line2 px-3 py-1.5 text-[13px] text-ink2 hover:border-blue">{r.name}</Link>
             ))}
             {d.breakouts.map((b) => (
               <Link key={b.id} href={`/b/${b.id}`} className="rounded-full border border-orange/40 px-3 py-1.5 text-[13px] text-orange">⚡ @{b.author}</Link>

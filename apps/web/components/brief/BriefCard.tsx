@@ -19,12 +19,12 @@ export function BriefCard({ trend, rank }: { trend: BriefTrend; rank: number }) 
         <span className="font-mono text-xs font-bold text-faint">#{rank}</span>
         <VerdictBadge v={trend.verdict} small />
         <ActionChip a={trend.action} />
-        <span className="ml-auto font-mono text-xs text-muted" title="Heat 0–100">Heat {Math.round(trend.heat)}</span>
       </div>
       <h3 className="mt-2 text-lg font-bold leading-snug">
         <Link href={`/t/${trend.slug}`} className="hover:text-blue">{trend.name}</Link>
       </h3>
       {trend.one_liner && <p className="mt-1 text-sm text-muted">{trend.one_liner}</p>}
+      {trend.why.length > 0 && <p className="mt-1 text-[12px] text-faint">{trend.why.join(" · ")}</p>}
       <p className="mt-3 text-[15px] leading-7 text-ink2">
         {trend.sentences.map((s, i) => (
           <span key={i}>
