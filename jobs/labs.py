@@ -95,6 +95,7 @@ def run(conn, xs: x_search.XSearch, budget: Budget, now: datetime, cached_author
     raw = []
     for group in (AI_LABS, PLATFORMS):
         raw += xs.search(build_lab_query(group), now - WINDOW, PER_QUERY)
+    raw = list({r["id"]: r for r in raw}.values())        # one row per post, even if both searches return it
     ids = sorted({r["author_id"] for r in raw if r["author_id"]})
     authors = cached_authors(conn, "x", ids, now)
     missing = [i for i in ids if i not in authors]
