@@ -14,6 +14,8 @@ export type RadarSnapshot = Record<string, TopicMark>;
 export interface Baseline {
   at: number;
   topics: RadarSnapshot;
+  /** The radar had more topics than SNAPSHOT_MAX, so some were left out of `topics`. */
+  truncated?: boolean;
 }
 
 /**
@@ -23,6 +25,7 @@ export interface Baseline {
 export interface VisitState {
   seenAt: number;
   topics: RadarSnapshot;
+  truncated?: boolean;
   baseline: Baseline | null;
 }
 
@@ -30,7 +33,7 @@ export interface VisitState {
 export const VISIT_GAP_MS = 3600_000;
 /** Followed topics get a badge when heat moved by more than this since the user last looked. */
 export const FOLLOW_HEAT_DELTA = 15;
-/** Cap the snapshot so localStorage stays small (about 60 bytes a topic). */
+/** Cap the snapshot so localStorage stays small (about 90 bytes a topic, twice: latest view and baseline). */
 export const SNAPSHOT_MAX = 1000;
 
 export interface RadarEntry {
@@ -51,14 +54,19 @@ const isObject = (v: unknown): boolean => !!v && typeof v === "object" && !Array
 /** The baseline to compare with right now, or null (first visit, or dismissed in this visit). */
 export function baselineFor(state: VisitState | null, now: number): Baseline | null {
   if (!state || !Number.isFinite(state.seenAt)) return null;
-  if (now - state.seenAt > VISIT_GAP_MS) return { at: state.seenAt, topics: isObject(state.topics) ? state.topics : {} };
+  if (now - state.seenAt > VISIT_GAP_MS) {
+    const topics = isObject(state.topics) ? state.topics : {};
+    return state.truncated === true ? { at: state.seenAt, topics, truncated: true } : { at: state.seenAt, topics };
+  }
   const b = state.baseline;
   return b && Number.isFinite(b.at) && isObject(b.topics) ? b : null;
 }
 
 /** State to store after viewing the radar now. Keeps the same baseline baselineFor returned. */
 export function nextVisit(state: VisitState | null, topics: RadarEntry[], now: number): VisitState {
-  return { seenAt: now, topics: snapshotOf(topics), baseline: baselineFor(state, now) };
+  const next: VisitState = { seenAt: now, topics: snapshotOf(topics), baseline: baselineFor(state, now) };
+  if (topics.length > SNAPSHOT_MAX) next.truncated = true;
+  return next;
 }
 
 export type Change = { kind: "new" } | { kind: "up"; n: number } | { kind: "verdict"; from: Verdict; to: Verdict };
@@ -74,10 +82,10 @@ export interface VisitDiff {
 
 /**
  * Compare the current radar with a baseline. Topics without a rank only count for verdicts. A topic
- * missing from a full (capped) snapshot may just have been past the cap, so it is not called new.
+ * missing from a truncated snapshot may just have been past the cap, so it is not called new.
  */
 export function diffSince(base: Baseline, topics: RadarEntry[]): VisitDiff {
-  const full = Object.keys(base.topics).length >= SNAPSHOT_MAX;
+  const full = base.truncated === true;
   const changes: Record<string, Change[]> = {};
   let newCount = 0, upCount = 0, verdictCount = 0;
   const add = (slug: string, c: Change) => (changes[slug] ??= []).push(c);

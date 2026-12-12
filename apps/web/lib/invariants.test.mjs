@@ -80,12 +80,13 @@ test("V3: a topic is called new only if it was not on the radar at the baseline"
   for (let c = 0; c < 60; c++) {
     const n = pick(r, [5, 199, 200, 201, 260, SNAPSHOT_MAX - 1, SNAPSHOT_MAX, SNAPSHOT_MAX + 60]);
     const before = Array.from({ length: n }, (_, i) => ({ slug: `t${i}`, heat_score: 50, legit: "too_early", rank: i + 1 }));
-    const base = { at: NOW - 2 * H, topics: snapshotOf(before) };
+    const base = baselineFor(nextVisit(null, before, NOW - 2 * H), NOW);
     const now = [...before].reverse().map((t, i) => ({ ...t, rank: i + 1 }));   // same topics, order flipped
     assert.equal(diffSince(base, now).newCount, 0, `n=${n}`);
-    // and a genuinely new topic is still reported while the snapshot is not full
+    // and a genuinely new topic is still reported whenever the snapshot holds every topic (even exactly
+    // SNAPSHOT_MAX); only past the cap is "new" unknowable, so it is not claimed.
     const added = [{ slug: "fresh", heat_score: 99, legit: "too_early", rank: 1 }, ...now];
-    assert.equal(diffSince(base, added).newCount, n < SNAPSHOT_MAX ? 1 : 0, `n=${n}`);
+    assert.equal(diffSince(base, added).newCount, n <= SNAPSHOT_MAX ? 1 : 0, `n=${n}`);
   }
 });
 
@@ -103,16 +104,17 @@ test("F1: a followed topic is flagged iff heat moved by more than the threshold 
 });
 
 function randExplainer(r, ids) {
-  const anyIds = () => Array.from({ length: int(r, 0, 3) }, () => pick(r, [...ids, 999, 1000]));
+  // mostly valid ids, so the cited branches (verdicts, Try/Read/Skip) get exercised too
+  const anyIds = () => Array.from({ length: int(r, 0, 3) }, () => (r() < 0.85 && ids.length ? pick(r, ids) : pick(r, [999, 1000])));
   const maybe = (x) => (r() < 0.15 ? null : x);
-  const text = () => pick(r, ["A fact.", "Shown [1].", " [2]", "", "  ", "Two [1, 2] here."]);
+  const text = () => pick(r, ["A fact.", "A fact.", "Another.", "Shown [1].", " [2]", "", "  ", "Two [1, 2] here."]);
   return {
     topic_id: 1,
     summary: maybe(Array.from({ length: int(r, 0, 3) }, () => ({ text: text(), source_ids: anyIds() }))),
     eli5: maybe(Array.from({ length: int(r, 0, 2) }, () => ({ text: text(), source_ids: anyIds() }))),
     affects: maybe(text()), affects_source_ids: maybe(anyIds()),
     action: pick(r, ["try", "read", "skip", null, "bogus"]), action_label: "x",
-    action_url: pick(r, ["https://a.b/c", "javascript:alert(1)", null, ""]), action_meta: null,
+    action_url: pick(r, ["https://a.b/c", "https://x.y/z", "http://p.q", "javascript:alert(1)", null, ""]), action_meta: null,
     action_reason: maybe(text()), action_source_ids: maybe(anyIds()),
     legit_verdict: pick(r, [...VERDICTS, null, "bogus"]), legit_confidence: pick(r, ["low", "high", null]),
     legit_rows: maybe(Array.from({ length: int(r, 0, 3) }, () => ({ claim: text(), finding: text(), status: "ok", source_ids: anyIds() }))),
@@ -125,7 +127,8 @@ function randExplainer(r, ids) {
 
 test("C1-C4: everything shown cites numbered sources, verdicts and actions need support, and cleaning is idempotent", () => {
   const r = rng(5);
-  for (let c = 0; c < CASES; c++) {
+  const hit = { verdict: 0, tryRead: 0, skip: 0 };
+  for (let c = 0; c < 5 * CASES; c++) {
     const sources = Array.from({ length: int(r, 0, 5) }, (_, i) => ({ id: i + 1, kind: pick(r, ["origin", "primary", "discussion", "post", "x_post", "bogus"]) }));
     const { num } = numberSources(sources);
     const ex = r() < 0.05 ? null : randExplainer(r, sources.map((s) => s.id));
@@ -138,7 +141,9 @@ test("C1-C4: everything shown cites numbered sources, verdicts and actions need 
     for (const g of p.glossary) assert.ok(g.definition && cited(g.source_ids));
     if (p.affects) assert.ok(cited(p.affectsIds));
     if (p.actionReason) assert.ok(cited(p.actionReasonIds));
-    if (p.verdict !== "too_early") assert.ok(p.legit.length > 0);
+    if (p.verdict !== "too_early") { assert.ok(p.legit.length > 0); hit.verdict++; }
+    if (p.action === "try" || p.action === "read") hit.tryRead++;
+    if (p.action === "skip") hit.skip++;
     if (p.action) assert.ok(p.summary.length > 0);
     if (p.action === "try" || p.action === "read") assert.match(ex.action_url, /^https?:\/\//);
     if (p.action === "skip") assert.ok(p.actionReason);
@@ -146,6 +151,8 @@ test("C1-C4: everything shown cites numbered sources, verdicts and actions need 
     assert.deepEqual(normalizeExplainer(once, num), once);
     if (once) assert.equal(presentExplainer(once, num).verdict, p.verdict);
   }
+  // not vacuous: each guarded branch is reached many times
+  assert.ok(hit.verdict > 100 && hit.tryRead > 100 && hit.skip > 25, JSON.stringify(hit));
 });
 
 test("C5: a claim check shows a verdict other than unverified only with a cited row", () => {
