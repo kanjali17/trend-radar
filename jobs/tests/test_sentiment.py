@@ -75,3 +75,7 @@ def test_topic_terms():
     assert run_signal.topic_terms("Universal Brain Model") == ["Universal Brain Model"]
     assert run_signal.topic_terms("Cohere Transcribe 2.0") == ["Cohere Transcribe 2.0"]
     assert run_signal.topic_terms("OpenFace") == ["OpenFace"]
+    # Review of PR 23: broad platforms, possessives and quotes.
+    assert run_signal.topic_terms("OpenAI o3 pro") == ["OpenAI o3 pro"]
+    assert run_signal.topic_terms("DeepSeek’s V4") == ["DeepSeek’s V4", "DeepSeek"]
+    assert run_signal.topic_terms('"Vibe coding" backlash') == ["Vibe coding backlash"]
