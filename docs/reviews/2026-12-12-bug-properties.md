@@ -11,9 +11,10 @@ Every test was run against the code just before its fix (a worktree at the fix c
 | Web (citations, Radar, Signal) | 17 | 10 on the bug, 7 only because the helper or field did not exist yet | `apps/web/lib/*.props.test.mjs` |
 | Pipeline (citations, heat, explainers, LLM, link keys, RSS, HN) | 29 | 29 | `jobs/tests/props/test_props_{citations,pipeline,links_rss}.py` |
 | Signal (voices, X search, HN voices, Signal run, labs, breakouts) | 38 | 38 | `jobs/tests/props/test_props_{voices,signal,breakouts}.py` |
-| **All** | **84** | **77 on the bug, 7 by missing helper** | |
+| Round 2 (importance ranking, link keys, rank step, LLM quota) | 34 | 34 | `jobs/tests/props/test_props_{importance,round2}.py` |
+| **All** | **118** | **111 on the bug, 7 by missing helper** | |
 
-Eight web tests (W1 to W8) cover bugs that were fixed at two layers and also have a pipeline test (P1 to P5): the jobs drop uncited or emptied text, and the web app hides it too. So the 84 tests cover 76 distinct bugs. Two more (W14, W16) had tests until 93df8f5 removed the feature they guarded (heat sections and the range toggle); they stay in the table as retired. About 40 fixes could not be written as properties; they are listed at the end with the reason.
+Eight web tests (W1 to W8) cover bugs that were fixed at two layers and also have a pipeline test (P1 to P5): the jobs drop uncited or emptied text, and the web app hides it too. So the 118 tests cover 110 distinct bugs. Three more fixes from the same day (#29, #33, #38) came with their own generated-input tests from the invariants thread, so they are listed in round 2 without a duplicate. Two more (W14, W16) had tests until 93df8f5 removed the feature they guarded (heat sections and the range toggle); they stay in the table as retired. About 40 fixes could not be written as properties; they are listed at the end with the reason.
 
 Run them: `python -m pytest -q jobs/tests/props` (about 15 s) and `cd apps/web && npm test`. `HYPOTHESIS_PROFILE=thorough` searches 5,000 examples per test instead of 200.
 
@@ -124,6 +125,62 @@ W3, W4, W10, W11, W12, W18 and W19 pass the property now; before the fix they fa
 | S38 | A lab post returned by both searches was stored twice | 85889e3 | test_props_breakouts.py::test_each_lab_post_is_stored_once | yes |
 
 
+## Round 2: fixes merged on Dec 12 after PR 35
+
+Files: `jobs/tests/props/test_props_importance.py` (28 tests), `jobs/tests/props/test_props_round2.py` (6 tests). No web test file was needed.
+
+| # | Bug (plain words) | Fixed in (commit / PR) | Test | Fails before fix? |
+|---|---|---|---|---|
+| R1 | First-party detection read only item URLs, so an Anthropic launch seen through HN and Reddit links had no first party | e09242a / PR 27 | test_props_importance.py::test_first_party_is_read_from_outbound_links | yes |
+| R2 | An OpenAI blog post with a dead HN repost scored 80+ and was must-know | e09242a / PR 27 | test_props_importance.py::test_a_dead_repost_does_not_make_a_company_post_must_know | yes |
+| R3 | Freshness counted from the topic's first day, so a launch today on an old topic was crushed | e09242a / PR 27 | test_props_importance.py::test_freshness_counts_from_the_current_burst_not_the_topics_first_day | yes |
+| R4 | Headline rules misfired: "tokens/sec" as the SEC, "weekend hack" as security, "raises questions" as funding, "Introduction to" as a launch | e09242a / PR 27 | test_props_importance.py::test_round1_headline_phrases_do_not_misfire | yes |
+| R5 | Meta-learning, Cursor-based, Claude Shannon, Nikola Tesla and similar matched companies | e09242a / PR 27 | test_props_importance.py::test_round1_everyday_names_are_not_companies | yes |
+| R6 | Chat shares, forums, Google Docs, app store pages, GitHub issues and personal X accounts counted as a company's own announcement | e09242a / PR 27 | test_props_importance.py::test_user_content_on_company_hosts_is_not_first_party | yes |
+| R7 | Titles were read in storage order, so the same topic could score differently | e09242a / PR 27 | test_props_importance.py::test_importance_does_not_depend_on_item_order | yes |
+| R8 | A rumoured launch could be must-know | e09242a / PR 27 | test_props_importance.py::test_rumours_are_never_must_know | yes |
+| R9 | A tier-1 company's own announcement with no verb ("GPT-6.3") scored as plain news | f155c09 / PR 27 | test_props_importance.py::test_a_tier1_companys_verbless_announcement_is_a_launch | yes |
+| R10 | Must-know never expired on topics with a company repo, because repos are re-fetched every run | f155c09 / PR 27 | test_props_importance.py::test_must_know_expires_even_when_a_company_repo_is_refetched | yes |
+| R11 | Minor first-party posts with a small HN thread were must-know | f155c09 / PR 27 | test_props_importance.py::test_minor_first_party_posts_are_not_must_know | yes |
+| R12 | Versioned model names (GPT-4o, Qwen3, DeepSeek-R1, Llama-3.1-8B, Grok-4) matched no company | f155c09 / PR 27 | test_props_importance.py::test_versioned_model_names_name_their_company | yes |
+| R13 | Outages ("Cloudflare is down") were plain news | f155c09 / PR 27 | test_props_importance.py::test_outages_are_security_news | yes |
+| R14 | Apple Pie, Azure Sky, Gemini Season, The Oracle Problem matched companies | f155c09 / PR 27 | test_props_importance.py::test_round2_common_words_are_not_companies | yes |
+| R15 | "Stock drops" was a launch, "fired up" drama, "Ruling out" and "Banned words" policy | f155c09 / PR 27 | test_props_importance.py::test_round2_event_rules_do_not_misfire | yes |
+| R16 | Ask HN threads and tutorials ranked as news | f155c09 / PR 27 | test_props_importance.py::test_ask_hn_and_tutorials_rank_as_evergreen | yes |
+| R17 | A naive timestamp crashed the score | f155c09 / PR 27 | test_props_importance.py::test_naive_timestamps_are_read_as_utc | yes (the TypeError is the bug) |
+| R18 | Corroboration counted ignored reposts as confirmation | f155c09 / PR 27 | test_props_importance.py::test_dead_reposts_do_not_count_as_corroboration | yes |
+| R19 | "How to" or "Ask HN" wording in a summary turned a tier-1 launch into evergreen | c0a8d8c / PR 27 | test_props_importance.py::test_evergreen_wording_cannot_hide_a_tier1_launch | yes |
+| R20 | Routine company posts ("OpenAI Residency", "Gemini at Wendy's") were must-know | c0a8d8c / PR 27 | test_props_importance.py::test_routine_company_posts_are_not_must_know | yes |
+| R21 | "Linear probes" and "investigate scaling laws" were policy, "malicious prompts" and "Incident.io" security | c0a8d8c / PR 27 | test_props_importance.py::test_round3_broadened_rules_do_not_misfire | yes |
+| R22 | "Big Apple", "r/ChatGPT", "B100" and "Windows" matched companies | c0a8d8c / PR 27 | test_props_importance.py::test_round3_lookalike_names_are_not_companies | yes |
+| R23 | "Tiny lab beats GPT-5" credited OpenAI and could reach must-know | c0a8d8c / PR 27 | test_props_importance.py::test_beating_a_big_model_does_not_make_its_company_the_subject | yes |
+| R24 | "Teases" and "coming next month" counted as a real launch | c0a8d8c / PR 27 | test_props_importance.py::test_teasers_are_speculative | yes |
+| R25 | A company's explainer ("How much water does AI use?") was must-know as an inferred launch | 126992e / PR 27 | test_props_importance.py::test_a_company_explainer_is_not_a_launch | yes |
+| R26 | A tier-1 company's own report with a dead repost and no heat sank out of view | 126992e / PR 27 | test_props_importance.py::test_a_tier1_companys_own_report_stays_visible_for_two_days | yes |
+| R27 | Hot topics with older items were crushed by freshness | 126992e / PR 27 | test_props_importance.py::test_freshness_is_never_below_attention | yes |
+| R28 | A company repo with no announcement read "Official Meta news" | 126992e / PR 27 | test_props_importance.py::test_a_company_repo_reads_released_by_not_official_news | yes |
+| R29 | An aggregator entry was keyed by its own permalink, so it never met the HN story about the same article | 000b5db / PR 32 | test_props_round2.py::test_aggregator_entries_key_by_the_article_they_link | yes |
+| R30 | docs.github.com, gist and other GitHub subdomains were read as repos | 3ca9d6b / PR 36 | test_props_round2.py::test_github_and_hf_lookalike_hosts_are_not_repos | yes |
+| R31 | A paper's arXiv and HF Papers listings counted as two sources | adc9736 | test_props_round2.py::test_a_papers_arxiv_and_hf_listings_are_one_source | yes (runs the real clustering step; also fails when the fix is undone on main) |
+| R32 | A daily-quota 429 was retried with long waits instead of going to the fallback model | 062241c / PR 31 | test_props_round2.py::test_a_used_up_daily_quota_goes_straight_to_the_fallback | yes |
+| R33 | Hot topics carried only by repos and models were skipped by the rank step | c4de9f0, 80481b2 / PR 31 | test_props_round2.py::test_hot_repo_only_topics_are_ranked | yes (at both commits) |
+| R34 | The in-memory rank step scored topics first seen after the ranking time | 80481b2 / PR 31 | test_props_round2.py::test_topics_first_seen_after_the_ranking_time_are_not_ranked | yes |
+
+### Already covered by the invariants thread's property tests
+These three fixes landed with their own generated-input tests, so no duplicate was written. Each was re-run against the code before its fix:
+- e9d2db1 (#29), items sharing a repo, paper or model split across topics: `jobs/tests/test_invariants_cluster.py` fails on the bug (`{10: 1} == {10: 1, 11: 1}`).
+- 3389286 (#33), spend not written per call so the monthly cap could be passed: `jobs/tests/test_invariants_budget.py` fails before the fix only by signature (`Budget` had no `ledger` argument).
+- d93cd03 (#38), old topics called new past 200 on the radar: `apps/web/lib/invariants.test.mjs` fails before the fix only by signature (no `SNAPSHOT_MAX` export).
+
+### Not expressible as properties (round 2)
+- 80481b2 (2) and (3): stale "why" reasons cleared and importance snapshots upserted. SQL in `rank.run`, Postgres only.
+- 80481b2 (4) and (5): the live query uses source_count, and the eval needs 4+ days with live heat. SQL and an eval threshold, not a bug in a pure function.
+- c4de9f0, Postgres half: the same filter in `rank.load` SQL. The in-memory half is R33.
+- 062241c, second half: a dry run spent LLM quota. A CLI flag in `run_trends.main`.
+- 48af58b: the build failed when the database was down. In `components/loaders.tsx`, an async server component.
+- e09242a (8), (9): backtest reconstruction and docs. e09242a (5), f155c09 (10): regex coverage additions (new drama words, currencies, product names). These add matches, and the misfires they also fixed are R4, R15 and R21.
+- Feature or tuning commits with no bug: 6850024, 848ec53, 4775a35, 5dbab74, 30bfe21, 8d55b45, 0a56cac, 93df8f5.
+
 ## Not expressible as properties
 
 ### Web
@@ -158,3 +215,7 @@ W3, W4, W10, W11, W12, W18 and W19 pass the property now; before the fix they fa
 ## Review
 
 A separate reviewer agent re-ran 37 of the 86 tests against their pre-fix code and found no blockers. Fixed from its notes: W3, W18 and W19 relabelled as signature-only (totals updated), a late-run test now uses `assume` instead of returning early, and a numbering gap. Noted, not changed: a few properties are close to example tables (four spam phrases), and P21 falls back to its own copy of the old inline decode, as stated above.
+
+### Review of round 2
+
+A separate reviewer agent ran all 34 round 2 tests against their pre-fix code; all failed on the bug. Fixed from its notes: R31 checked only the helper, so undoing the fix in `pipeline.py` went unnoticed. It now runs `pipeline.compute` and fails when the fix is undone. Noted, not changed: many importance tests draw from short phrase lists, so they behave more like example tables than broad properties. They still pin each misfire the reviews found.
