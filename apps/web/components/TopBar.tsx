@@ -11,8 +11,6 @@ import { useNow } from "@/lib/local";
 const NAV = [
   { href: "/signal", label: "Signal" },
   { href: "/", label: "Radar" },
-  { href: "/brief", label: "Brief" },
-  { href: "/scorecard", label: "Scorecard" },
   { href: "/concepts", label: "My concepts" },
 ];
 

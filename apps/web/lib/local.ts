@@ -72,7 +72,7 @@ export const KEYS = {
   visit: "tr.visit",
   /** Heat and verdict of each followed topic when the user last looked at it (lib/visits.ts SeenMap). */
   seen: "tr.seen",
-  /** "done" once the first-run interests picker and tour were finished or skipped. */
+  /** "done" once the first-run interests picker was finished or skipped. */
   onboarded: "tr.onboarded",
   /** Signal cards read in the latest run: { [runDay]: slug[] } (lib/signal.ts). */
   signalRead: "tr.signalRead",
