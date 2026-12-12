@@ -106,3 +106,65 @@ def test_over_budget_skips_x(store, monkeypatch):
     monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
     out = run_signal.run(conn, Fake({"labels": []}), Budget(84.9, 85.0), "token", datetime.now(timezone.utc))
     assert out["x"] == "over budget" and "x" not in out["sources"]
+
+
+# Regressions from the PR 19 review.
+
+def test_x_failure_mid_topic_still_records_spend_keeps_hn_and_stops_x(store, monkeypatch):
+    conn = store.conn
+    seed(conn)
+    conn.execute("insert into topics (slug, name, source_count, heat_score) values ('t2', 'Other topic', 2, 50)")
+    conn.commit()
+    calls = {"search": 0}
+    base = transport({})
+
+    def handler(req):
+        if req.url.path == "/2/users":
+            return httpx.Response(401, text="nope")
+        if req.url.path.endswith("/search/recent"):
+            calls["search"] += 1
+        return base.handle_request(req)
+
+    real = httpx.Client
+    mt = httpx.MockTransport(handler)
+    monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
+    monkeypatch.setattr(run_signal.x_search.httpx, "Client", lambda **kw: real(transport=mt))
+    run_id = conn.execute("insert into job_runs (job, started_at) values ('signal', now()) returning id").fetchone()[0]
+    conn.commit()
+    budget = Budget(0.0, 85.0)
+    out = run_signal.run(conn, Fake({"labels": []}), budget, "token", datetime.now(timezone.utc), run_id)
+    assert out["x"] == "error" and calls["search"] == 1           # no second paid search after the failure
+    assert round(budget.spent, 3) == round(4 * 0.005, 3)           # the search was billed and recorded
+    assert float(conn.execute("select cost_usd from job_runs where id = %s", (run_id,)).fetchone()[0]) == 0.02
+    assert out["sources"].get("hn") == 2                           # HN voices kept for the topic
+
+
+def test_llm_down_falls_back_to_word_list_and_keeps_mood(store, monkeypatch):
+    conn = store.conn
+    tid = seed(conn)
+    mt = transport({})
+    real = httpx.Client
+    monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
+    calls = []
+
+    class Down(Fake):
+        def respond(self, prompt, **kw):
+            calls.append(1)
+            raise RuntimeError("LLM rate-limited after retries")
+    conn.execute("insert into topics (slug, name, source_count, heat_score) values ('t2', 'Other', 2, 50)")
+    conn.commit()
+    out = run_signal.run(conn, Down(None), Budget(0.0, 85.0), "", datetime.now(timezone.utc))
+    assert out["stance"] == "word list" and len(calls) == 1         # gave up after the first failure
+    m = conn.execute("select positive + mixed + skeptical + neutral, kept from topic_mood where topic_id = %s",
+                     (tid,)).fetchone()
+    assert m[1] == 1 and abs(m[0] - 1) < 0.01                       # still a real mood, not zeros
+
+
+def test_malformed_labels_do_not_crash(store, monkeypatch):
+    conn = store.conn
+    seed(conn)
+    mt = transport({})
+    real = httpx.Client
+    monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
+    out = run_signal.run(conn, Fake({"labels": 5}), Budget(0.0, 85.0), "", datetime.now(timezone.utc))
+    assert out["kept"] == 1

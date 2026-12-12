@@ -45,21 +45,30 @@ def lexicon_stance(text: str) -> tuple[str, str]:
     return "neutral", ""
 
 
-def label(llm, topic: str, one_liner: str | None, posts: list[Post]) -> list[tuple[str | None, str | None]]:
-    """(stance, quote) per post, in order. stance None means the label was dropped."""
+def label(llm, topic: str, one_liner: str | None, posts: list[Post]) -> list[tuple[str | None, str | None]] | None:
+    """(stance, quote) per post, in order. stance None means the label was dropped.
+    None when the LLM call itself failed, so the caller can fall back for the rest of the run."""
     if not posts:
         return []
     if not (llm and llm.enabled):
-        return [lexicon_stance(p.text) for p in posts]
+        return lexicon(posts)
     numbered = "\n\n".join(f"[{i}] {p.text[:MAX_POST_CHARS]}" for i, p in enumerate(posts, 1))
     prompt = render(PROMPT.read_text(), topic=topic, one_liner=one_liner or "", posts=numbered)
     out: list[tuple[str | None, str | None]] = [(None, None)] * len(posts)
     try:
-        data = parse_json(llm.respond(prompt, max_output_tokens=3000).text)
-    except Exception as exc:  # one topic's labels failing must not stop the run
+        reply = llm.respond(prompt, max_output_tokens=3000).text
+    except Exception as exc:  # rate-limited or down
         log.warning("stance labels failed for %s: %s", topic, exc)
+        return None
+    try:
+        data = parse_json(reply)
+    except ValueError as exc:  # a bad reply drops this topic's labels only
+        log.warning("stance labels unreadable for %s: %s", topic, exc)
         return out
-    for row in (data.get("labels") if isinstance(data, dict) else None) or []:
+    rows = data.get("labels") if isinstance(data, dict) else None
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
         try:
             n, stance, quote = int(row.get("n")), row.get("stance"), (row.get("quote") or "").strip()
         except (TypeError, ValueError, AttributeError):
@@ -71,6 +80,10 @@ def label(llm, topic: str, one_liner: str | None, posts: list[Post]) -> list[tup
         elif quote_ok(quote, posts[n - 1].text):
             out[n - 1] = (stance, quote)
     return out
+
+
+def lexicon(posts: list[Post]) -> list[tuple[str, str]]:
+    return [lexicon_stance(p.text) for p in posts]
 
 
 def mood(rows: list[tuple[float, str | None]]) -> dict[str, float]:

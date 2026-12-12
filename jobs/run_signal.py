@@ -82,7 +82,7 @@ def save_authors(conn, source: str, authors: dict[str, Author], now: datetime) -
                         (source, aid, *vals, now))
 
 
-def x_posts(conn, xs: x_search.XSearch, terms: list[str], now: datetime) -> list[Post]:
+def x_posts(conn, xs: x_search.XSearch, budget: Budget, terms: list[str], now: datetime) -> list[Post]:
     query = x_search.build_query(terms[0], terms[1:])
     if not query:
         return []
@@ -90,9 +90,10 @@ def x_posts(conn, xs: x_search.XSearch, terms: list[str], now: datetime) -> list
     ids = sorted({r["author_id"] for r in raw if r["author_id"]})
     authors = cached_authors(conn, "x", ids, now)
     missing = [i for i in ids if i not in authors]
-    if missing:
+    if missing and budget.can_spend(xs.spent_unrecorded + len(missing) * x_search.PRICE_USER):
         fresh = xs.users(missing)
         save_authors(conn, "x", fresh, now)
+        conn.commit()               # paid profiles stay cached whatever happens to the rest of the topic
         authors.update(fresh)
     return x_search.to_posts(raw, authors)
 
@@ -120,6 +121,10 @@ def hn_posts(conn, client: httpx.Client, story_ids: list[str], now: datetime) ->
     return hn_voices.to_posts(raw, authors)
 
 
+def _clean(s: str | None) -> str | None:
+    return s.replace("\x00", "") if s else s
+
+
 def save_topic(conn, topic_id: int, day: date, kept, labels, receipt: dict, seen: dict[str, int]) -> dict:
     rows = []
     with conn.cursor() as cur:
@@ -133,7 +138,7 @@ def save_topic(conn, topic_id: int, day: date, kept, labels, receipt: dict, seen
                 "stance = coalesce(excluded.stance, signal_posts.stance), "
                 "stance_quote = coalesce(excluded.stance_quote, signal_posts.stance_quote), "
                 "likes = excluded.likes, reposts = excluded.reposts, replies = excluded.replies",
-                (topic_id, p.source, p.external_id, p.url, p.text[:2000], p.author.handle, p.author.name, v.role,
+                (topic_id, p.source, p.external_id, p.url, _clean(p.text)[:2000], p.author.handle, _clean(p.author.name), v.role,
                  v.tier, v.credibility, v.sourced, v.reasons, stance, quote, p.likes, p.reposts, p.replies, p.posted_at))
             rows.append((v.credibility, stance))
         m = sentiment.mood(rows)
@@ -148,11 +153,23 @@ def save_topic(conn, topic_id: int, day: date, kept, labels, receipt: dict, seen
     return m
 
 
-def run(conn, llm, budget: Budget, bearer: str, now: datetime) -> dict:
+def record_cost(conn, run_id: int | None, budget: Budget) -> None:
+    """Write spend so far onto this run's job_runs row, so a killed run still counts toward the budget."""
+    if run_id is None:
+        return
+    with conn.cursor() as cur:
+        cur.execute("update job_runs set cost_usd = %s where id = %s", (round(budget.spent, 4), run_id))
+    conn.commit()
+
+
+def run(conn, llm, budget: Budget, bearer: str, now: datetime, run_id: int | None = None) -> dict:
     client = httpx.Client(timeout=30, headers={"User-Agent": USER_AGENT})
     xs = x_search.XSearch(bearer) if bearer else None
     topics = pick_topics(conn, TOP_N)
-    use_x = bool(xs) and budget.can_spend(x_search.estimate(len(topics), X_PER_TOPIC))
+    # Worst case per topic: the API returns at least 10 posts, and every author may be new.
+    per_topic = x_search.estimate(1, max(10, min(100, X_PER_TOPIC)), new_author_share=1.0)
+    x_state = "no key" if not xs else "on"
+    llm_ok = True
     totals = {"seen": 0, "kept": 0, "receipt": {c: 0 for c in voices.REJECT_CODES}, "sources": {}}
     for t in topics:
         terms = topic_terms(t["name"])
@@ -160,24 +177,44 @@ def run(conn, llm, budget: Budget, bearer: str, now: datetime) -> dict:
         seen: dict[str, int] = {}
         try:
             hn = hn_posts(conn, client, hn_story_ids(conn, t["id"]), now)
+            conn.commit()
             posts += hn
             seen["hn"] = len(hn)
-            if use_x:
-                before = xs.spent
-                x = x_posts(conn, xs, terms, now)
-                budget.record(f"x_signal:{t['id']}", xs.spent - before)
-                posts += x
-                seen["x"] = len(x)
         except Exception:
             conn.rollback()
-            log.exception("signal fetch failed for %s", t["name"])
+            log.exception("HN voices failed for %s", t["name"])
+        if x_state == "on" and not budget.can_spend(per_topic):
+            x_state = "over budget"
+        if x_state == "on":
+            try:
+                x = x_posts(conn, xs, budget, terms, now)
+                posts += x
+                seen["x"] = len(x)
+            except Exception:
+                conn.rollback()
+                log.exception("X search failed for %s; no more X calls this run", t["name"])
+                x_state = "error"
+            finally:
+                budget.record(f"x_signal:{t['id']}", xs.take_unrecorded())
+                record_cost(conn, run_id, budget)
+        if not posts:
             continue
         # HN comments sit under the topic's own threads, so only X posts need the topic-mention check.
         kept_hn, rec_hn = voices.screen([p for p in posts if p.source != "x"], now)
         kept_x, rec_x = voices.screen([p for p in posts if p.source == "x"], now, topic_terms=terms)
         kept = sorted(kept_hn + kept_x, key=lambda pv: -pv[1].credibility)[:40]
         receipt = {c: rec_hn[c] + rec_x[c] for c in voices.REJECT_CODES}
-        labels = sentiment.label(llm, t["name"], t.get("one_liner"), [p for p, _ in kept])
+        labels = None
+        if llm_ok:
+            try:
+                labels = sentiment.label(llm, t["name"], t.get("one_liner"), [p for p, _ in kept])
+            except Exception:
+                log.exception("stance labels crashed for %s", t["name"])
+            if labels is None:
+                llm_ok = False          # rate-limited or down: don't wait out retries on every topic
+                log.warning("LLM unavailable; using the word-list stance for the rest of this run")
+        if labels is None or (kept and all(st is None for st, _ in labels)):
+            labels = sentiment.lexicon([p for p, _ in kept])     # never overwrite a mood with zeros
         try:
             m = save_topic(conn, t["id"], now.date(), kept, labels, receipt, seen)
             conn.commit()
@@ -196,7 +233,8 @@ def run(conn, llm, budget: Budget, bearer: str, now: datetime) -> dict:
         cur.execute("insert into signal_runs (ran_at, seen, kept, receipt, sources) values (%s,%s,%s,%s,%s)",
                     (now, totals["seen"], totals["kept"], json.dumps(totals["receipt"]), json.dumps(totals["sources"])))
     conn.commit()
-    totals["x"] = "on" if use_x else ("over budget" if xs else "no key")
+    totals["x"] = x_state
+    totals["stance"] = "llm" if llm_ok else "word list"
     return totals
 
 
@@ -212,7 +250,7 @@ def main() -> int:
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
                     run_cap=float(os.environ.get("SIGNAL_RUN_CAP_USD", "2.5")))
     try:
-        result = run(store.conn, pick_llm(), budget, os.environ.get("X_API_BEARER_TOKEN", ""), now)
+        result = run(store.conn, pick_llm(), budget, os.environ.get("X_API_BEARER_TOKEN", ""), now, run_id)
     except Exception as exc:
         store.finish_job(run_id, False, 0, repr(exc)[:2000], budget.spent)
         raise
