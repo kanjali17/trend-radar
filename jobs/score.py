@@ -68,13 +68,21 @@ def activity_time(item: Item) -> datetime | None:
 
 def source_family(item: Item) -> str:
     """Independent reporting counts once per publisher: arXiv and HF Papers listing the same paper are
-    one family, every HN thread is one, but The Verge and CNBC reporting the same story are two
-    (an outlet is the article's host). Company posts (rss) stay one family whatever the feed."""
+    one family, but The Verge and CNBC reporting the same story are two (an outlet is the article's
+    host), and so are two HN threads on articles from two different sites. Company posts (rss) stay one family whatever the feed."""
     if item.kind in PAPER_KINDS:
         return "papers"
     if item.source == "news":
         return f"news:{_outlet_host(item)}"
+    if item.source == "hn":
+        return f"hn:{_hn_linked_host(item)}"
     return item.source
+
+
+def _hn_linked_host(item: Item) -> str:
+    """The publisher an HN link post discusses; text posts (Ask/Show HN) share one family."""
+    first = (item.body or "").split("\n", 1)[0].strip()
+    return links.host(first) if first.startswith("http") else "self"
 
 
 # Techmeme entries point at someone else's article; they count as that article's outlet.
@@ -92,7 +100,25 @@ def _outlet_host(item: Item) -> str:
 
 def source_families(items: list[Item]) -> int:
     """Independent sources for the two-source rule (Topic.source_count)."""
-    return len({source_family(i) for i in items})
+    return len(families(items))
+
+
+# An HN thread below this (points and comments) is a repost nobody engaged with: it can make a topic
+# have an HN source, but not a second one (the same floor as importance.LOW_ENGAGEMENT).
+HN_INDEPENDENT_POINTS, HN_INDEPENDENT_COMMENTS = 50, 20
+
+
+def families(items: list[Item]) -> set[str]:
+    fams, minor_hn = set(), False
+    for it in items:
+        if (it.source == "hn" and (it.score or 0) < HN_INDEPENDENT_POINTS
+                and (it.comments or 0) < HN_INDEPENDENT_COMMENTS):
+            minor_hn = True
+            continue
+        fams.add(source_family(it))
+    if minor_hn and not any(f.startswith("hn:") for f in fams):
+        fams.add("hn:")
+    return fams
 
 
 @dataclass
@@ -119,14 +145,14 @@ def topic_heat(items: list[Item], norm: dict[tuple[str, str], float], now: datet
         elif t >= week_start:
             prev += w
     baseline = max(prev / 7.0, BASELINE_FLOOR)
-    families = {source_family(it) for it in items}
-    heat_raw = (e24 / baseline) * (1 + 0.25 * (len(families) - 1))
-    if families == {"papers"}:
+    fams = families(items)
+    heat_raw = (e24 / baseline) * (1 + 0.25 * (len(fams) - 1))
+    if fams == {"papers"}:
         heat_raw *= PAPER_ONLY_PENALTY
     start = min((t for it in items if (t := activity_time(it))), default=now)
     age_h = max((now - max(start, week_start)).total_seconds() / 3600, 0.0)
     heat_raw /= (age_h + 2) ** GRAVITY
-    return TopicHeat(e24, baseline, len(families), age_h, heat_raw)
+    return TopicHeat(e24, baseline, len(fams), age_h, heat_raw)
 
 
 def percentile_scores(raw: dict[int, float], reference: list[float]) -> dict[int, float]:

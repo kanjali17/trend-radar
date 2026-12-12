@@ -94,7 +94,7 @@ _EXPLOITED = re.compile(r"\b(actively exploited|exploited in the wild|(mass|wide
                         r"under (active )?exploitation|exploited (zero|0)-days?|(zero|0)-days? (is |are )?(being )?exploited)\b", re.I)
 _BILLION = re.compile(r"[$€£]\s?\d+(\.\d+)?\s?(B|bn|billion|T|trillion)\b", re.I)
 PAPER_KINDS = {"arxiv", "hf_paper"}
-LOW_ENGAGEMENT = {"hn": 50, "reddit": 50}      # a repost below this (points) doesn't count as independent
+LOW_ENGAGEMENT = {"hn": score.HN_INDEPENDENT_POINTS, "reddit": score.HN_INDEPENDENT_POINTS}      # a repost below this (points) doesn't count as independent
 CODE_KINDS = {"github", "hf_model"}
 PRIMARY_KINDS = PAPER_KINDS | CODE_KINDS
 
