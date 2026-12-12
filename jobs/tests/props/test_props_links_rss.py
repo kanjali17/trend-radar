@@ -53,7 +53,9 @@ def test_zoneless_rss_dates_are_read_as_utc(when, zone):
 @example("openai.com", "index/gpt-6-3", "simonwillison")
 def test_link_blog_entry_shares_a_key_with_the_launch_post(host, path, blog):
     """3b5a8f3: a link-blog entry about a launch lost its href when the HTML was stripped, so it
-    never met the HN story linking the same launch post and the launch stayed single-source."""
+    never met the HN story linking the same launch post and the launch stayed single-source.
+    (A link back to the blog's own site is not a launch post: 000b5db skips those.)"""
+    assume(host != f"{blog}.net")
     launch = f"https://{host}/{path}"
     xml = f"""<rss><channel><item><title>A new model</title><link>https://{blog}.net/2026/note</link>
 <description>&lt;p&gt;Notes on &lt;a href="{launch}"&gt;the launch&lt;/a&gt;.&lt;/p&gt;</description>

@@ -69,7 +69,24 @@ def _agglomerate(vecs: np.ndarray, threshold: float) -> list[int]:
     return list(model.fit_predict(vecs))
 
 
+def _key_groups(items: list[NewItem]) -> list[list[NewItem]]:
+    """New items that share a link key, directly or through a chain, in first-seen order."""
+    uf = _UnionFind(len(items))
+    first_with_key: dict[str, int] = {}
+    for idx, item in enumerate(items):
+        for k in sorted(item.keys):
+            if k in first_with_key:
+                uf.union(idx, first_with_key[k])
+            else:
+                first_with_key[k] = idx
+    groups: dict[int, list[NewItem]] = {}
+    for idx, item in enumerate(items):
+        groups.setdefault(uf.find(idx), []).append(item)
+    return list(groups.values())
+
+
 def cluster(new_items: list[NewItem], topics: list[ExistingTopic], threshold: float) -> ClusterResult:
+    """Items that share a link key always land in the same topic: they are placed as one group."""
     assignments: dict[int, int] = {}
     leftovers: list[NewItem] = []
 
@@ -81,20 +98,25 @@ def cluster(new_items: list[NewItem], topics: list[ExistingTopic], threshold: fl
     centroids = normalize(np.stack([t.centroid for t in topics])) if topics else None
     topic_ids = [t.id for t in topics]
 
-    for item in new_items:
-        vec = normalize(item.vec.reshape(1, -1))[0]
-        linked = {tid for k in item.keys for tid in key_to_topics.get(k, [])}
+    for group in _key_groups(new_items):
+        vecs = normalize(np.stack([i.vec.reshape(-1) for i in group]))
+        linked = {tid for item in group for k in item.keys for tid in key_to_topics.get(k, [])}
+        target = None
         if linked:
-            best = max(linked, key=lambda tid: float(normalize(by_id[tid].centroid.reshape(1, -1))[0] @ vec))
-            assignments[item.id] = best
-            continue
-        if centroids is not None:
-            sims = centroids @ vec
-            j = int(np.argmax(sims))
-            if sims[j] >= threshold:
-                assignments[item.id] = topic_ids[j]
-                continue
-        leftovers.append(item)
+            mean = normalize(vecs.mean(axis=0, keepdims=True))[0]
+            target = max(sorted(linked),
+                         key=lambda tid: float(normalize(by_id[tid].centroid.reshape(1, -1))[0] @ mean))
+        elif centroids is not None:
+            sims = vecs @ centroids.T                   # members x topics
+            i, j = np.unravel_index(int(np.argmax(sims)), sims.shape)
+            if sims[i, j] >= threshold:
+                target = topic_ids[j]
+        if target is None:
+            leftovers.extend(group)
+        else:
+            assignments.update((item.id, target) for item in group)
+    order = {item.id: n for n, item in enumerate(new_items)}
+    leftovers.sort(key=lambda item: order[item.id])
 
     if not leftovers:
         return ClusterResult(assignments, [])

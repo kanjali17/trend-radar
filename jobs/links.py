@@ -7,6 +7,7 @@ keys before it looks at embeddings.
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 
 from .models import Item
 
@@ -105,9 +106,12 @@ def _outbound_urls(item: Item) -> list[str]:
     HN and Reddit link posts carry the link on the body's first line. An RSS item is the page
     itself, plus the first link in its text (a link-blog entry about a launch links to it).
     """
-    if item.source == "rss":
-        first_link = re.search(r"https?://\S+", item.body or "")
-        return [item.url] + ([first_link.group(0)] if first_link else [])
+    if item.source in ("rss", "news"):
+        # The first link to another site: an aggregator (Techmeme) links its own permalink first.
+        own = urlsplit(item.url or "").netloc.lower().removeprefix("www.")
+        others = [u for u in re.findall(r"https?://\S+", item.body or "")
+                  if urlsplit(u).netloc.lower().removeprefix("www.") != own and url_key(u)]
+        return [item.url] + others[:1]
     if item.source in ("hn", "reddit") and item.body:
         first = item.body.split("\n", 1)[0].strip()
         return [first] if first.startswith("http") else []

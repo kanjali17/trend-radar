@@ -6,7 +6,7 @@ from datetime import datetime
 
 import numpy as np
 
-SOURCES = ("hn", "reddit", "github", "hf", "arxiv", "rss", "x")
+SOURCES = ("hn", "reddit", "github", "hf", "arxiv", "rss", "news", "x")
 CATEGORIES = ("Models", "Tools", "Research", "Companies", "Drama")
 
 

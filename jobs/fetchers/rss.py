@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from datetime import timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-from ..config import RSS_FEEDS, SITEMAP_FEEDS, Settings
+from ..config import NEWS_FEEDS, RSS_FEEDS, SITEMAP_FEEDS, Settings
 from ..models import Item
 from .base import get, make_client, parse_ts, strip_html, utcnow
 
@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 ATOM = "{http://www.w3.org/2005/Atom}"
 DC = "{http://purl.org/dc/elements/1.1/}"
 MAX_AGE = timedelta(hours=72)
-_HREF = re.compile(r'href="(https?://[^"]+)"')
+_HREF = re.compile(r'href=["\']?(https?://[^"\'\s>]+)', re.I)
 # Labs write "GPT‑6.3" with a non-breaking hyphen; HN titles use a plain one.
 _HYPHENS = str.maketrans({"‐": "-", "‑": "-", "­": ""})
 
@@ -40,12 +40,12 @@ def _date(value: str):
     return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)   # "-0000" or no zone
 
 
-def parse(xml_text: str | bytes, site: str) -> list[Item]:
+def parse(xml_text: str | bytes, site: str, source: str = "rss") -> list[Item]:
     root = ET.fromstring(xml_text)
     items = []
     for entry in root.iter("item"):                  # RSS 2.0
         link = _text(entry.find("link")) or _text(entry.find("guid"))
-        items.append(_item(site, link, _text(entry.find("title")),
+        items.append(_item(site, source, link, _text(entry.find("title")),
                            entry.findtext("description") or "",
                            _text(entry.find(f"{DC}creator")),
                            _date(_text(entry.find("pubDate")))))
@@ -54,20 +54,21 @@ def parse(xml_text: str | bytes, site: str) -> list[Item]:
                         if ln.get("rel", "alternate") == "alternate"), entry.find(f"{ATOM}link"))
         link = link_el.get("href", "") if link_el is not None else ""
         summary = entry.findtext(f"{ATOM}summary") or entry.findtext(f"{ATOM}content") or ""
-        items.append(_item(site, link, _text(entry.find(f"{ATOM}title")), summary,
+        items.append(_item(site, source, link, _text(entry.find(f"{ATOM}title")), summary,
                            _text(entry.find(f"{ATOM}author/{ATOM}name")),
                            _date(_text(entry.find(f"{ATOM}published")) or _text(entry.find(f"{ATOM}updated")))))
     return [it for it in items if it.url and it.title]
 
 
-def _item(site: str, link: str, title: str, summary: str, author: str, posted) -> Item:
+def _item(site: str, source: str, link: str, title: str, summary: str, author: str, posted) -> Item:
     # Keep the post's own links after the text: a link-blog entry points at the launch post,
     # and a lab post at its repo or paper. links.keys_for reads them from the body.
     hrefs = list(dict.fromkeys(_HREF.findall(summary)))[:5]
     text = " ".join(strip_html(summary).split()).translate(_HYPHENS)[:1000]
     body = "\n".join(filter(None, [text, " ".join(hrefs)]))
-    return Item(source="rss", external_id=link.strip(), url=link.strip(), title=title,
-                body=body or None, author=author or site, posted_at=posted)
+    # A news item's author is the outlet (TechCrunch), which is what the Sources list shows.
+    return Item(source=source, external_id=link.strip(), url=link.strip(), title=title, body=body or None,
+                author=site if source == "news" else (author or site), posted_at=posted)
 
 
 SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
@@ -116,7 +117,7 @@ def parse_page(html_text: str, url: str, site: str, lastmod) -> Item | None:
         return None
     desc = _html.unescape(meta.get("og:description") or meta.get("description") or "")
     posted = parse_ts(meta.get("article:published_time")) or lastmod
-    return _item(site, url, title, desc, "", posted)
+    return _item(site, "rss", url, title, desc, "", posted)
 
 
 def _fetch_sitemap(client, settings: Settings, site: str, url: str, prefix: str, cutoff) -> list[Item]:
@@ -144,10 +145,11 @@ def fetch_rss(settings: Settings) -> list[Item]:
     items: list[Item] = []
     failed = []
     with make_client() as client:
-        for site, url in RSS_FEEDS:
+        feeds = [(site, url, "rss") for site, url in RSS_FEEDS] + [(site, url, "news") for site, url in NEWS_FEEDS]
+        for site, url, source in feeds:
             try:
-                resp = get(client, url, settings=settings, dump_name=f"rss_{site}.xml")
-                batch = parse(resp.content, site)
+                resp = get(client, url, settings=settings, dump_name=f"{source}_{site}.xml")
+                batch = parse(resp.content, site, source)
             except Exception as exc:  # one dead feed must not drop the others
                 log.warning("RSS feed %s (%s) failed: %s", site, url, exc)
                 failed.append(site)
@@ -165,6 +167,6 @@ def fetch_rss(settings: Settings) -> list[Item]:
                 continue
             log.info("sitemap %s: %d posts from the last %dh", site, len(batch), MAX_AGE.total_seconds() // 3600)
             items.extend(batch)
-    if failed and len(failed) == len(RSS_FEEDS) + len(SITEMAP_FEEDS):
+    if failed and len(failed) == len(feeds) + len(SITEMAP_FEEDS):
         raise RuntimeError(f"every RSS feed failed: {failed}")
     return items

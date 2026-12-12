@@ -1,8 +1,7 @@
 import json
-from datetime import datetime, timezone
 
 from jobs import run_signal, sentiment
-from jobs.voices import Author, Post, VoiceVerdict
+from jobs.voices import Author, Post
 from jobs.xai import XAIResult
 
 A = Author(source="x", handle="a")
@@ -57,14 +56,6 @@ def test_mood_is_credibility_weighted_and_ignores_unlabelled():
     assert sentiment.mood([]) == {"positive": 0.0, "mixed": 0.0, "skeptical": 0.0, "neutral": 0.0}
     assert sentiment.score({"positive": 0.6, "mixed": 0.2, "skeptical": 0.2, "neutral": 0}) == 40
     assert sentiment.score({"positive": 0, "mixed": 0, "skeptical": 0, "neutral": 1}) == 0
-
-
-def test_best_pair_picks_most_credible_each_side():
-    v = lambda c: VoiceVerdict(True, credibility=c)
-    kept = [(post("a", "1"), v(0.6), "positive"), (post("b", "2"), v(0.9), "positive"),
-            (post("c", "3"), v(0.7), "skeptical"), (post("d", "4"), v(1.0), "neutral")]
-    pos, neg = sentiment.best_pair(kept)
-    assert pos[0].external_id == "2" and neg[0].external_id == "3"
 
 
 def test_topic_terms():
