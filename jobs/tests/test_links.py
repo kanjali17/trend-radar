@@ -55,3 +55,10 @@ def test_plain_names_need_matching_owner():
     other = mk("hf", "model:Cactus-Compute/mirage", "Cactus-Compute/mirage")
     paper = mk("arxiv", "2612.3", "MIRAGE: Unlocking Proactive Video Understanding")
     assert not (keys_for(other) & keys_for(paper))
+
+
+def test_subdomains_are_not_repos_or_models():
+    """docs.github.com/en/copilot is a docs page, not the repo en/copilot (merged unrelated changelog posts)."""
+    it = mk("hn", "3", "x", body="https://docs.github.com/en/copilot/concepts https://gist.github.com/a/b "
+                                "https://discuss.huggingface.co/t/x https://github.com/acme/real https://www.github.com/acme/two")
+    assert {k for k in keys_for(it) if k.startswith(("gh:", "hf:"))} == {"gh:acme/real", "gh:acme/two"}
