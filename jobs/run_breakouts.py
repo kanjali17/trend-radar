@@ -33,14 +33,26 @@ MIN_RATIO = float(os.environ.get("BREAKOUT_MIN_RATIO", "3"))   # "far more than 
 HN_FLOOR = 30.0   # a typical front-page story gets ~30 points + comments in its first hours
 
 
-def x_due(now: datetime) -> bool:
+def x_due(now: datetime, last_fetch: datetime | None) -> bool:
+    """Whether this run should buy the X search. Daily mode: the first run at or after a listed UTC hour
+    that hasn't fetched since that hour, so a duplicate dispatch doesn't pay twice and a late one still runs."""
     mode = os.environ.get("X_BREAKOUTS", "daily")
     if mode in ("1", "always"):
         return True
     if mode in ("0", "off"):
         return False
-    hours = {int(h) for h in os.environ.get("X_BREAKOUT_HOURS", "14").split(",") if h.strip().isdigit()}
-    return now.hour in hours
+    hours = sorted({int(h) for h in os.environ.get("X_BREAKOUT_HOURS", "14").split(",") if h.strip().isdigit()})
+    passed = [h for h in hours if h <= now.hour]
+    if not passed:
+        return False
+    due_at = now.replace(hour=passed[-1], minute=0, second=0, microsecond=0)
+    return last_fetch is None or last_fetch < due_at
+
+
+def last_x_fetch(conn) -> datetime | None:
+    with conn.cursor() as cur:
+        cur.execute("select max(fetched_at) from items where source = 'x'")
+        return cur.fetchone()[0]
 
 
 def load_items(conn, since: datetime, keys: list[tuple[str, str]]) -> list[Item]:
@@ -144,11 +156,15 @@ def main() -> int:
                 fetched["bsky"] = f"error: {exc}"[:120]
         # Hourly X search would cost about $9 a day, so it runs once a day (UTC hours in X_BREAKOUT_HOURS,
         # default the US morning) to catch posts breaking out; X_BREAKOUTS=1 forces every run, =0 turns it off.
-        if bearer and x_due(now) and budget.can_spend(MAX_RESULTS * (PRICE_POST + PRICE_USER)):
-            x_items, cost = fetch_x(bearer, now)
-            budget.record("x_api_search", cost)
-            items += x_items
-            fetched["x"] = len(x_items)
+        if bearer and x_due(now, last_x_fetch(conn)) and budget.can_spend(MAX_RESULTS * (PRICE_POST + PRICE_USER)):
+            try:
+                x_items, cost = fetch_x(bearer, now)
+                budget.record("x_api_search", cost)
+                items += x_items
+                fetched["x"] = len(x_items)
+            except Exception as exc:        # cap reached or a rejected query: keep the HN and Bluesky breakouts
+                log.warning("X breakouts failed: %s", exc)
+                fetched["x"] = f"error: {exc}"[:120]
         store.upsert_items(items, now)
 
         recent = load_items(conn, now - timedelta(days=30), [(it.source, it.external_id) for it in items])

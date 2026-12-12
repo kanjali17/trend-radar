@@ -19,9 +19,9 @@ PRICE_POST, PRICE_USER = 0.005, 0.010
 # Tech-wide, not just AI, and no has:links: a small creator's text-only post (a proof sketch, a
 # first-hand account) is exactly the kind of breakout worth catching. Ranked afterwards by breakout ratio.
 QUERY = (
-    '(AI OR LLM OR GPT OR "open source" OR "open weights" OR agents OR OpenAI OR Anthropic OR Claude OR '
-    'Gemini OR Grok OR DeepSeek OR Nvidia OR GPU OR chips OR startup OR "tech layoffs" OR robotics OR '
-    'conjecture OR theorem OR "machine learning") '
+    '(AI OR LLM OR GPT OR "open source" OR "open weights" OR "AI agents" OR OpenAI OR Anthropic OR Claude OR '
+    'Gemini OR Grok OR DeepSeek OR Nvidia OR "AI chips" OR semiconductor OR "tech startup" OR "AI startup" OR '
+    '"tech layoffs" OR robotics OR conjecture OR theorem OR "machine learning") '
     "-is:retweet -is:reply -is:quote lang:en"
 )
 

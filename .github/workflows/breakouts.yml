@@ -26,6 +26,8 @@ jobs:
       BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
       BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
       X_API_BEARER_TOKEN: ${{ secrets.X_API_BEARER_TOKEN }}
+      X_BREAKOUTS: ${{ vars.X_BREAKOUTS || 'daily' }}
+      X_BREAKOUT_HOURS: ${{ vars.X_BREAKOUT_HOURS || '14' }}
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
       GITHUB_TOKEN: ${{ secrets.GH_SEARCH_TOKEN || github.token }}
       MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}

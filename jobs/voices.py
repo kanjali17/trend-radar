@@ -199,17 +199,24 @@ def credibility(a: Author, now: datetime) -> tuple[float, str | None, list[str]]
 
 BREAKOUT_MIN_LIKES = 1000
 BREAKOUT_MIN_RATIO = 10
+BREAKOUT_FLOOR = 50.0          # same floor as score.BREAKOUT_FLOOR
+BREAKOUT_WEIGHT = 0.35         # a rescued post counts in the mood, but less than an established voice
 
 
 def breakout_reach(p: Post) -> int | None:
     """How many times the author's usual reach this post got, if it is breaking out; else None.
-    Usual reach is ~1% of followers (the same baseline as score.breakout_ratio), floored at 20."""
-    if p.author.source != "x":
+    Usual reach uses the breakout rail's baseline (score.breakout_ratio): max(1% of followers, 50).
+    A real small creator has some audience (100+ followers or a curated list), and real attention
+    comes with replies and reposts; bought likes rarely do."""
+    a = p.author
+    if a.source != "x" or ((a.followers or 0) < 100 and not (a.listed or 0)):
         return None
-    engagement = (p.likes or 0) + 2 * (p.reposts or 0)
-    usual = max(20.0, 0.01 * (p.author.followers or 0))
-    ratio = engagement / usual
-    return int(ratio) if (p.likes or 0) >= BREAKOUT_MIN_LIKES and ratio >= BREAKOUT_MIN_RATIO else None
+    likes = p.likes or 0
+    talk = (p.reposts or 0) + (p.replies or 0)
+    if likes < BREAKOUT_MIN_LIKES or talk < 0.02 * likes:
+        return None
+    ratio = (likes + talk) / max(BREAKOUT_FLOOR, 0.01 * (a.followers or 0))
+    return int(ratio) if ratio >= BREAKOUT_MIN_RATIO else None
 
 
 def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = None) -> VoiceVerdict:
@@ -238,13 +245,14 @@ def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = 
     if sourced:
         cred = min(1.0, cred + 0.3)
         reasons = ["Links a primary source"] + reasons
-    reach = breakout_reach(p)
-    if cred < KEEP_SCORE and reach:
+    reach = breakout_reach(p) if cred < KEEP_SCORE else None
+    if reach:
         # Small creators count when a post travels far beyond their usual audience (a math result from a
-        # 900-follower account with 40k likes). Content checks above and below still apply.
-        cred = KEEP_SCORE
+        # 900-follower account with 40k likes). Content checks above and below still apply, and the post
+        # weighs less in the mood than an established voice.
+        cred = max(cred, BREAKOUT_WEIGHT)
         reasons = [f"Breaking out: {reach}x their usual reach"] + reasons
-    if cred < KEEP_SCORE:
+    elif cred < KEEP_SCORE:
         return VoiceVerdict(False, "low_credibility", credibility=cred)
 
     hype = sum(len(pat.findall(text)) for pat in _HYPE)

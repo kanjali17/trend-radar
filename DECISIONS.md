@@ -74,6 +74,6 @@ GPT-6.3 Astra had 1.3K points on HN and never reached the Radar. A closed-model 
 
 ## 2026-12-12: Small creators who break out count; X breakouts once a day
 - **Why:** anjali pointed out that small accounts sometimes post things that travel far (a math result from a little-known account) and must not be filtered out.
-- **Signal filter:** a post whose engagement is at least 10x the author's usual reach (about 1% of followers, floored at 20) and has at least 1,000 likes passes the credibility bar. Content checks (spam, bait, hype, too short, off-topic) and the new-account rule still apply.
-- **Breakouts:** the X search runs once a day (14:00 UTC by default, X_BREAKOUT_HOURS) rather than never. The query now covers all of tech and allows text-only posts.
+- **Signal filter:** a post passes the credibility bar if it has at least 1,000 likes, real conversation (reposts plus replies at least 2% of likes, which bought likes rarely have), an author with some audience (100+ followers or a curated list), and engagement at least 10x their usual reach (the rail's baseline: max(1% of followers, 50)). It counts at a lower weight (0.35) in the mood. Content checks and the new-account rule still apply.
+- **Breakouts:** the X search runs once a day: the first run at or after 14:00 UTC that hasn't fetched since then (repo variables X_BREAKOUTS and X_BREAKOUT_HOURS). Duplicate dispatches don't pay twice and late ones still run. The query covers tech in phrases ("AI chips", "tech startup") and allows text-only posts. An X error no longer stops HN and Bluesky breakouts.
 - **Budget:** Signal topics go from 8 to 6 to pay for it. Estimate per month: Signal about $25, labs about $6, breakouts about $11, roughly $42 in total under the $50 X cap.
