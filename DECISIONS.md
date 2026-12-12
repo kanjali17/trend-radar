@@ -89,3 +89,12 @@ TechCrunch, The Verge and Ars Technica were stored as `rss` with the company blo
 ## 2026-12-12: Prerender the trend and breakout pages people open
 
 On the live site the Radar, Brief, Signal and Scorecard pages were already static (50-150 ms for the whole page), but `/t/[slug]` and `/b/[id]` were partial prerenders: Vercel sent the shell and a function resumed the render on every request, 200-650 ms for the whole page even on a cache hit. `lib/static-params.ts` lists the top 40 visible topics and the last two days' top 30 breakouts as `generateStaticParams`, for the full pages and the side-panel intercepts, so those become static ISR pages (revalidated every minute, like the data they read) and a Radar link prefetches the whole page. Unlisted pages behave as before. A local production build against a mock database with 150 ms per query went from 576 ms to 42 ms on a first visit and from about 25 ms to under 3 ms after it. Cache Components needs at least one param, so with no database the list is one placeholder that renders "not found". The build never needs the database: if a page's data fails to load at build time, `components/loaders.tsx` calls `connection()` so that page falls back to the old partial prerender instead of failing the deploy.
+
+## 2026-12-12: Paid spend is written per call, and the cap re-reads job_runs
+
+**Choice:** `Budget` takes a `JobRunsLedger` that adds each call's cost to the run's `job_runs` row on its own
+autocommit connection, and `can_spend` re-reads month-to-date spend before every paid call.
+**Why:** a TLA+ model (formal/Budget.tla) showed the cap could be passed without bound: jobs in different
+concurrency groups each read spend once at start, and a run killed by its Actions timeout never wrote its spend.
+With the ledger, TLC finds no state where spend passes the cap by more than one call per running job, plus one call per run killed after the provider billed it but before `record()` ran (in the old design a killed run lost its whole spend).
+**Trade-off:** one extra database connection per job, and a small query before each paid call.

@@ -18,7 +18,7 @@ from datetime import date, datetime, timedelta, timezone
 import httpx
 
 from . import labs, sentiment, voices
-from .budget import Budget, month_start, monthly_budget
+from .budget import Budget, month_start, monthly_budget, open_ledger
 from .config import Settings
 from .fetchers import hn_voices, x_search
 from .fetchers.base import USER_AGENT
@@ -264,7 +264,7 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     run_id = store.start_job("signal", now)
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
-                    run_cap=float(os.environ.get("SIGNAL_RUN_CAP_USD", "2.5")))
+                    run_cap=float(os.environ.get("SIGNAL_RUN_CAP_USD", "2.5")), ledger=open_ledger(run_id, now))
     try:
         result = run(store.conn, pick_llm(), budget, os.environ.get("X_API_BEARER_TOKEN", ""), now, run_id)
     except Exception as exc:
