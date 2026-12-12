@@ -188,3 +188,25 @@ def test_aggregator_entry_keys_the_article_it_points_at():
 <pubDate>Sat, 12 Dec 2026 06:00:00 -0500</pubDate></item></channel></rss>"""
     [item] = rss.parse(xml, "Techmeme", "news")
     assert "url:theverge.com/news/1/discord-rust" in keys_for(item)
+
+
+def test_two_outlets_on_one_story_are_two_sources():
+    """Jensen Huang's Congress testimony was covered by The Verge, CNBC and Wired but by no HN thread."""
+    from jobs.score import source_families
+
+    verge = mk("news", "v", "Jensen Huang had another bad day in Congress", url="https://www.theverge.com/news/9/huang")
+    cnbc = mk("news", "c", "Jensen Huang testifies again", url="https://www.cnbc.com/2026/12/12/huang.html")
+    cnbc2 = mk("news", "c2", "Lawmakers grill Huang", url="https://www.cnbc.com/2026/12/12/grill.html")
+    assert source_families([verge, cnbc, cnbc2]) == 2
+    # A Techmeme entry pointing at the Verge article is the Verge's reporting, not a new source,
+    # even when its text has a bare link with trailing punctuation.
+    tm = mk("news", "t", "Huang (The Verge)", url="https://www.techmeme.com/261212/p5",
+            body="See https://theverge.com/news/9/huang.\nhttps://www.techmeme.com/261212/p5 https://www.theverge.com/news/9/huang")
+    lob = mk("news", "l", "Huang", url="https://www.theverge.com/news/9/huang")  # Lobsters links the article
+    assert source_families([verge, tm, lob]) == 1
+    # A Techmeme entry linking only home pages stays Techmeme.
+    tm_home = mk("news", "t2", "Huang", url="https://www.techmeme.com/261212/p6", body="https://www.theverge.com/")
+    assert source_families([verge, tm_home]) == 2
+    aws_ml = mk("rss", "a", "Claude Managed Agents for Amazon Bedrock", author="AWS Machine Learning")
+    aws_new = mk("rss", "b", "Claude Managed Agents for Amazon Bedrock is in preview", author="AWS What's New")
+    assert source_families([aws_ml, aws_new]) == 1        # one company's own posts are one source

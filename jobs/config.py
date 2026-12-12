@@ -54,6 +54,9 @@ RSS_FEEDS = [
     ("GitHub Changelog", "https://github.blog/changelog/feed/"),
     ("Google Developers", "https://developers.googleblog.com/rss/"),
     ("Cloudflare", "https://blog.cloudflare.com/rss/"),
+    ("Google", "https://blog.google/rss/"),
+    ("AWS What's New", "https://aws.amazon.com/about-aws/whats-new/recent/feed/"),
+    ("Mozilla", "https://blog.mozilla.org/en/feed/"),
 ]
 # Tech press and aggregators: stored as source "news", a source of their own, so a story covered by
 # the press and by a company's own post counts as two sources. Never primary evidence for a verdict.
@@ -63,6 +66,11 @@ NEWS_FEEDS = [
     ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
     ("Techmeme", "https://www.techmeme.com/feed.xml"),
     ("Lobsters", "https://lobste.rs/rss"),
+    ("The Register", "https://www.theregister.com/headlines.atom"),
+    ("Wired", "https://www.wired.com/feed/rss"),
+    ("CNBC Tech", "https://www.cnbc.com/id/19854910/device/rss/rss.html"),
+    ("Bloomberg Tech", "https://feeds.bloomberg.com/technology/news.rss"),
+    ("404 Media", "https://www.404media.co/rss/"),
 ]
 # Companies with no feed: read new pages from their sitemap. (site name, sitemap URL, news path prefix)
 SITEMAP_FEEDS = [

@@ -5,6 +5,7 @@ from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from . import links
 from .models import Item
 
 BASELINE_FLOOR = 0.5          # min mean-daily engagement, avoids divide-by-zero
@@ -66,7 +67,27 @@ def activity_time(item: Item) -> datetime | None:
 
 
 def source_family(item: Item) -> str:
-    return "papers" if item.kind in PAPER_KINDS else item.source
+    """Independent reporting counts once per publisher: arXiv and HF Papers listing the same paper are
+    one family, every HN thread is one, but The Verge and CNBC reporting the same story are two
+    (an outlet is the article's host). Company posts (rss) stay one family whatever the feed."""
+    if item.kind in PAPER_KINDS:
+        return "papers"
+    if item.source == "news":
+        return f"news:{_outlet_host(item)}"
+    return item.source
+
+
+# Techmeme entries point at someone else's article; they count as that article's outlet.
+# (A Lobsters item's link already is the external article.)
+AGGREGATOR_HOSTS = {"techmeme.com"}
+
+
+def _outlet_host(item: Item) -> str:
+    own = links.host(item.url)
+    if own in AGGREGATOR_HOSTS:
+        linked = links.first_external_link(item)
+        return links.host(linked) if linked else own
+    return own
 
 
 def source_families(items: list[Item]) -> int:
