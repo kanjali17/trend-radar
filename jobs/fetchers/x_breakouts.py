@@ -16,10 +16,13 @@ from .base import parse_ts
 SEARCH = "https://api.x.com/2/tweets/search/recent"
 MAX_RESULTS = int(os.environ.get("X_MAX_RESULTS", "25"))
 PRICE_POST, PRICE_USER = 0.005, 0.010
+# Tech-wide, not just AI, and no has:links: a small creator's text-only post (a proof sketch, a
+# first-hand account) is exactly the kind of breakout worth catching. Ranked afterwards by breakout ratio.
 QUERY = (
-    '(AI OR LLM OR GPT OR "open source" OR "open-source" OR "open weights" OR model OR agents OR '
-    'OpenAI OR Anthropic OR Claude OR Gemini OR Grok OR DeepSeek OR Qwen OR "machine learning") '
-    "-is:retweet -is:reply -is:quote lang:en has:links"
+    '(AI OR LLM OR GPT OR "open source" OR "open weights" OR "AI agents" OR OpenAI OR Anthropic OR Claude OR '
+    'Gemini OR Grok OR DeepSeek OR Nvidia OR "AI chips" OR semiconductor OR "tech startup" OR "AI startup" OR '
+    '"tech layoffs" OR robotics OR conjecture OR theorem OR "machine learning") '
+    "-is:retweet -is:reply -is:quote lang:en"
 )
 
 
