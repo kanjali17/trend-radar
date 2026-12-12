@@ -8,6 +8,7 @@ the spec asks for; it shares its URL with the HN story that links to it (links.u
 from __future__ import annotations
 
 import logging
+import re
 import xml.etree.ElementTree as ET
 from datetime import timedelta
 from email.utils import parsedate_to_datetime
@@ -20,6 +21,7 @@ log = logging.getLogger(__name__)
 ATOM = "{http://www.w3.org/2005/Atom}"
 DC = "{http://purl.org/dc/elements/1.1/}"
 MAX_AGE = timedelta(hours=72)
+_HREF = re.compile(r'href="(https?://[^"]+)"')
 # Labs write "GPT‑6.3" with a non-breaking hyphen; HN titles use a plain one.
 _HYPHENS = str.maketrans({"‐": "-", "‑": "-", "­": ""})
 
@@ -58,7 +60,11 @@ def parse(xml_text: str | bytes, site: str) -> list[Item]:
 
 
 def _item(site: str, link: str, title: str, summary: str, author: str, posted) -> Item:
-    body = " ".join(strip_html(summary).split()).translate(_HYPHENS)[:1000]
+    # Keep the post's own links after the text: a link-blog entry points at the launch post,
+    # and a lab post at its repo or paper. links.keys_for reads them from the body.
+    hrefs = list(dict.fromkeys(_HREF.findall(summary)))[:5]
+    text = " ".join(strip_html(summary).split()).translate(_HYPHENS)[:1000]
+    body = "\n".join(filter(None, [text, " ".join(hrefs)]))
     return Item(source="rss", external_id=link.strip(), url=link.strip(), title=title,
                 body=body or None, author=author or site, posted_at=posted)
 

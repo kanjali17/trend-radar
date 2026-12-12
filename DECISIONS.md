@@ -53,3 +53,7 @@ These four generated fields were shown with no citation, which broke the hard ru
 ## 2026-12-10: "Since your last visit" uses a 1-hour gap, and follow badges a 15-point heat change
 
 A visit counts as new after more than 1 hour away, so reloading during a session never resets the comparison. A followed topic gets a badge when its heat moved more than 15 points (the same threshold that triggers a new explainer) or its verdict changed. Everything stays in localStorage, and nothing renders on the server, so there are no hydration mismatches.
+
+## 2026-12-12: Lab blog RSS is a source, and a shared link URL ties items together
+
+GPT-6.3 Astra had 1.3K points on HN and never reached the Radar. A closed-model launch has no repo, model card or paper, and Reddit answers 403 to the job, so HN was its only source and the two-source rule hid it. The spec already lists lab blogs as the "where it started" source, so `jobs/fetchers/rss.py` reads a config list of feeds (`RSS_FEEDS` in `jobs/config.py`, last 72 hours). A new `url:` link key (host + path, no scheme, `www.`, query or trailing slash; home pages and GitHub/arXiv/HF links excluded) puts a lab's post in the same topic as the HN or Reddit story that links to it. The two-source rule is unchanged: a blog post on its own stays hidden.

@@ -28,7 +28,7 @@ def test_parses_atom_and_strips_html():
     [item] = rss.parse((FIX / "rss_Simon_Willison.xml").read_bytes(), "Simon Willison")
     assert item.url == "https://simonwillison.net/2026/Dec/11/gpt-6-3-astra/"
     assert item.author == "Simon Willison"
-    assert item.body == "OpenAI released GPT-6.3 Astra today."
+    assert item.body == "OpenAI released GPT-6.3 Astra today.\nhttps://openai.com/index/introducing-gpt-6-3-astra/"
     assert item.posted_at.isoformat() == "2026-12-11T21:40:00+00:00"
 
 
@@ -45,6 +45,14 @@ def test_blog_post_and_hn_story_share_a_key():
     story = mk("hn", "50857431", "GPT-6.3 Astra",
                body="https://openai.com/index/introducing-gpt-6-3-astra/\n")
     assert keys_for(post) & keys_for(story) == {"url:openai.com/index/introducing-gpt-6-3-astra"}
+
+
+def test_link_blog_entry_joins_the_launch_it_links_to():
+    [entry] = rss.parse((FIX / "rss_Simon_Willison.xml").read_bytes(), "Simon Willison")
+    post = rss.parse((FIX / "rss_OpenAI.xml").read_bytes(), "OpenAI")[0]
+    assert keys_for(entry) == {"url:simonwillison.net/2026/Dec/11/gpt-6-3-astra",
+                               "url:openai.com/index/introducing-gpt-6-3-astra"}
+    assert keys_for(entry) & keys_for(post)
 
 
 def test_fetch_skips_dead_feeds_and_old_posts(monkeypatch):

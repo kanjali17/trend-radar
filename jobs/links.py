@@ -93,14 +93,19 @@ def url_key(url: str | None) -> str | None:
     return f"url:{host}{path}"
 
 
-def _outbound_url(item: Item) -> str | None:
-    """RSS items are the page itself; HN and Reddit link posts carry it on the body's first line."""
+def _outbound_urls(item: Item) -> list[str]:
+    """The pages an item is about.
+
+    HN and Reddit link posts carry the link on the body's first line. An RSS item is the page
+    itself, plus the first link in its text (a link-blog entry about a launch links to it).
+    """
     if item.source == "rss":
-        return item.url
+        first_link = re.search(r"https?://\S+", item.body or "")
+        return [item.url] + ([first_link.group(0)] if first_link else [])
     if item.source in ("hn", "reddit") and item.body:
         first = item.body.split("\n", 1)[0].strip()
-        return first if first.startswith("http") else None
-    return None
+        return [first] if first.startswith("http") else []
+    return []
 
 
 def keys_for(item: Item) -> set[str]:
@@ -114,9 +119,7 @@ def keys_for(item: Item) -> set[str]:
     elif item.kind == "hf_model":
         keys.add(f"hf:{item.external_id.removeprefix('model:').lower()}")
 
-    uk = url_key(_outbound_url(item))
-    if uk:
-        keys.add(uk)
+    keys.update(k for k in map(url_key, _outbound_urls(item)) if k)
 
     nk = name_key(_short_name(item), _owner(item))
     if nk:

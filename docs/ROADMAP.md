@@ -17,7 +17,7 @@ Trend Radar filters AI and tech news for developers and students. For every tren
 
 | Phase | Status |
 | --- | --- |
-| 1: data pipeline | Done. Reddit is blocked until OAuth secrets are added; there is no RSS fetcher yet. |
+| 1: data pipeline | Done. Reddit is blocked until OAuth secrets are added. Lab blog RSS feeds (OpenAI, Google DeepMind, Google AI, Hugging Face, Simon Willison) are the origin source. |
 | 2: Radar UI | Done and live. |
 | 3: trend pages with sources | Done. Explainers depend on Gemini's free tier being up. |
 | 4: breakout posts | Done, from HN only until Bluesky secrets are added. |
