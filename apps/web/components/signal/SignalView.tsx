@@ -5,6 +5,8 @@ import { ActionChip, VerdictBadge } from "@/components/ui";
 import { MoodBar, MoodShift } from "./MoodBar";
 import { VoiceQuote } from "./VoiceQuote";
 import { EMPTY, KEYS, useLocal, useNow } from "@/lib/local";
+import type { LabPost } from "@/lib/labs";
+import { LabsLane } from "./LabsLane";
 import { markCaughtUp, minutesSaved, moodShift, overallMood, receiptLines, streak, type SignalRun } from "@/lib/signal";
 import type { SignalCard } from "@/lib/signal-data";
 import { fmtNum, timeAgo } from "@/lib/format";
@@ -120,7 +122,7 @@ function CaughtUp({ run, readCount, total, streakDays, onReached }: {
   );
 }
 
-export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun | null }) {
+export function SignalView({ cards, run, labs = [] }: { cards: SignalCard[]; run: SignalRun | null; labs?: LabPost[] }) {
   const now = useNow();
   const runDay = run?.ran_at?.slice(0, 10) ?? "none";
   const [readMap, setReadMap] = useLocal<Record<string, string[]>>(KEYS.signalRead, NO_READS);
@@ -163,6 +165,7 @@ export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun
           The first daily read of what credible builders think is on its way. It shows up here after the next Signal run.
         </p>
         <Link href="/" className="mt-6 inline-block text-sm font-semibold text-[#8fb2ff] hover:text-white">Browse the Radar meanwhile →</Link>
+        <div className="text-left"><LabsLane posts={labs} /></div>
       </div>
     );
   }
@@ -207,6 +210,8 @@ export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun
           {streakDays > 0 && <span className="text-[12px] font-semibold text-orange" title="Days in a row you got caught up">🔥 {streakDays}</span>}
         </div>
       </div>
+
+      <LabsLane posts={labs} />
 
       <div className="mt-5 space-y-4">
         {cards.map((c, i) => (

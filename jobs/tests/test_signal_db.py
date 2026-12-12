@@ -17,7 +17,7 @@ NOW = datetime(2026, 12, 12, 8, 0, tzinfo=timezone.utc)
 
 
 def seed(conn):
-    conn.execute("truncate signal_posts, topic_mood, signal_runs, voice_authors restart identity cascade")
+    conn.execute("truncate signal_posts, topic_mood, signal_runs, voice_authors, lab_posts restart identity cascade")
     tid = conn.execute("insert into topics (slug, name, one_liner, source_count, heat_score) "
                        "values ('m8b', '8B model', 'A small open model', 2, 90) returning id").fetchone()[0]
     iid = conn.execute("insert into items (source, external_id, url, title, score, comments) "
@@ -28,7 +28,7 @@ def seed(conn):
     return tid
 
 
-def transport(counts):
+def transport(counts, labs_payload=None):
     def handler(req: httpx.Request):
         u = str(req.url)
         counts[req.url.host + req.url.path] = counts.get(req.url.host + req.url.path, 0) + 1
@@ -42,6 +42,8 @@ def transport(counts):
             return httpx.Response(200, json={"id": "veteran", "karma": 9000, "created": 1300000000})
         if "/v0/user/" in u:
             return httpx.Response(200, json={"id": "newbie", "karma": 3, "created": 1760000000})
+        if u.startswith("https://api.x.com/2/tweets/search/recent") and "from:" in req.url.params["query"]:
+            return httpx.Response(200, json=labs_payload or {"meta": {"result_count": 0}})
         if u.startswith("https://api.x.com/2/tweets/search/recent"):
             return httpx.Response(200, json=json.loads((FIX / "x_search_recent.json").read_text()))
         if u.startswith("https://api.x.com/2/users"):
@@ -121,7 +123,7 @@ def test_x_failure_mid_topic_still_records_spend_keeps_hn_and_stops_x(store, mon
     def handler(req):
         if req.url.path == "/2/users":
             return httpx.Response(401, text="nope")
-        if req.url.path.endswith("/search/recent"):
+        if req.url.path.endswith("/search/recent") and "from:" not in req.url.params["query"]:
             calls["search"] += 1
         return base.handle_request(req)
 
@@ -168,3 +170,42 @@ def test_malformed_labels_do_not_crash(store, monkeypatch):
     monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
     out = run_signal.run(conn, Fake({"labels": 5}), Budget(0.0, 85.0), "", datetime.now(timezone.utc))
     assert out["kept"] == 1
+
+
+# From the labs: official company posts, stored before the per-topic work.
+
+def test_lab_posts_are_stored_with_company_and_filtered(store, monkeypatch):
+    conn = store.conn
+    seed(conn)
+    payload = {"data": [
+        {"id": "9001", "author_id": "103", "created_at": "2026-12-12T06:00:00.000Z",
+         "text": "Introducing a new model family with longer context and lower prices. Details: https://t.co/x",
+         "entities": {"urls": [{"expanded_url": "https://www.anthropic.com/news/x"}]},
+         "public_metrics": {"like_count": 5000, "retweet_count": 900, "quote_count": 100, "reply_count": 300}},
+        {"id": "9002", "author_id": "103", "created_at": "2026-12-12T07:00:00.000Z", "text": "🎉 https://t.co/y",
+         "public_metrics": {}},
+        {"id": "9003", "author_id": "101", "created_at": "2026-12-12T07:00:00.000Z",
+         "text": "Not an official account, so this must never land in the labs lane at all.", "public_metrics": {}},
+    ]}
+    mt = transport({}, payload)
+    real = httpx.Client
+    monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
+    monkeypatch.setattr(run_signal.x_search.httpx, "Client", lambda **kw: real(transport=mt))
+    out = run_signal.run(conn, Fake({"labels": []}), Budget(0.0, 85.0), "token", datetime.now(timezone.utc))
+    assert out["labs"] == 1
+    row = conn.execute("select company, handle, url, likes, reposts, links from lab_posts").fetchall()
+    assert row == [("Anthropic", "AnthropicAI", "https://x.com/AnthropicAI/status/9001", 5000, 1000,
+                    ["https://www.anthropic.com/news/x"])]
+    # Re-run upserts instead of duplicating.
+    run_signal.run(conn, Fake({"labels": []}), Budget(0.0, 85.0), "token", datetime.now(timezone.utc))
+    assert conn.execute("select count(*) from lab_posts").fetchone()[0] == 1
+
+
+def test_labs_skipped_without_key_or_budget(store, monkeypatch):
+    conn = store.conn
+    seed(conn)
+    mt = transport({})
+    real = httpx.Client
+    monkeypatch.setattr(run_signal.httpx, "Client", lambda **kw: real(transport=mt))
+    assert run_signal.run(conn, Fake({"labels": []}), Budget(0.0, 85.0), "", datetime.now(timezone.utc))["labs"] == 0
+    assert run_signal.run(conn, Fake({"labels": []}), Budget(84.9, 85.0), "token", datetime.now(timezone.utc))["labs"] == 0
