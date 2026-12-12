@@ -10,7 +10,9 @@ import { db } from "./supabase";
  * they get the shell on first visit and are cached after it.
  *
  * Cache Components needs at least one param per route, so an unconfigured or failing database
- * falls back to one placeholder that renders the "not found" state.
+ * falls back to one placeholder that renders the "not found" state. A page whose data fails to
+ * load at build time is left to request time (components/loaders.tsx), so the build never needs
+ * the database.
  */
 const TOP_TOPICS = 40;
 const RECENT_BREAKOUTS = 30;
