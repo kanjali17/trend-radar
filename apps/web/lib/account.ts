@@ -5,6 +5,10 @@ import { useSyncExternalStore } from "react";
 /**
  * Sign-in with Supabase Auth, entirely in the browser. Pages stay static: nothing here runs on the
  * server, and the read-only client in lib/supabase.ts never carries a session.
+ *
+ * Implicit flow, not PKCE: an emailed link then signs the reader in from any browser or device
+ * (PKCE needs the browser that asked for the link, and mail apps often open links elsewhere).
+ * The session arrives in the URL fragment, which never reaches a server, and is cleared at once.
  */
 export type Provider = "github" | "google";
 export type AccountState =
@@ -20,7 +24,7 @@ let client: SupabaseClient | null = null;
 export function authClient(): SupabaseClient | null {
   if (typeof window === "undefined" || !URL_ || !KEY) return null;
   client ??= createClient(URL_, KEY, {
-    auth: { flowType: "pkce", persistSession: true, detectSessionInUrl: true, storageKey: "since.auth" },
+    auth: { flowType: "implicit", persistSession: true, detectSessionInUrl: true, storageKey: "since.auth" },
   });
   return client;
 }
@@ -38,17 +42,37 @@ function set(next: AccountState) {
 function takeRedirectError(): string | undefined {
   const url = new URL(window.location.href);
   const hash = new URLSearchParams(url.hash.slice(1));
-  const msg = url.searchParams.get("error_description") ?? hash.get("error_description");
-  if (!msg) return undefined;
+  const raw = url.searchParams.get("error_description") ?? hash.get("error_description");
+  if (!raw) return undefined;
+  const code = url.searchParams.get("error_code") ?? hash.get("error_code");
+  const msg =
+    code === "otp_expired"
+      ? "that sign-in link has expired or was already used. Ask for a new one"
+      : raw.replace(/\+/g, " ");
   for (const k of ["error", "error_code", "error_description"]) url.searchParams.delete(k);
   if (hash.has("error_description")) url.hash = "";
   window.history.replaceState(window.history.state, "", url.toString());
-  return msg.replace(/\+/g, " ");
+  return msg;
+}
+
+/** Arriving from an emailed link (possibly in another browser): greet the reader once signed in. */
+function markLinkArrival() {
+  if (!/[#&]access_token=/.test(window.location.hash)) return;
+  try {
+    sessionStorage.setItem("since.signingIn", "1"); // SIGNING_IN in components/AccountSheet.tsx
+  } catch {}
+}
+
+/** Drop the bare "#" the auth client leaves after reading the session from the URL. */
+function tidyUrl() {
+  if (window.location.href.endsWith("#"))
+    window.history.replaceState(window.history.state, "", window.location.href.slice(0, -1));
 }
 
 function start() {
   if (started) return;
   started = true;
+  if (typeof window !== "undefined") markLinkArrival(); // before the client reads and clears the URL
   const c = authClient();
   if (!c) return set({ status: "signed-out" });
   let error = takeRedirectError(); // shown once, with the first signed-out state
@@ -59,6 +83,7 @@ function start() {
   };
   c.auth.onAuthStateChange((_event, session) => {
     // Called synchronously inside the auth lock: never await auth calls here.
+    tidyUrl();
     set(session?.user ? { status: "signed-in", user: session.user } : signedOut());
   });
   c.auth.getSession().then(({ data, error: e }) => {
@@ -123,13 +148,6 @@ export async function sendEmailLink(email: string): Promise<string | null> {
   const c = authClient();
   if (!c) return "Sign-in isn't set up on this site.";
   const { error } = await c.auth.signInWithOtp({ email, options: { emailRedirectTo: returnUrl() } });
-  return error?.message ?? null;
-}
-
-export async function verifyEmailCode(email: string, token: string): Promise<string | null> {
-  const c = authClient();
-  if (!c) return "Sign-in isn't set up on this site.";
-  const { error } = await c.auth.verifyOtp({ email, token, type: "email" });
   return error?.message ?? null;
 }
 

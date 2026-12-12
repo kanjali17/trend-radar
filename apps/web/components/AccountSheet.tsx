@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { sendEmailLink, signInMethods, signInWith, verifyEmailCode, type Methods, type Provider } from "@/lib/account";
+import { sendEmailLink, signInMethods, signInWith, type Methods, type Provider } from "@/lib/account";
 
 const RESEND_S = 60;
 export const SIGNING_IN = "since.signingIn"; // sessionStorage: a sign-in redirect is under way
@@ -29,12 +29,10 @@ const btn =
 /** Sign-in dialog: GitHub, Google and email, showing only the methods the project has turned on. */
 export function AccountSheet({ onClose, reason }: { onClose: () => void; reason?: string }) {
   const [methods, setMethods] = useState<Methods | null>(null);
-  const [busy, setBusy] = useState<Provider | "email" | "code" | null>(null);
+  const [busy, setBusy] = useState<Provider | "email" | null>(null);
   const [error, setError] = useState("");
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState("");
-  const [code, setCode] = useState("");
-  const [showCode, setShowCode] = useState(false);
   const [wait, setWait] = useState(0);
   const first = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -94,16 +92,6 @@ export function AccountSheet({ onClose, reason }: { onClose: () => void; reason?
     if (err) return setError(/rate|seconds/i.test(err) ? "Too many emails just now. Wait a minute and try again." : err);
     setSentTo(to);
     setWait(RESEND_S);
-  }
-
-  async function submitCode(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy("code");
-    setError("");
-    const err = await verifyEmailCode(sentTo, code.trim());
-    setBusy(null);
-    if (err) setError(/expired|invalid/i.test(err) ? "That code didn't work. Check the latest email, or send a new one." : err);
-    else onClose();
   }
 
   const none = methods && !methods.github && !methods.google && !methods.email;
@@ -187,45 +175,13 @@ export function AccountSheet({ onClose, reason }: { onClose: () => void; reason?
         ) : (
           <>
             <p className="mt-1 text-sm text-muted">
-              We sent a sign-in link to <b className="text-ink">{sentTo}</b>. Open it on this device and you&apos;re in.
+              We sent a sign-in link to <b className="text-ink">{sentTo}</b>. Open it on any device and you&apos;re in. It can take a minute, so check spam too.
             </p>
-            {!showCode ? (
-              <button className="mt-4 text-[13px] font-semibold text-blue" onClick={() => setShowCode(true)}>
-                Got a 6-digit code instead?
-              </button>
-            ) : (
-            <form onSubmit={submitCode} className="mt-5 space-y-2.5">
-              <label htmlFor="signin-code" className="text-[13px] text-ink2">
-                Or enter the code from the email
-              </label>
-              <input
-                id="signin-code"
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                pattern="[0-9]*"
-                maxLength={10}
-                placeholder="123456"
-                autoFocus
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className="h-11 w-full rounded-lg border border-line2 bg-card px-3 font-mono text-lg tracking-[0.3em] text-ink placeholder:text-faint focus:border-blue focus:outline-none"
-              />
-              <button
-                type="submit"
-                disabled={!!busy || code.length < 6}
-                className="h-11 w-full rounded-lg bg-blue text-sm font-semibold text-white disabled:opacity-50"
-              >
-                {busy === "code" ? "Checking…" : "Sign in"}
-              </button>
-            </form>
-            )}
             <div className="mt-4 flex items-center justify-between text-[13px]">
               <button
                 className="text-muted hover:text-ink"
                 onClick={() => {
                   setSentTo("");
-                  setCode("");
-                  setShowCode(false);
                   setError("");
                 }}
               >
