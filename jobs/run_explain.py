@@ -10,7 +10,7 @@ import os
 import sys
 from datetime import datetime, timezone
 
-from .budget import Budget, month_start, monthly_budget
+from .budget import Budget, month_start, monthly_budget, open_ledger
 from .config import Settings
 from .store import PostgresStore
 from .llm import pick_llm
@@ -32,7 +32,7 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     run_id = store.start_job("explain", now)
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
-                    run_cap=float(os.environ.get("EXPLAIN_RUN_CAP_USD", "2.0")))
+                    run_cap=float(os.environ.get("EXPLAIN_RUN_CAP_USD", "2.0")), ledger=open_ledger(run_id, now))
     from . import explain
 
     try:
