@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 
 from .budget import Budget
+from .creators import CREATOR_BY_HANDLE, CREATORS
 from .fetchers.base import USER_AGENT
 from .models import Item
 from .schemas import INTEREST_TAGS, clean_explainer, parse_explainer, remap_ids
@@ -60,6 +61,8 @@ def engagement_label(it: Item) -> str | None:
         return f"{it.score or 0:,} points · {it.comments or 0:,} comments"
     if k == "reddit":
         return f"{it.score or 0:,} upvotes · {it.comments or 0:,} comments"
+    if k == "x":
+        return f"{it.likes or 0:,} likes · {it.reposts or 0:,} reposts"
     return None
 
 
@@ -95,6 +98,14 @@ def build_sources(items: list[Item]) -> list[SourceRow]:
     for it in discussions:
         if it is not origin:
             rows.append(row(it, "discussion"))
+    # Creator posts on X: never evidence and never the origin; the two most engaged.
+    for it in sorted((it for it in items if it.kind == "x"),
+                     key=lambda it: -((it.likes or 0) + (it.reposts or 0) + (it.comments or 0)))[:2]:
+        r = row(it, "x_post")
+        r.author = f"@{it.author}"
+        role = CREATORS.get(CREATOR_BY_HANDLE.get((it.author or "").lower(), ""), "X user")
+        r.text = f"@{it.author} ({role}): {it.body or it.title or ''}"[:1500]
+        rows.append(r)
     return rows
 
 

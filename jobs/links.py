@@ -122,6 +122,9 @@ def first_external_link(item: Item) -> str | None:
     return None
 
 
+_POST_HOSTS = {"", "t.co", "x.com", "twitter.com", "mobile.twitter.com", "bsky.app", "pic.x.com"}
+
+
 def _outbound_urls(item: Item) -> list[str]:
     """The pages an item is about.
 
@@ -131,6 +134,10 @@ def _outbound_urls(item: Item) -> list[str]:
     if item.source in ("rss", "news"):
         other = first_external_link(item)
         return [item.url] + ([other] if other else [])
+    if item.source in ("x", "bsky"):
+        # A post's expanded links follow its text; t.co shorteners and links back to the network say nothing.
+        urls = (u.rstrip(".,;:") for u in re.findall(r"https?://[^\s\"'<>)\]]+", item.body or ""))
+        return [u for u in dict.fromkeys(urls) if host(u) not in _POST_HOSTS]
     if item.source in ("hn", "reddit") and item.body:
         first = item.body.split("\n", 1)[0].strip()
         return [first] if first.startswith("http") else []

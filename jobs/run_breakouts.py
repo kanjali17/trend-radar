@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from . import claimcheck, score
 from .budget import Budget, month_start, monthly_budget, open_ledger
 from .config import Settings
+from .creators import CREATOR_BY_HANDLE
 from .fetchers import bluesky
 from .fetchers.hn_breakouts import fetch_hn_breakouts
 from .fetchers.x_breakouts import MAX_RESULTS, PRICE_POST, PRICE_USER, fetch_x
@@ -50,8 +51,11 @@ def x_due(now: datetime, last_fetch: datetime | None) -> bool:
 
 
 def last_x_fetch(conn) -> datetime | None:
+    """When the breakout search last ran. Creator-feed posts (jobs/creators.py) are X items too, but
+    they come from another search and must not make the breakout search look done for the day."""
     with conn.cursor() as cur:
-        cur.execute("select max(fetched_at) from items where source = 'x'")
+        cur.execute("select max(fetched_at) from items where source = 'x' and not (lower(author) = any(%s))",
+                    (list(CREATOR_BY_HANDLE),))
         return cur.fetchone()[0]
 
 

@@ -32,6 +32,10 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
       MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}
+      X_API_BEARER_TOKEN: ${{ secrets.X_API_BEARER_TOKEN }}
+      X_CREATORS: ${{ vars.X_CREATORS || '1' }}
+      X_CREATOR_POSTS: ${{ vars.X_CREATOR_POSTS || '10' }}
+      X_CREATOR_HOURS: ${{ vars.X_CREATOR_HOURS || '1,9,17' }}
       MODE: ${{ inputs.mode || 'live' }}
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +59,8 @@ jobs:
         run: |
           set -o pipefail
           python scripts/migrate.py 2>&1 | tee run.log
+          # Creator posts on X (paid, a few cents a day); does nothing unless a creator hour has passed.
+          python -m jobs.run_creators 2>&1 | tee -a run.log || echo "::warning::creator feed failed; trends run continues"
           python -m jobs.run_trends --model-cache ~/.cache/fastembed 2>&1 | tee -a run.log
 
       - name: Explainers for the top trends (free Gemini key; skips without one)
