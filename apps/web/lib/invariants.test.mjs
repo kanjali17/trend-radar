@@ -3,7 +3,7 @@
 // Run: node --test lib/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rankTopics } from "./radar.ts";
+import { rankTopics, scoreOf } from "./radar.ts";
 import { baselineFor, diffSince, followChanges, nextVisit, snapshotOf, SNAPSHOT_MAX, VISIT_GAP_MS, FOLLOW_HEAT_DELTA } from "./visits.ts";
 import { normalizeExplainer, numberSources, presentClaimCheck, presentExplainer } from "./citations.ts";
 
@@ -32,19 +32,21 @@ function randTopics(r, n) {
   });
 }
 
-test("R1-R3: ranks are 1..N, active before fading, hotter first, heat-0 dropped, NEW iff < 24h old", () => {
+test("R1-R3: ranks are 1..N, must-knows first, then by score, unscored-and-cold dropped, NEW iff < 24h old", () => {
   const r = rng(1);
   for (let c = 0; c < CASES; c++) {
-    const topics = randTopics(r, int(r, 0, 25));
-    const out = rankTopics(topics, pick(r, ["24h", "7d", "30d"]), [], NOW);
+    const topics = randTopics(r, int(r, 0, 25)).map((t) => ({
+      ...t, importance: pick(r, [0, int(r, 0, 100)]), must_know: r() < 0.15, importance_parts: null,
+    }));
+    const out = rankTopics(topics, [], NOW);
     assert.deepEqual(out.map((t) => t.rank), out.map((_, i) => i + 1));
-    assert.equal(out.length, topics.filter((t) => t.heat_score > 0).length);
-    const firstFading = out.findIndex((t) => t.status === "fading");
-    if (firstFading >= 0) assert.ok(out.slice(firstFading).every((t) => t.status === "fading"));
+    assert.equal(out.length, topics.filter((t) => t.importance > 0 || t.heat_score > 0).length);
+    const firstPlain = out.findIndex((t) => !t.must_know);
+    if (firstPlain >= 0) assert.ok(out.slice(firstPlain).every((t) => !t.must_know));
     for (let i = 1; i < out.length; i++) {
-      if ((out[i].status === "fading") === (out[i - 1].status === "fading")) assert.ok(out[i - 1].heat_score >= out[i].heat_score);
+      if (out[i].must_know === out[i - 1].must_know) assert.ok(scoreOf(out[i - 1]) >= scoreOf(out[i]));
     }
-    for (const t of out) assert.equal(t.movement.kind === "new", NOW - Date.parse(t.first_seen) < 24 * H);
+    for (const t of out) assert.equal(t.isNew, NOW - Date.parse(t.first_seen) < 24 * H);
   }
 });
 
