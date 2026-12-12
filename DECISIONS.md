@@ -112,3 +112,7 @@ With the ledger, TLC finds no state where spend passes the cap by more than one 
 ## 2026-12-12: Batch the trends job's writes
 
 `PostgresStore.apply` made two or three database round trips per topic (insert or update, snapshot, memberships), so a run that touched 870 topics spent most of its database time waiting on the network to Supabase. It now sends one pipelined `executemany` per statement (psycopg pipelines these, and `returning=True` hands back the new topic ids in order). The same transaction and the same rows, just fewer round trips. Replaying the 12 December dry-run data (3,765 items, 3,561 topics) against a local Postgres behind a 40 ms round-trip proxy: first run 454 s → 12 s, rerun → 10 s.
+
+## 2026-12-12: Each news outlet is its own source
+
+The golden-set recheck found big press stories, such as Jensen Huang's second day in Congress, covered by The Verge, CNBC, Wired and Techmeme but by no HN thread. They stayed hidden because all press shared the one `news` source. `score.source_family` now counts each outlet separately (`news:<outlet>`), so two outlets reporting the same story make it visible. Every HN thread still counts as one source, and so do all of one company's own feeds (AWS ML blog and AWS What's New together count once). The same blog run also adds The Register, Wired, CNBC Tech, Bloomberg Technology and 404 Media, plus the Google, AWS What's New and Mozilla newsrooms.

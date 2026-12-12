@@ -188,3 +188,16 @@ def test_aggregator_entry_keys_the_article_it_points_at():
 <pubDate>Sat, 12 Dec 2026 06:00:00 -0500</pubDate></item></channel></rss>"""
     [item] = rss.parse(xml, "Techmeme", "news")
     assert "url:theverge.com/news/1/discord-rust" in keys_for(item)
+
+
+def test_two_outlets_on_one_story_are_two_sources():
+    """Jensen Huang's Congress testimony was covered by The Verge, CNBC and Wired but by no HN thread."""
+    from jobs.score import source_families
+
+    verge = mk("news", "v", "Jensen Huang had another bad day in Congress", author="The Verge")
+    cnbc = mk("news", "c", "Jensen Huang testifies again", author="CNBC Tech")
+    cnbc2 = mk("news", "c2", "Lawmakers grill Huang", author="CNBC Tech")
+    assert source_families([verge, cnbc, cnbc2]) == 2
+    aws_ml = mk("rss", "a", "Claude Managed Agents for Amazon Bedrock", author="AWS Machine Learning")
+    aws_new = mk("rss", "b", "Claude Managed Agents for Amazon Bedrock is in preview", author="AWS What's New")
+    assert source_families([aws_ml, aws_new]) == 1        # one company's own posts are one source

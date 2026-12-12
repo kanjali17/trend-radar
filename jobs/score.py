@@ -66,7 +66,14 @@ def activity_time(item: Item) -> datetime | None:
 
 
 def source_family(item: Item) -> str:
-    return "papers" if item.kind in PAPER_KINDS else item.source
+    """Independent reporting counts once per publisher: arXiv and HF Papers listing the same paper are
+    one family, every HN thread is one, but The Verge and CNBC reporting the same story are two
+    (news items carry their outlet as author). Company posts (rss) stay one family whatever the feed."""
+    if item.kind in PAPER_KINDS:
+        return "papers"
+    if item.source == "news":
+        return f"news:{(item.author or '').lower()}"
+    return item.source
 
 
 def source_families(items: list[Item]) -> int:
