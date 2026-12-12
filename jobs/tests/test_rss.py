@@ -70,6 +70,7 @@ def test_link_blog_entry_joins_the_launch_it_links_to():
 
 def test_fetch_skips_dead_feeds_and_old_posts(monkeypatch):
     monkeypatch.setattr(rss, "RSS_FEEDS", [("OpenAI", "ok"), ("Dead", "dead")])
+    monkeypatch.setattr(rss, "SITEMAP_FEEDS", [])
     monkeypatch.setattr(rss, "utcnow", lambda: NOW + timedelta(days=5, hours=18))   # Dec 14 12:00
 
     class Resp:
@@ -102,3 +103,43 @@ def test_closed_model_launch_becomes_visible_with_its_blog_post(monkeypatch):
     run([story, other, post], NOW + timedelta(hours=3))
     [topic] = [t for t in store.topics.values() if t.visible]
     assert topic.name == "GPT-6.3 Astra" and topic.source_count == 2
+
+
+PAGE = """<html><head><title>Introducing Claude Fable 5.2 \\ Anthropic</title>
+<meta property="og:title" content="Introducing Claude Fable 5.2"/>
+<meta content="Our most capable model yet." property="og:description"/>
+<meta property="article:published_time" content="2026-12-11T08:30:00Z"/></head></html>"""
+
+
+def test_sitemap_lists_news_pages_only():
+    entries = rss.parse_sitemap((FIX / "sitemap_Anthropic.xml").read_bytes(), "https://www.anthropic.com/news/")
+    assert [u for u, _ in entries] == ["https://www.anthropic.com/news/claude-fable-5-2",
+                                       "https://www.anthropic.com/news/old-post"]
+
+
+def test_page_meta_tags_make_an_item():
+    it = rss.parse_page(PAGE, "https://www.anthropic.com/news/claude-fable-5-2", "Anthropic", None)
+    assert (it.title, it.body, it.author) == ("Introducing Claude Fable 5.2", "Our most capable model yet.", "Anthropic")
+    assert it.posted_at.isoformat() == "2026-12-11T08:30:00+00:00"
+    bare = rss.parse_page("<title>Claude Fable 5.2 | Anthropic</title>", "u", "Anthropic", NOW)
+    assert bare.title == "Claude Fable 5.2" and bare.posted_at == NOW
+
+
+def test_sitemap_fetch_reads_only_recent_pages(monkeypatch):
+    monkeypatch.setattr(rss, "RSS_FEEDS", [])
+    monkeypatch.setattr(rss, "SITEMAP_FEEDS", [("Anthropic", "map", "https://www.anthropic.com/news/")])
+    monkeypatch.setattr(rss, "utcnow", lambda: NOW + timedelta(days=3))       # Dec 11 18:00
+    fetched = []
+
+    class Resp:
+        def __init__(self, body):
+            self.content, self.text = body.encode(), body
+
+    def fake_get(client, url, **kw):
+        fetched.append(url)
+        return Resp((FIX / "sitemap_Anthropic.xml").read_text() if url == "map" else PAGE)
+
+    monkeypatch.setattr(rss, "get", fake_get)
+    items = rss.fetch_rss(Settings())
+    assert fetched == ["map", "https://www.anthropic.com/news/claude-fable-5-2"]   # old post never fetched
+    assert [i.title for i in items] == ["Introducing Claude Fable 5.2"]

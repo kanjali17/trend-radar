@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from datetime import timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-from ..config import RSS_FEEDS, Settings
+from ..config import RSS_FEEDS, SITEMAP_FEEDS, Settings
 from ..models import Item
 from .base import get, make_client, parse_ts, strip_html, utcnow
 
@@ -70,6 +70,57 @@ def _item(site: str, link: str, title: str, summary: str, author: str, posted) -
                 body=body or None, author=author or site, posted_at=posted)
 
 
+SITEMAP = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+MAX_PAGES_PER_SITE = 8
+_META = re.compile(r'<meta\s+[^>]*?(?:property|name)=["\']([\w:]+)["\'][^>]*?content=["\']([^"\']*)["\']', re.I)
+_META_REV = re.compile(r'<meta\s+[^>]*?content=["\']([^"\']*)["\'][^>]*?(?:property|name)=["\']([\w:]+)["\']', re.I)
+_TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.I | re.S)
+
+
+def parse_sitemap(xml_text: str | bytes, prefix: str) -> list[tuple[str, object]]:
+    """(url, lastmod) for sitemap entries under `prefix`, e.g. https://www.anthropic.com/news/."""
+    root = ET.fromstring(xml_text)
+    out = []
+    for u in root.iter(f"{SITEMAP}url"):
+        loc = (u.findtext(f"{SITEMAP}loc") or "").strip()
+        if loc.startswith(prefix) and loc.rstrip("/") != prefix.rstrip("/"):
+            out.append((loc, parse_ts((u.findtext(f"{SITEMAP}lastmod") or "").strip())))
+    return out
+
+
+def parse_page(html_text: str, url: str, site: str, lastmod) -> Item | None:
+    """A news page with no feed: title, description and publish date from its meta tags."""
+    import html as _html
+
+    meta = {k.lower(): v for k, v in _META.findall(html_text)}
+    meta.update({k.lower(): v for v, k in _META_REV.findall(html_text) if k.lower() not in meta})
+    title = meta.get("og:title") or (m.group(1) if (m := _TITLE.search(html_text)) else "")
+    title = " ".join(_html.unescape(title).split()).translate(_HYPHENS)
+    title = re.sub(r"\s+[|\\-]\s+" + re.escape(site) + r"$", "", title, flags=re.I)
+    if not title:
+        return None
+    desc = _html.unescape(meta.get("og:description") or meta.get("description") or "")
+    posted = parse_ts(meta.get("article:published_time")) or lastmod
+    return _item(site, url, title, desc, "", posted)
+
+
+def _fetch_sitemap(client, settings: Settings, site: str, url: str, prefix: str, cutoff) -> list[Item]:
+    resp = get(client, url, settings=settings, dump_name=f"sitemap_{site}.xml")
+    recent = sorted(((loc, lm) for loc, lm in parse_sitemap(resp.content, prefix) if lm and lm >= cutoff),
+                    key=lambda e: e[1], reverse=True)[:MAX_PAGES_PER_SITE]
+    items = []
+    for loc, lastmod in recent:
+        try:
+            page = get(client, loc, settings=settings)
+        except Exception as exc:  # noqa: BLE001 - one bad page must not drop the site
+            log.warning("sitemap %s page %s failed: %s", site, loc, exc)
+            continue
+        it = parse_page(page.text, loc, site, lastmod)
+        if it and it.posted_at and it.posted_at >= cutoff:   # an edited old post keeps its old date
+            items.append(it)
+    return items
+
+
 def fetch_rss(settings: Settings) -> list[Item]:
     cutoff = utcnow() - MAX_AGE
     items: list[Item] = []
@@ -87,6 +138,15 @@ def fetch_rss(settings: Settings) -> list[Item]:
             log.info("RSS %s: %d entries, %d from the last %dh", site, len(batch), len(fresh),
                      MAX_AGE.total_seconds() // 3600)
             items.extend(fresh)
-    if failed and len(failed) == len(RSS_FEEDS):
+        for site, url, prefix in SITEMAP_FEEDS:
+            try:
+                batch = _fetch_sitemap(client, settings, site, url, prefix, cutoff)
+            except Exception as exc:
+                log.warning("sitemap %s (%s) failed: %s", site, url, exc)
+                failed.append(site)
+                continue
+            log.info("sitemap %s: %d posts from the last %dh", site, len(batch), MAX_AGE.total_seconds() // 3600)
+            items.extend(batch)
+    if failed and len(failed) == len(RSS_FEEDS) + len(SITEMAP_FEEDS):
         raise RuntimeError(f"every RSS feed failed: {failed}")
     return items

@@ -20,7 +20,13 @@ _TECH = re.compile(
     r"fine-?tun\w*|embedding\w*|rag|vector|gpu|gpus|cuda|nvidia|tpu|chip|robot\w*|"
     r"machine learning|ml|deep learning|dataset|benchmark|open[- ]source|open[- ]weights?|"
     r"python|rust|typescript|javascript|compiler|kernel|database|postgres|sqlite|"
-    r"show hn|launch hn|api|sdk|framework|library|cli|github|copilot|cursor|coding)\b",
+    r"show hn|launch hn|api|sdk|framework|library|cli|github|copilot|cursor|coding|"
+    # the tech industry: big companies, platforms, chips, security, startups
+    r"apple|google|alphabet|microsoft|meta|facebook|amazon|aws|azure|nvidia|amd|intel|tsmc|arm|"
+    r"samsung|qualcomm|tesla|xai|mistral|perplexity|cohere|ibm|oracle|salesforce|"
+    r"iphone|ipad|macos|ios|android|windows|linux|chrome|firefox|browser|cloud|semiconductors?|"
+    r"software|startups?|y combinator|yc|vc|security|vulnerabilit\w*|cve|breach|exploit|malware|"
+    r"open ?ai|chatgpt|codex|gpu|datacenters?|data centers?|antitrust|ftc|eu ai act)\b",
     re.I,
 )
 _TECH_DOMAINS = ("github.com", "arxiv.org", "huggingface.co")
