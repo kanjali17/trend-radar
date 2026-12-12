@@ -153,9 +153,10 @@ class MemoryStore:
             members.setdefault(tid, []).append(self.items[iid])
         topics = [{"id": t.id, "name": t.name, "one_liner": t.one_liner, "first_seen": t.first_seen, "heat": t.heat_score}
                   for t in self.topics.values()
-                  if t.visible and not t.hidden and any(
-                      it.source not in ("github", "hf") and (it.posted_at or it.fetched_at or now) >= since
-                      for it in members.get(t.id, []))]
+                  if t.visible and not t.hidden and (t.first_seen is None or t.first_seen <= now) and (
+                      t.heat_score > 0 or any(
+                          it.source not in ("github", "hf") and since <= (it.posted_at or it.fetched_at or now) <= now
+                          for it in members.get(t.id, [])))]
         rows = rank.score(topics, members, {}, now)
         scored = {r["id"]: r for r in rows}
         for t in self.topics.values():

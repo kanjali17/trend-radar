@@ -23,18 +23,23 @@ def load(conn, at: datetime, snapshot_heat: bool = False) -> tuple[list[dict], d
     summed credibility of distinct voices the Signal kept for them in the last 3 days.
     snapshot_heat=True reads heat from the latest snapshot before `at` (backtests); otherwise today's."""
     since = at - timedelta(days=LOOKBACK_DAYS)
-    heat_sql = ("(select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= %(at)s "
-                "order by s.taken_at desc limit 1)") if snapshot_heat else "t.heat_score"
+    if snapshot_heat:
+        heat_sql = ("(select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= %(at)s "
+                    "order by s.taken_at desc limit 1)")
+        # Two-source rule as of `at`, recounted from the items stored before then.
+        visible_sql = ("(select count(distinct i.source) from topic_items ti join items i on i.id = ti.item_id "
+                       "where ti.topic_id = t.id and coalesce(i.posted_at, i.fetched_at) <= %(at)s) >= 2")
+    else:
+        heat_sql, visible_sql = "t.heat_score", "t.source_count >= 2"      # the rule the app applies
     with conn.cursor() as cur:
         cur.execute(f"""
-            select t.id, t.name, t.one_liner, t.first_seen, coalesce({heat_sql}, 0) as heat
-            from topics t
-            where not coalesce(t.hidden, false) and t.first_seen <= %(at)s
-              and (select count(distinct i.source) from topic_items ti join items i on i.id = ti.item_id
-                   where ti.topic_id = t.id and coalesce(i.posted_at, i.fetched_at) <= %(at)s) >= 2
-              and (coalesce({heat_sql}, 0) > 0 or exists (select 1 from topic_items ti join items i on i.id = ti.item_id
-                          where ti.topic_id = t.id and i.source not in ('github', 'hf')
-                            and coalesce(i.posted_at, i.fetched_at) between %(since)s and %(at)s))
+            select id, name, one_liner, first_seen, heat from (
+              select t.id, t.name, t.one_liner, t.first_seen, coalesce({heat_sql}, 0) as heat
+              from topics t
+              where not coalesce(t.hidden, false) and t.first_seen <= %(at)s and {visible_sql}) x
+            where heat > 0 or exists (select 1 from topic_items ti join items i on i.id = ti.item_id
+                                      where ti.topic_id = x.id and i.source not in ('github', 'hf')
+                                        and coalesce(i.posted_at, i.fetched_at) between %(since)s and %(at)s)
         """, {"at": at, "since": since})
         topics = [dict(zip(("id", "name", "one_liner", "first_seen", "heat"), r)) for r in cur.fetchall()]
         ids = [t["id"] for t in topics]
@@ -77,8 +82,11 @@ def run(conn, now: datetime) -> dict:
             "update topics set importance=%s, must_know=%s, importance_parts=%s, importance_at=%s where id=%s",
             [(r["importance"], r["parts"].must_know,
               json.dumps({**r["parts"].as_json(), "why": importance.why(r["parts"])}), now, r["id"]) for r in rows])
-        cur.execute("update topics set importance=0, must_know=false where importance > 0 and not (id = any(%s))",
-                    ([r["id"] for r in rows],))
-        cur.executemany("update snapshots set importance=%s where topic_id=%s and taken_at=%s",
-                        [(r["importance"], r["id"], now) for r in rows])
+        cur.execute("update topics set importance=0, must_know=false, importance_parts=null, importance_at=%s "
+                    "where (importance > 0 or importance_parts is not null) and not (id = any(%s))",
+                    (now, [r["id"] for r in rows]))
+        # Every scored topic gets a point in its history, even if clustering didn't touch it this run.
+        cur.executemany("insert into snapshots (topic_id, taken_at, heat_score, importance) values (%s, %s, %s, %s) "
+                        "on conflict (topic_id, taken_at) do update set importance = excluded.importance",
+                        [(r["id"], now, r["heat"], r["importance"]) for r in rows])
     return {"ranked": len(rows), "must_know": sum(r["parts"].must_know for r in rows)}

@@ -10,6 +10,7 @@ def test_importance_beats_heat_on_stored_days():
     assert len(rows) >= 5
     for r in rows:
         assert r["importance"] >= r["heat"], r
+    assert sum(r["heat_live"] for r in rows) >= 4        # the comparison isn't won on days heat had nothing
     visible = sum(r["visible"] for r in rows)
     assert sum(r["importance"] for r in rows) >= 0.9 * visible
     assert sum(r["importance"] for r in rows) > sum(r["heat"] for r in rows)

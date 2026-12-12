@@ -53,7 +53,7 @@ def evaluate(days: list[dict], golden: dict) -> list[dict]:
         vis = [s for s in stories if visible_ids & set(s["topics"])]
         found_h = [s["story"] for s in vis if top_h & set(s["topics"])]
         found_i = [s["story"] for s in vis if top_i & set(s["topics"])]
-        rows.append({"day": key, "golden": len(stories), "visible": len(vis), "heat": len(found_h),
+        rows.append({"day": key, "heat_live": bool(by_heat), "golden": len(stories), "visible": len(vis), "heat": len(found_h),
                      "importance": len(found_i),
                      "missed_by_importance": [s["story"] for s in vis if not top_i & set(s["topics"])],
                      "not_visible": [s["story"] for s in stories if s not in vis]})
