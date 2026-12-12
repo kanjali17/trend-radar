@@ -53,3 +53,7 @@ These four generated fields were shown with no citation, which broke the hard ru
 ## 2026-12-10: "Since your last visit" uses a 1-hour gap, and follow badges a 15-point heat change
 
 A visit counts as new after more than 1 hour away, so reloading during a session never resets the comparison. A followed topic gets a badge when its heat moved more than 15 points (the same threshold that triggers a new explainer) or its verdict changed. Everything stays in localStorage, and nothing renders on the server, so there are no hydration mismatches.
+
+## 2026-12-12: The Signal: a rules-first voice filter, then a model for stance
+
+The owner asked for a first-round screen of tech sentiment on X that keeps only genuine, credible voices, like a filter for doomscrolling (plan: docs/signal-plan.md). `jobs/voices.py` decides keep or drop with plain rules (spam, engagement bait, promo, new accounts, credibility below 0.5, hype with no detail, too short, off topic, duplicates) because rules are free, unit-tested and explainable on every post ("Links a primary source · Researcher"). Popularity alone never clears the credibility bar: role in the bio, curated X lists, verified organizations, account age, HN karma and a primary-source link count; follow farming counts against. A short allowlist of official lab accounts skips the account checks. The model only labels the stance of posts the rules already kept.
