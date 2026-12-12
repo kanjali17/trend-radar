@@ -11,7 +11,7 @@ import logging
 import re
 from pathlib import Path
 
-from .voices import Post, VoiceVerdict
+from .voices import Post
 from .xai import parse_json, render
 
 log = logging.getLogger(__name__)
@@ -104,10 +104,3 @@ def score(m: dict[str, float]) -> int:
         return 0
     return round(100 * (m["positive"] - m["skeptical"]) / opinion)
 
-
-def best_pair(kept: list[tuple[Post, VoiceVerdict, str | None]]):
-    """The most credible positive post and the most credible skeptical one, for the feed card."""
-    def top(stance):
-        c = [k for k in kept if k[2] == stance]
-        return max(c, key=lambda k: (k[1].credibility, k[0].likes + k[0].reposts), default=None)
-    return top("positive"), top("skeptical")
