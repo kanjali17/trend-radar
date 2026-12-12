@@ -74,6 +74,10 @@ export const KEYS = {
   seen: "tr.seen",
   /** "done" once the first-run interests picker and tour were finished or skipped. */
   onboarded: "tr.onboarded",
+  /** Signal cards read in the latest run: { [runDay]: slug[] } (lib/signal.ts). */
+  signalRead: "tr.signalRead",
+  /** Local days the reader reached "You're caught up", for the streak (lib/signal.ts streak). */
+  caughtUp: "tr.caughtUp",
 } as const;
 
 let storageOk: boolean | null = null;

@@ -10,6 +10,7 @@ import { useNow } from "@/lib/local";
 import type { Range } from "@/lib/types";
 
 const NAV = [
+  { href: "/signal", label: "Signal" },
   { href: "/", label: "Radar" },
   { href: "/brief", label: "Brief" },
   { href: "/scorecard", label: "Scorecard" },
