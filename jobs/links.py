@@ -74,6 +74,46 @@ def _short_name(item: Item) -> str | None:
     return None
 
 
+# Query parameters that only track where a click came from; every other parameter can name
+# the page (youtube.com/watch?v=..., item.php?id=...), so it stays in the key.
+_TRACKING = re.compile(r"^(utm_\w+|ref|ref_src|source|fbclid|gclid|s|t)$", re.I)
+
+
+def url_key(url: str | None) -> str | None:
+    """The page an item is about, so a lab's blog post meets the HN story that links to it.
+
+    Scheme, `www.`, fragment, tracking parameters and trailing slash are dropped. Bare home
+    pages are not keys (two stories linking to openai.com are not about the same thing), and
+    neither are repo, paper or model links, which already get sharper gh:/arxiv:/hf: keys.
+    """
+    m = re.match(r"https?://(?:www\.)?([^/?#\s]+)(/[^?#\s]*)?(?:\?([^#\s]*))?", (url or "").strip(), re.I)
+    if not m:
+        return None
+    host, path = m.group(1).lower(), (m.group(2) or "").rstrip("/")
+    query = "&".join(sorted(p for p in (m.group(3) or "").split("&")
+                            if p and not _TRACKING.match(p.split("=", 1)[0])))
+    if not path and not query:
+        return None
+    if _GH.search(url) or _ARXIV.search(url) or any(o.lower() not in _HF_RESERVED for o, _ in _HF.findall(url)):
+        return None
+    return f"url:{host}{path}" + (f"?{query}" if query else "")
+
+
+def _outbound_urls(item: Item) -> list[str]:
+    """The pages an item is about.
+
+    HN and Reddit link posts carry the link on the body's first line. An RSS item is the page
+    itself, plus the first link in its text (a link-blog entry about a launch links to it).
+    """
+    if item.source == "rss":
+        first_link = re.search(r"https?://\S+", item.body or "")
+        return [item.url] + ([first_link.group(0)] if first_link else [])
+    if item.source in ("hn", "reddit") and item.body:
+        first = item.body.split("\n", 1)[0].strip()
+        return [first] if first.startswith("http") else []
+    return []
+
+
 def keys_for(item: Item) -> set[str]:
     keys: set[str] = set()
     if item.source == "github":
@@ -84,6 +124,8 @@ def keys_for(item: Item) -> set[str]:
         keys.add(f"arxiv:{item.external_id.removeprefix('paper:')}")
     elif item.kind == "hf_model":
         keys.add(f"hf:{item.external_id.removeprefix('model:').lower()}")
+
+    keys.update(k for k in map(url_key, _outbound_urls(item)) if k)
 
     nk = name_key(_short_name(item), _owner(item))
     if nk:

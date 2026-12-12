@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from .fetchers import arxiv, github, hf, hn, reddit
+from .fetchers import arxiv, github, hf, hn, reddit, rss
 from .models import Item
 
 
@@ -23,6 +23,8 @@ def load_raw(directory: str | Path) -> list[Item]:
             items += hf.parse_models(json.loads(path.read_text()))
         elif name.startswith("hf_papers_"):
             items += hf.parse_papers(json.loads(path.read_text()))
+        elif name.startswith("rss_"):
+            items += rss.parse(path.read_bytes(), path.stem.removeprefix("rss_"))
         elif name.startswith("arxiv"):
             items += arxiv.parse(path.read_bytes())
     # The same paper can appear on two daily-paper days; keep the first.
