@@ -11,7 +11,7 @@ import httpx
 from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
-from jobs import links, score
+from jobs import links
 from jobs import llm as llm_mod
 from jobs.models import Item, Topic
 from jobs.store import MemoryStore
@@ -48,16 +48,26 @@ def test_github_and_hf_lookalike_hosts_are_not_repos(prefix, a, b):
     assert not [k for k in links.keys_for(it) if k.startswith(("gh:", "hf:"))]
 
 
-@given(arxiv_id=st.from_regex(r"2612\.[0-9]{5}", fullmatch=True))
-@example(arxiv_id="2612.01234")
-def test_a_papers_arxiv_and_hf_listings_are_one_source(arxiv_id):
+@settings(max_examples=40)
+@given(arxiv_id=st.from_regex(r"2612\.[0-9]{5}", fullmatch=True), title=st.sampled_from(
+    ["Sparse attention at scale", "A new optimizer for small models", "Video diffusion with memory"]))
+@example(arxiv_id="2612.01234", title="Sparse attention at scale")
+def test_a_papers_arxiv_and_hf_listings_are_one_source(arxiv_id, title):
     """adc9736: the two-source rule counted a paper's arXiv and HF Papers listings as two sources,
-    so a paper nobody discussed showed on the Radar."""
-    items = [Item(source="arxiv", external_id=arxiv_id, url=f"https://arxiv.org/abs/{arxiv_id}", title="P"),
-             Item(source="hf", external_id=f"paper:{arxiv_id}", url=f"https://huggingface.co/papers/{arxiv_id}",
-                  title="P")]
-    count = getattr(score, "source_families", lambda its: len({i.source for i in its}))(items)
-    assert count == 1
+    so a paper nobody discussed showed on the Radar. Runs the real clustering step (pipeline.compute)."""
+    from jobs import pipeline
+    from jobs.embed import HashEmbedder
+    from jobs.store import State
+    when = datetime(2026, 12, 12, 6, tzinfo=timezone.utc)
+    items = {1: Item(source="arxiv", external_id=arxiv_id, url=f"https://arxiv.org/abs/{arxiv_id}", title=title,
+                     posted_at=when, id=1),
+             2: Item(source="hf", external_id=f"paper:{arxiv_id}", url=f"https://huggingface.co/papers/{arxiv_id}",
+                     title=title, likes=40, posted_at=when, id=2)}
+    state = State(items=items, assigned={}, topics={}, prev_heat={}, slugs=set())
+    changes = pipeline.compute(state, HashEmbedder(), 0.5, when + timedelta(hours=3))
+    groups = [nt for nt in changes.new_topics if set(nt.item_ids) == {1, 2}]
+    assert groups, "the two listings of one paper were not grouped"
+    assert groups[0].topic.source_count == 1
 
 
 DAILY = [

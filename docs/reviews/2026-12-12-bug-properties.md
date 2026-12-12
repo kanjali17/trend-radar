@@ -161,7 +161,7 @@ Files: `jobs/tests/props/test_props_importance.py` (28 tests), `jobs/tests/props
 | R28 | A company repo with no announcement read "Official Meta news" | 126992e / PR 27 | test_props_importance.py::test_a_company_repo_reads_released_by_not_official_news | yes |
 | R29 | An aggregator entry was keyed by its own permalink, so it never met the HN story about the same article | 000b5db / PR 32 | test_props_round2.py::test_aggregator_entries_key_by_the_article_they_link | yes |
 | R30 | docs.github.com, gist and other GitHub subdomains were read as repos | 3ca9d6b / PR 36 | test_props_round2.py::test_github_and_hf_lookalike_hosts_are_not_repos | yes |
-| R31 | A paper's arXiv and HF Papers listings counted as two sources | adc9736 | test_props_round2.py::test_a_papers_arxiv_and_hf_listings_are_one_source | yes (before the fix the count was inline; the test uses that exact expression when `source_families` is missing) |
+| R31 | A paper's arXiv and HF Papers listings counted as two sources | adc9736 | test_props_round2.py::test_a_papers_arxiv_and_hf_listings_are_one_source | yes (runs the real clustering step; also fails when the fix is undone on main) |
 | R32 | A daily-quota 429 was retried with long waits instead of going to the fallback model | 062241c / PR 31 | test_props_round2.py::test_a_used_up_daily_quota_goes_straight_to_the_fallback | yes |
 | R33 | Hot topics carried only by repos and models were skipped by the rank step | c4de9f0, 80481b2 / PR 31 | test_props_round2.py::test_hot_repo_only_topics_are_ranked | yes (at both commits) |
 | R34 | The in-memory rank step scored topics first seen after the ranking time | 80481b2 / PR 31 | test_props_round2.py::test_topics_first_seen_after_the_ranking_time_are_not_ranked | yes |
@@ -215,3 +215,7 @@ These three fixes landed with their own generated-input tests, so no duplicate w
 ## Review
 
 A separate reviewer agent re-ran 37 of the 86 tests against their pre-fix code and found no blockers. Fixed from its notes: W3, W18 and W19 relabelled as signature-only (totals updated), a late-run test now uses `assume` instead of returning early, and a numbering gap. Noted, not changed: a few properties are close to example tables (four spam phrases), and P21 falls back to its own copy of the old inline decode, as stated above.
+
+### Review of round 2
+
+A separate reviewer agent ran all 34 round 2 tests against their pre-fix code; all failed on the bug. Fixed from its notes: R31 checked only the helper, so undoing the fix in `pipeline.py` went unnoticed. It now runs `pipeline.compute` and fails when the fix is undone. Noted, not changed: many importance tests draw from short phrase lists, so they behave more like example tables than broad properties. They still pin each misfire the reviews found.
