@@ -30,7 +30,7 @@ Rules first, model second. Rules are free, testable and explainable on the post.
 | Engagement bait | "like + follow", "comment X and I'll DM you", "nobody is talking about this" |
 | More than 2 cashtags | stock and coin pumping |
 | Account younger than 90 days | throwaways |
-| Credibility below 0.5 | big accounts with no role, follow farmers, low-karma HN accounts |
+| Credibility below 0.5 (HN: under 500 karma with no source) | big accounts with no role, follow farmers, low-karma HN accounts |
 | Hype words with no numbers, no source and under 200 chars | "insane, game changer 🤯" |
 | Under 60 chars without a source | "this 👆" |
 | Doesn't mention the topic | off-topic matches from search |

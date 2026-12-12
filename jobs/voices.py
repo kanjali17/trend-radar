@@ -25,25 +25,31 @@ PRIMARY_DOMAINS = (
     "arxiv.org", "github.com", "huggingface.co", "openreview.net", "paperswithcode.com", "aclanthology.org",
     "proceedings.mlr.press", "papers.nips.cc", "nature.com", "science.org", "biorxiv.org",
 )
-PRIMARY_HOST_PREFIXES = ("docs.", "developer.", "developers.", "platform.", "research.")
+# Official docs sites. A bare "docs." prefix is not enough: docs.google.com hosts anyone's file.
+PRIMARY_DOCS_HOSTS = (
+    "docs.anthropic.com", "platform.openai.com", "ai.google.dev", "developers.googleblog.com", "docs.mistral.ai",
+    "docs.python.org", "pytorch.org", "docs.nvidia.com", "developer.nvidia.com", "docs.github.com",
+    "developer.apple.com", "learn.microsoft.com", "docs.vllm.ai", "research.google", "ai.meta.com",
+    "openai.com", "anthropic.com", "deepmind.google", "mistral.ai", "qwenlm.github.io",
+)
 
 BAIT = [
     r"\b(like|rt|repost|retweet)\s*(\+|and|&|/)\s*(follow|comment|reply|retweet|rt)\b",
-    r"\bcomment\s+[\"'“]?\w+[\"'”]?\s+(and|&)\s+i('| wi)ll\s+(dm|send)\b",
-    r"\bfollow\s+(me|for\s+more)\b",
-    r"\bbookmark\s+(this|for later)\b",
+    r"\b(comment|reply)\b.{0,40}\b(and|&)\s+i(\s+will|'ll)\s+(dm|send)\b",
+    r"\bfollow\s+(me\s+)?for\s+more\b", r"\bfollow\s+me\s*[.!]*$",
+    r"\bbookmark\s+(this\s+)?(for\s+later|before)\b",
     r"\bdrop\s+an?\s+\S+\s+(below|in the comments)\b",
     r"\bwho\s+else\s+(agrees|thinks)\b",
     r"\bagree\s*\?\s*$",
-    r"\byou('| a)re\s+(not\s+ready|falling\s+behind|being\s+left\s+behind)\b",
-    r"\b(nobody|no\s+one)\s+is\s+talking\s+about\s+this\b",
+    r"\byou('|\s+a)re\s+(not\s+ready|falling\s+behind|being\s+left\s+behind)\b",
+    r"\b(nobody|no\s+one)('s|\s+is)\s+talking\s+about\s+(this|it)\b",
     r"\b(\d+|these)\s+(ai\s+)?(tools|prompts|websites|hacks)\s+(that\s+)?(will|to)\s+(replace|10x|make\s+you)\b",
     r"\bsave\s+(this|it)\s+(before|now)\b",
-    r"\bi\s+(will|'ll)\s+dm\s+you\b",
+    r"\bi(\s+will|'ll)\s+dm\s+you\b",
 ]
 SPAM = [
-    r"\b(airdrop|presale|pre-sale|whitelist\s+spot|giveaway|free\s+mint|pump)\b",
-    r"\b(dm\s+me|link\s+in\s+(my\s+)?bio|use\s+(my\s+)?code|promo\s+code|affiliate)\b",
+    r"\b(airdrop|presale|pre-sale|whitelist\s+spot|giveaway|free\s+mint|pump\s+(and|&)\s+dump|pump\.fun)\b",
+    r"\b(link\s+in\s+(my\s+)?bio|use\s+my\s+code|promo\s+code|discount\s+code|affiliate\s+link)\b",
     r"\b(onlyfans|telegram\s+group|whatsapp\s+group)\b",
     r"\b(100x|1000x)\s+(gem|coin|returns?)\b",
 ]
@@ -62,6 +68,8 @@ ROLES = [
 _BAIT = [re.compile(p, re.I | re.M) for p in BAIT]
 _SPAM = [re.compile(p, re.I) for p in SPAM]
 _HYPE = [re.compile(p, re.I) for p in HYPE]
+# A measurement, not just any digit ("GPT-5" is a name, "71%" is a result).
+_MEASURE = re.compile(r"\d+(\.\d+)?\s*(%|x\b|ms\b|s\b|tok|tokens|b\b|gb\b|k\b|m\b|points?|pts|hours?|min)", re.I)
 _ROLES = [(name, re.compile(p, re.I)) for name, p in ROLES]
 
 MIN_ACCOUNT_DAYS = 90
@@ -114,7 +122,9 @@ def _any(patterns, text: str) -> bool:
 
 def is_primary_link(url: str) -> bool:
     host = (urlparse(url).hostname or "").lower().removeprefix("www.")
-    return host.endswith(PRIMARY_DOMAINS) or host.startswith(PRIMARY_HOST_PREFIXES)
+    if host == "docs.google.com":
+        return False
+    return any(host == d or host.endswith("." + d) for d in PRIMARY_DOMAINS + PRIMARY_DOCS_HOSTS)
 
 
 def role_of(bio: str | None) -> str | None:
@@ -131,10 +141,22 @@ def _strip(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def fingerprint(text: str) -> str:
-    """Near-duplicate key: copy-pasted posts and lightly edited reposts collapse to one."""
+def fingerprint(text: str, links: list[str] | None = None) -> str | None:
+    """Near-duplicate key: copy-pasted posts and lightly edited reposts collapse to one.
+    None for posts too short to call copies (two link-only posts about different papers)."""
     words = re.findall(r"[a-z0-9]+", _strip(text).lower())
-    return hashlib.sha1(" ".join(words[:30]).encode()).hexdigest()[:16]
+    if len(words) < 6:
+        return None
+    key = " ".join(words[:30]) + "|" + " ".join(sorted(u for u in (links or []) if is_primary_link(u)))
+    return hashlib.sha1(key.encode()).hexdigest()[:16]
+
+
+def _aware(dt: datetime | None) -> datetime | None:
+    return dt.replace(tzinfo=timezone.utc) if dt and dt.tzinfo is None else dt
+
+
+def _mentions(term: str, text: str) -> bool:
+    return bool(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text, re.I))
 
 
 def credibility(a: Author, now: datetime) -> tuple[float, str | None, list[str]]:
@@ -147,7 +169,7 @@ def credibility(a: Author, now: datetime) -> tuple[float, str | None, list[str]]
     role = role_of(a.bio)
     if a.source == "hn":
         karma = a.karma or 0
-        s += 0.6 if karma >= 5000 else 0.45 if karma >= 1000 else 0.3 if karma >= 200 else 0.0
+        s += 0.6 if karma >= 5000 else 0.45 if karma >= 1000 else 0.4 if karma >= 500 else 0.3 if karma >= 200 else 0.0
         if karma >= 1000:
             reasons.append(f"{karma:,} HN karma")
     else:
@@ -161,7 +183,8 @@ def credibility(a: Author, now: datetime) -> tuple[float, str | None, list[str]]
         if a.verified_type in ("business", "government"):
             s += 0.2
             reasons.append("Verified organization")
-    if a.created_at and (now - a.created_at) >= timedelta(days=3 * 365):
+    created = _aware(a.created_at)
+    if created and (now - created) >= timedelta(days=3 * 365):
         s += 0.1
     if role:
         s += 0.3 if role in ("Researcher", "Engineer") else 0.2
@@ -175,7 +198,7 @@ def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = 
     """Keep or drop one post. Order matters: content noise is rejected before account checks,
     so the receipt counts bait as bait even when it comes from a large account."""
     now = now or datetime.now(timezone.utc)
-    text = p.text or ""
+    text = (p.text or "").replace("’", "'").replace("‘", "'")
     plain = _strip(text)
     sourced = any(is_primary_link(u) for u in p.links)
     hashtags = len(re.findall(r"#\w+", text))
@@ -190,7 +213,8 @@ def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = 
 
     a = p.author
     known = a.source == "x" and a.handle.lower() in KNOWN_VOICES
-    if not known and a.created_at and (now - a.created_at) < timedelta(days=MIN_ACCOUNT_DAYS):
+    created = _aware(a.created_at)
+    if not known and created and (now - created) < timedelta(days=MIN_ACCOUNT_DAYS):
         return VoiceVerdict(False, "new_account")
     cred, tier, reasons = credibility(a, now)
     if sourced:
@@ -199,13 +223,13 @@ def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = 
     if cred < KEEP_SCORE:
         return VoiceVerdict(False, "low_credibility", credibility=cred)
 
-    hype = sum(1 for pat in _HYPE if pat.search(text))
-    has_detail = sourced or bool(re.search(r"\d", plain)) or len(plain) >= 200
+    hype = sum(len(pat.findall(text)) for pat in _HYPE)
+    has_detail = sourced or bool(_MEASURE.search(plain)) or len(plain) >= 200
     if hype >= 2 and not has_detail:
         return VoiceVerdict(False, "hype_only", credibility=cred)
     if len(plain) < MIN_CHARS and not sourced:
         return VoiceVerdict(False, "too_short", credibility=cred)
-    if topic_terms and not any(t.lower() in text.lower() for t in topic_terms if t):
+    if topic_terms and not any(_mentions(t, text) for t in topic_terms if t):
         return VoiceVerdict(False, "off_topic", credibility=cred)
     return VoiceVerdict(True, tier=tier, role=role_of(a.bio) or (KNOWN_VOICES.get(a.handle.lower()) if known else None),
                         credibility=round(cred, 3), sourced=sourced, reasons=reasons[:3])
@@ -223,7 +247,7 @@ def screen(posts: list[Post], now: datetime | None = None, topic_terms: list[str
         if not v.keep:
             receipt[v.reject] += 1
             continue
-        fp = fingerprint(p.text)
+        fp = fingerprint(p.text, p.links) or f"{p.source}:{p.external_id}"
         if fp in kept:
             receipt["duplicate"] += 1
             if v.credibility > kept[fp][1].credibility:

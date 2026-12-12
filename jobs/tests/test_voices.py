@@ -95,5 +95,60 @@ def test_screen_counts_receipt_and_collapses_duplicates():
 
 def test_primary_link_detection():
     assert voices.is_primary_link("https://www.github.com/org/repo")
-    assert voices.is_primary_link("https://docs.example.com/guide")
+    assert voices.is_primary_link("https://docs.anthropic.com/en/docs/intro")
     assert not voices.is_primary_link("https://medium.com/@x/my-take")
+
+
+# Regressions found in review (PR 15).
+
+def test_link_posts_about_different_papers_are_not_duplicates():
+    posts = [post("https://arxiv.org/abs/2612.00001", id="1", links=["https://arxiv.org/abs/2612.00001"]),
+             post("https://github.com/foo/bar", id="2", links=["https://github.com/foo/bar"]),
+             post("New paper out today on sparse attention for long video, short summary below",
+                  id="3", links=["https://arxiv.org/abs/2612.00003"]),
+             post("New paper out today on sparse attention for long video, short summary below",
+                  id="4", links=["https://arxiv.org/abs/2612.00004"])]
+    kept, receipt = voices.screen(posts, NOW)
+    assert receipt["duplicate"] == 0 and len(kept) == 4
+
+
+def test_ordinary_tech_phrasing_is_not_spam_or_bait():
+    for text in [
+        "Claude can now use code execution in the API, so the agent runs its own tests before replying.",
+        "Hiring research engineers for our inference team. DM me if you have shipped CUDA kernels before.",
+        "With the new scheduler the cluster can pump through twice the jobs at the same 40ms p99 latency.",
+        "If you follow me on this derivation, the KV cache cost is linear in sequence length, not quadratic.",
+        "Bookmark this paper: it is the clearest explanation of speculative decoding I have read this year.",
+    ]:
+        assert voices.judge(post(text), NOW).keep, text
+
+
+def test_curly_quotes_and_contractions_still_count_as_bait():
+    for text in ["Comment “AGENT” and I’ll DM you the full guide to shipping agents in production.",
+                 "Reply with your email and I'll DM you the full guide to shipping agents in production.",
+                 "You’re not ready for what this new agent framework does to your whole dev workflow.",
+                 "Nobody's talking about this new release and it will change how every team writes code."]:
+        assert voices.judge(post(text), NOW).reject == "bait", text
+
+
+def test_stacked_hype_words_and_model_names_are_not_detail():
+    assert voices.judge(post("This is INSANE. Absolutely mind-blowing. Game changer. Crazy wild huge. Try it now!!"),
+                        NOW).reject == "hype_only"
+    assert voices.judge(post("🤯🤯 AGI is achieved. It's over. Everything changes with GPT-5, you have to see it"),
+                        NOW).reject == "hype_only"
+
+
+def test_lookalike_domains_are_not_primary_sources():
+    for url in ["https://evilgithub.com/x", "https://notarxiv.org/abs/1", "https://docs.google.com/document/d/1",
+                "https://research.memecoin.xyz/paper"]:
+        assert not voices.is_primary_link(url), url
+    assert voices.is_primary_link("https://gist.github.com/x/1")
+
+
+def test_topic_terms_match_whole_words():
+    text = "Spent the weekend fixing rain gutters and the again-broken dishwasher, which took 6 hours total."
+    assert voices.judge(post(text), NOW, topic_terms=["AI"]).reject == "off_topic"
+
+
+def test_naive_account_dates_are_treated_as_utc():
+    assert voices.judge(post(SOLID, x_author(created_at=datetime(2020, 1, 1))), NOW).keep
