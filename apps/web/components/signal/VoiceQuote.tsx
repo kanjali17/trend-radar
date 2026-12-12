@@ -8,7 +8,7 @@ const SIDE = {
 
 const SOURCE = { x: "X", hn: "Hacker News", bsky: "Bluesky" };
 
-export function VoiceQuote({ post, side }: { post: SignalPost | null; side: "pos" | "neg" }) {
+export function VoiceQuote({ post, side, label }: { post: SignalPost | null; side: "pos" | "neg"; label?: string }) {
   const s = SIDE[side];
   if (!post) {
     return (
@@ -22,8 +22,10 @@ export function VoiceQuote({ post, side }: { post: SignalPost | null; side: "pos
   const who = post.source === "x" ? `@${post.author_handle}` : post.author_handle;
   return (
     <figure className={`flex flex-col rounded-[10px] border bg-card2 p-3.5 ${s.cls}`}>
-      <div className={`text-[11px] font-bold uppercase tracking-wider ${s.head}`}>{s.icon} {s.title}{post.stance === "mixed" ? " (mixed)" : ""}</div>
-      <blockquote className="mt-2 flex-1 text-[14px] leading-6 text-ink2">
+      {!label && (
+        <div className={`text-[11px] font-bold uppercase tracking-wider ${s.head}`}>{s.icon} {s.title}{post.stance === "mixed" ? " (mixed)" : ""}</div>
+      )}
+      <blockquote className={`${label ? "" : "mt-2 "}flex-1 text-[14px] leading-6 text-ink2`}>
         {e.before}{e.hit && <mark className="rounded bg-blue/20 px-0.5 text-ink">{e.hit}</mark>}{e.after}
       </blockquote>
       <figcaption className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">

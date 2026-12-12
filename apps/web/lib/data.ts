@@ -4,6 +4,10 @@ import {
   citedText, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
 } from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
+import type { MoodRow, SignalPost } from "./signal";
+
+export const SIGNAL_POST_COLS =
+  "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
 
 const TOPIC_COLS =
   "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at";
@@ -176,6 +180,8 @@ export interface TopicDetail {
   snapshots: { t: string; h: number }[];
   related: Pick<TopicRow, "id" | "slug" | "name" | "heat_score">[];
   breakouts: { id: number; title: string | null; author: string | null }[];
+  /** The Signal: daily mood rows (oldest first) and the credible posts behind them. */
+  voices: { moods: MoodRow[]; posts: SignalPost[] };
 }
 
 export async function getTopic(slug: string): Promise<TopicDetail | null> {
@@ -186,13 +192,17 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   if (!supa) return null;
   const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).eq("slug", slug).maybeSingle(), "topic");
   if (!t) return null;
-  const [ex, srcRes, snaps, brk] = await Promise.all([
+  const [ex, srcRes, snaps, brk, moodRes, postRes] = await Promise.all([
     supa.from("explainers").select("*").eq("topic_id", t.id).maybeSingle(),
     supa.from("sources").select("*").eq("topic_id", t.id).order("id"),
     all<{ taken_at: string; heat_score: number }>("snapshots", () =>
       supa.from("snapshots").select("taken_at,heat_score").eq("topic_id", t.id)
         .gte("taken_at", daysAgo(30)).order("taken_at")),
     supa.from("breakouts").select("id,item:items(title,author)").eq("topic_id", t.id).limit(5),
+    supa.from("topic_mood").select("topic_id,day,positive,mixed,skeptical,neutral,kept,seen,receipt")
+      .eq("topic_id", t.id).gte("day", daysAgo(14).slice(0, 10)).order("day"),
+    supa.from("signal_posts").select(SIGNAL_POST_COLS).eq("topic_id", t.id).gte("captured_at", daysAgo(7))
+      .order("credibility", { ascending: false }).limit(40),
   ]);
   const sources = rows<Source>(srcRes, "sources");
   // Unsourced elements dropped; verdict/action set by the same rule the Radar uses.
@@ -210,6 +220,10 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
     related,
     breakouts: rows<{ id: number; item: { title: string | null; author: string | null } | null }>(brk, "topic breakouts")
       .map((b) => ({ id: b.id, title: b.item?.title ?? null, author: b.item?.author ?? null })),
+    voices: {
+      moods: rows<MoodRow>(moodRes, "topic mood").filter((m) => m.kept > 0),
+      posts: rows<SignalPost>(postRes, "signal posts"),
+    },
   };
 }
 

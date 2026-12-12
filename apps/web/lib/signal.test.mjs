@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bestPair, dayKey, excerpt, markCaughtUp, minutesSaved, moodOf, moodScore, moodShift, overallMood, receiptLines, streak } from "./signal.ts";
+import { bestPair, byStance, dayKey, excerpt, whoIsTalking, markCaughtUp, minutesSaved, moodOf, moodScore, moodShift, overallMood, receiptLines, streak } from "./signal.ts";
 
 const m = (positive, mixed, skeptical, neutral) => ({ positive, mixed, skeptical, neutral });
 
@@ -75,4 +75,11 @@ test("excerpt highlights the quote and handles odd input", () => {
   assert.equal(blank.hit, "");
   assert.equal(blank.before.length, 240);
   assert.equal(excerpt("Fast (really) fast", "(really)").hit, "(really)");
+});
+
+test("who is talking and grouping by stance", () => {
+  const p = (role, stance) => ({ role, stance });
+  const posts = [p("Engineer", "positive"), p(null, null), p("Engineer", "skeptical"), p("Researcher", "positive")];
+  assert.deepEqual(whoIsTalking(posts), [{ role: "Engineer", n: 2 }, { role: "Other", n: 1 }, { role: "Researcher", n: 1 }]);
+  assert.deepEqual(byStance(posts).map((g) => [g.stance, g.posts.length]), [["positive", 2], ["skeptical", 1], ["neutral", 1]]);
 });

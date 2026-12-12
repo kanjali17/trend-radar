@@ -163,3 +163,19 @@ export function excerpt(text: string, quote: string | null, max = 240): { before
     after: clean.slice(at + len, end) + (end < clean.length ? "…" : ""),
   };
 }
+
+/** Who is talking: kept voices by role, biggest first ("Other" for no role). */
+export function whoIsTalking(posts: SignalPost[]): { role: string; n: number }[] {
+  const m = new Map<string, number>();
+  for (const p of posts) m.set(p.role ?? "Other", (m.get(p.role ?? "Other") ?? 0) + 1);
+  return [...m].map(([role, n]) => ({ role, n })).sort((a, b) => b.n - a.n || a.role.localeCompare(b.role));
+}
+
+export const STANCE_ORDER: Stance[] = ["positive", "skeptical", "mixed", "neutral"];
+
+/** Posts grouped by stance in display order; unlabelled posts go with neutral. */
+export function byStance(posts: SignalPost[]): { stance: Stance; posts: SignalPost[] }[] {
+  return STANCE_ORDER.map((stance) => ({
+    stance, posts: posts.filter((p) => (p.stance ?? "neutral") === stance),
+  })).filter((g) => g.posts.length > 0);
+}

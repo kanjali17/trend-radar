@@ -6,6 +6,7 @@ import { HeatChart } from "./HeatChart";
 import { GROUPS, numberSources, sourced } from "@/lib/citations";
 import { fmtDate, heatColor, hostOf } from "@/lib/format";
 import type { TopicDetail } from "@/lib/data";
+import { BuildersThink } from "./signal/BuildersThink";
 
 const STATUS: Record<string, string> = {
   rising: "bg-orange/15 text-orange", peaking: "bg-blue/15 text-blue", fading: "bg-grey/15 text-grey",
@@ -116,6 +117,10 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
             ))}
           </div>
         )}
+      </Section>
+
+      <Section title="What builders think" id="voices">
+        <BuildersThink moods={d.voices.moods} posts={d.voices.posts} />
       </Section>
 
       {s.takes.length > 0 && (
