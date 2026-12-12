@@ -72,6 +72,21 @@ NEWS_FEEDS = [
     ("Bloomberg Tech", "https://feeds.bloomberg.com/technology/news.rss"),
     ("404 Media", "https://www.404media.co/rss/"),
 ]
+# Big tech creators' own blogs and newsletters (free; the same people jobs/creators.py follows on X).
+# Stored as "news" so they show under Best discussions, but they count as the "social" source family
+# with X posts (jobs/score.py): a creator writing about their own project never makes a topic visible alone.
+CREATOR_FEEDS = [
+    ("Simon Willison", "https://simonwillison.net/atom/everything/"),
+    ("Latent Space", "https://www.latent.space/feed"),
+    ("Interconnects", "https://www.interconnects.ai/feed"),
+    ("Import AI", "https://importai.substack.com/feed"),
+    ("One Useful Thing", "https://www.oneusefulthing.org/feed"),
+    ("Ahead of AI", "https://magazine.sebastianraschka.com/feed"),
+    ("Platformer", "https://www.platformer.news/rss/"),
+    ("Stratechery", "https://stratechery.com/feed/"),
+    ("Big Technology", "https://www.bigtechnology.com/feed"),
+    ("Marcus on AI", "https://garymarcus.substack.com/feed"),
+]
 # Companies with no feed: read new pages from their sitemap. (site name, sitemap URL, news path prefix)
 SITEMAP_FEEDS = [
     ("Anthropic", "https://www.anthropic.com/sitemap.xml", "https://www.anthropic.com/news/"),

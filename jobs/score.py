@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from . import links
+from .config import CREATOR_FEEDS
 from .models import Item
 
 BASELINE_FLOOR = 0.5          # min mean-daily engagement, avoids divide-by-zero
@@ -72,13 +73,16 @@ def source_family(item: Item) -> str:
     host), and so are two HN threads on articles from two different sites. Company posts (rss) stay one family whatever the feed."""
     if item.kind in PAPER_KINDS:
         return "papers"
-    if item.source in ("x", "bsky"):
+    if item.source in ("x", "bsky") or (item.source == "news" and links.host(item.url) in CREATOR_HOSTS):
         return "social"            # posts on any network are one source: chatter alone never shows a topic
     if item.source == "news":
         return f"news:{_outlet_host(item)}"
     if item.source == "hn":
         return f"hn:{_hn_linked_host(item)}"
     return item.source
+
+
+CREATOR_HOSTS = {links.host(url) for _, url in CREATOR_FEEDS}   # creators' own blogs: commentary, like their posts
 
 
 def _hn_linked_host(item: Item) -> str:
