@@ -8,6 +8,7 @@ on:
       top: { description: "Topics per day", default: "20" }
       detail: { description: "Show inputs for the top N", default: "0" }
       match: { description: "Also show inputs for topics whose name contains", default: "" }
+      dump: { description: "Print each day as JSON for the eval fixture (yes/no)", default: "no" }
 
 permissions:
   contents: read
@@ -24,9 +25,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install "psycopg[binary]>=3.2,<4" numpy
-      - run: python scripts/importance_backtest.py --days "$DAYS" --top "$TOP" --detail "$DETAIL" --match "$MATCH"
+      - run: python scripts/importance_backtest.py --days "$DAYS" --top "$TOP" --detail "$DETAIL" --match "$MATCH" $([ "$DUMP" = yes ] && echo --dump)
         env:
           DETAIL: ${{ inputs.detail }}
           MATCH: ${{ inputs.match }}
+          DUMP: ${{ inputs.dump }}
           DAYS: ${{ inputs.days }}
           TOP: ${{ inputs.top }}

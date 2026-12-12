@@ -12,6 +12,7 @@ latest), so a past day sees slightly more discussion than it had. Heat comes fro
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -65,6 +66,33 @@ def detail(rows: list[dict], n: int, match: str) -> str:
     return "\n".join(lines)
 
 
+def _iso(v):
+    return v.isoformat() if isinstance(v, datetime) else v
+
+
+def dump(conn, at: datetime) -> dict:
+    """One stored day as JSON: every candidate topic with its items (for the offline eval fixture in
+    jobs/tests/fixtures/) and the day's raw HN, Reddit and RSS items (to pick the golden set from)."""
+    topics, items, voices = rank.load(conn, at, snapshot_heat=True)
+    out = {"at": at.isoformat(), "topics": [], "raw": []}
+    for t in topics:
+        its = sorted(items.get(t["id"], []), key=lambda it: -((it.score or 0) + (it.comments or 0) + (it.stars or 0)))[:12]
+        out["topics"].append({**{k: _iso(v) for k, v in t.items()}, "voices": voices.get(t["id"], 0.0),
+                              "items": [{c: _iso(getattr(it, c)) if c != "body" else (it.body or "")[:300]
+                                         for c in rank.ITEM_COLS} for it in its]})
+    with conn.cursor() as cur:
+        cur.execute("""select i.source, i.title, i.url, i.score, i.comments, i.posted_at,
+                              (select min(ti.topic_id) from topic_items ti where ti.item_id = i.id)
+                       from items i
+                       where i.source in ('hn', 'reddit', 'rss') and i.posted_at between %s and %s
+                       order by (i.source = 'rss') desc, coalesce(i.score, 0) desc limit 160""",
+                    (at - timedelta(hours=24), at))
+        out["raw"] = [dict(zip(("source", "title", "url", "score", "comments", "posted_at", "topic_id"),
+                               (*r[:5], _iso(r[5]), r[6]))) for r in cur.fetchall()]
+    conn.commit()
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=4)
@@ -72,6 +100,7 @@ def main() -> int:
     ap.add_argument("--hour", type=int, default=15)
     ap.add_argument("--detail", type=int, default=0, help="show the inputs behind the top N rows")
     ap.add_argument("--match", default="", help="also show inputs for topics whose name contains this")
+    ap.add_argument("--dump", action="store_true", help="print each day as a DUMP JSON line (eval fixture)")
     args = ap.parse_args()
     dsn = os.environ.get("SUPABASE_DB_URL")
     if not dsn:
@@ -85,6 +114,9 @@ def main() -> int:
             at = (now - timedelta(days=d)).replace(hour=args.hour, minute=0, second=0, microsecond=0)
             if at > now:
                 at = now
+            if args.dump:
+                print("DUMP " + json.dumps(dump(conn, at), default=str))
+                continue
             rows = day_ranking(conn, at, max(args.top, 60 if args.match else 0))
             report.append(render(at, rows[:args.top]))
             if args.detail or args.match:
