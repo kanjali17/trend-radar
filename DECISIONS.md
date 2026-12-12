@@ -103,3 +103,12 @@ With the ledger, TLC finds no state where spend passes the cap by more than one 
 - **Why:** anjali asked for every bug we have fixed to become a property test, so a later change (or a sibling thread deleting code) can't quietly bring one back.
 - **What:** Hypothesis tests in `jobs/tests/props/` and fast-check tests in `apps/web/lib/*.props.test.mjs`, one per bug, each pinning the review's reproducer as an explicit example. Hypothesis runs derandomized with 200 examples (`ci` profile) so CI is repeatable; `HYPOTHESIS_PROFILE=thorough` searches harder locally. CI needed no new steps: pytest and `npm test` already pick the files up.
 - **Rule from now on:** a bug fix adds a property test that fails before the fix. Catalogue and the bugs that can't be properties: docs/reviews/2026-12-12-bug-properties.md.
+
+## 2026-12-12: Cut what a tech learner doesn't need
+
+**Choice:** remove the Scorecard page, the Brief page, the trend page's "Key takes" and "Who's talking" bar, the onboarding tour, and the Timeline when it has a single event. Keep the Radar, Signal, trend pages (What is it, Explain like I'm new, glossary, Should I care, Is it real, What builders think, Sources), the breakout rail and page, My concepts, follow, search, interests and the RSS feed.
+**Why:** the owner asked for a sweep from the point of view of someone into tech who wants to learn, cutting anything not clearly useful. The Scorecard grades our own verdicts and stays empty until 30 days of data exist. The Brief repeats the Radar. Key takes repeat "What builders think" with fewer posts. The tour explained two badges that already explain themselves. A one-event timeline says nothing the header doesn't. This overrides the spec's Scorecard (Phase 5) and the Brief; the weekly scorecard job keeps logging verdicts, so the page can return once there is history worth showing.
+
+## 2026-12-12: Batch the trends job's writes
+
+`PostgresStore.apply` made two or three database round trips per topic (insert or update, snapshot, memberships), so a run that touched 870 topics spent most of its database time waiting on the network to Supabase. It now sends one pipelined `executemany` per statement (psycopg pipelines these, and `returning=True` hands back the new topic ids in order). The same transaction and the same rows, just fewer round trips. Replaying the 12 December dry-run data (3,765 items, 3,561 topics) against a local Postgres behind a 40 ms round-trip proxy: first run 454 s → 12 s, rerun → 10 s.
