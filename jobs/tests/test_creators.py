@@ -174,3 +174,12 @@ def test_a_creator_blog_counts_with_their_posts_not_as_press():
     press = mk("news", "v1", "A tool", url="https://www.theverge.com/2026/12/12/tool", author="The Verge")
     assert score.source_families([blog, post]) == 1
     assert score.source_families([blog, press]) == 2
+
+
+def test_techmeme_linking_a_creator_blog_is_still_the_creator():
+    blog = mk("news", "s1", "My new tool", url="https://simonwillison.net/2026/Dec/12/tool/", author="Simon Willison")
+    tm = mk("news", "t1", "Simon Willison: My new tool", url="https://www.techmeme.com/261212/p1",
+            body="https://simonwillison.net/2026/Dec/12/tool/\nmore", author="Techmeme")
+    post = mk("x", "1", "My new tool is out", author="simonw")
+    assert score.source_family(tm) == "social"
+    assert score.source_families([blog, tm, post]) == 1

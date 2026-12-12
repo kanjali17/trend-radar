@@ -73,10 +73,11 @@ def source_family(item: Item) -> str:
     host), and so are two HN threads on articles from two different sites. Company posts (rss) stay one family whatever the feed."""
     if item.kind in PAPER_KINDS:
         return "papers"
-    if item.source in ("x", "bsky") or (item.source == "news" and links.host(item.url) in CREATOR_HOSTS):
+    if item.source in ("x", "bsky"):
         return "social"            # posts on any network are one source: chatter alone never shows a topic
     if item.source == "news":
-        return f"news:{_outlet_host(item)}"
+        outlet = _outlet_host(item)   # a Techmeme entry counts as the outlet it links, creators included
+        return "social" if outlet in CREATOR_HOSTS else f"news:{outlet}"
     if item.source == "hn":
         return f"hn:{_hn_linked_host(item)}"
     return item.source
