@@ -11,7 +11,7 @@ const BRIEF_SIZE = 5;
 
 export const metadata: Metadata = {
   title: "Daily brief · Trend Radar",
-  description: "The five hottest AI trends today, each with cited sentences, a verdict and one action.",
+  description: "The five most important AI and tech stories today, each with cited sentences, a verdict and one action.",
   alternates: { types: { "application/rss+xml": `${siteOrigin(process.env.NEXT_PUBLIC_SITE_URL)}/feed.xml` } },
 };
 
@@ -23,7 +23,7 @@ async function Brief() {
   const data = await getBrief();
   if (!data.configured) return <NotConfigured />;
   const trends = data.trends.slice(0, BRIEF_SIZE);
-  // Rank follows heat across the whole brief, not within a category.
+  // Rank follows importance across the whole brief, not within a category.
   const rank = new Map(trends.map((t, i) => [t.slug, i + 1]));
   return (
     <div className="mx-auto max-w-[760px] px-4 py-8 md:px-8">

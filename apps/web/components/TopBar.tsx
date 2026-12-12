@@ -7,7 +7,6 @@ import { Logo } from "./ui";
 import { STALE_MS, timeAgo } from "@/lib/format";
 import { InterestsSheet } from "./InterestsSheet";
 import { useNow } from "@/lib/local";
-import type { Range } from "@/lib/types";
 
 const NAV = [
   { href: "/signal", label: "Signal" },
@@ -46,7 +45,6 @@ export function TopBar({ lastUpdated }: { lastUpdated: string | null }) {
     setSeenQ(urlQ);
     if (urlQ === "") setQ("");
   }
-  const range = (params.get("range") as Range) ?? "7d";
 
   function update(next: Record<string, string | null>) {
     const sp = new URLSearchParams(path === "/" ? params.toString() : "");
@@ -88,12 +86,6 @@ export function TopBar({ lastUpdated }: { lastUpdated: string | null }) {
           <input value={q} type="search" aria-label="Search trends" onChange={(e) => { typed.current = true; setQ(e.target.value); }} placeholder="⌕  Search trends, terms, authors…"
             className="h-[34px] w-44 rounded-lg lg:w-60 border border-[#1f2a47] bg-card2 px-3 text-[13px] text-ink placeholder:text-[#66718f] focus:border-blue" />
         </form>
-        <div className="hidden shrink-0 rounded-lg border border-[#1f2a47] bg-card2 p-[3px] text-xs sm:flex" role="group" aria-label="Time range">
-          {(["24h", "7d", "30d"] as Range[]).map((r) => (
-            <button key={r} onClick={() => update({ range: r === "7d" ? null : r })}
-              className={`rounded-md px-2.5 py-1 ${range === r && path === "/" ? "bg-line2 text-white" : "text-muted hover:text-ink2"}`}>{r}</button>
-          ))}
-        </div>
         <RssLink className="ml-auto md:hidden" />
         <button onClick={() => setOpen(true)}
           className="h-8 shrink-0 whitespace-nowrap rounded-lg border border-[#1f2a47] bg-card2 px-3 text-[12.5px] text-ink2 hover:border-line2">⚙ Interests</button>

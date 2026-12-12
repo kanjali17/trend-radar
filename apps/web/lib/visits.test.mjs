@@ -63,9 +63,9 @@ test("followChanges: heat moved by more than 15 or verdict changed", () => {
   const topics = [e("a", 65, "mixed"), e("b", 66, "mixed"), e("c", 52, "verified"), e("d", 60, "mixed"), e("x", 99, "verified")];
   const ch = followChanges(["a", "b", "c", "d", "x"], seen, topics);
   assert.deepEqual(Object.keys(ch).sort(), ["b", "c", "d"], "exactly 15 is not enough; unseen x gets no badge");
-  assert.equal(followBadge(ch.b), "Heat +16");
+  assert.equal(followBadge(ch.b), "More important now");
   assert.equal(followBadge(ch.c), "Verdict changed");
-  assert.equal(followBadge(ch.d), "Heat −20");
+  assert.equal(followBadge(ch.d), "Quieter now");
   assert.deepEqual(followChanges(["a"], seen, []), {}, "followed topic off the radar: no badge");
 });
 

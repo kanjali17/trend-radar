@@ -10,7 +10,8 @@ export const SIGNAL_POST_COLS =
   "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
 
 const TOPIC_COLS =
-  "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at";
+  "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at," +
+  "importance,must_know,importance_parts";
 
 /**
  * Supabase results, loosely typed. The client has no generated DB types, so `data` is cast once
@@ -90,17 +91,13 @@ const RADAR_EXPLAINER_COLS =
   "topic_id,summary,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
 
 async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
-  // Heat-0 topics are dead weight: never list them.
+  // Topics the ranking job scored (importance > 0), plus any still hot that it hasn't scored yet.
   const topics = await all<TopicRow>("topics", () =>
-    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).gt("heat_score", 0).order("heat_score", { ascending: false }),
+    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).or("importance.gt.0,heat_score.gt.0")
+      .order("importance", { ascending: false }).order("heat_score", { ascending: false }),
   );
   const ids = topics.map((t) => t.id);
-  const [snaps, explainers, srcs, run, breakouts] = await Promise.all([
-    ids.length
-      ? all<{ topic_id: number; taken_at: string; heat_score: number }>("snapshots", () =>
-          supa.from("snapshots").select("topic_id,taken_at,heat_score").in("topic_id", ids)
-            .gte("taken_at", daysAgo(30)).order("taken_at"))
-      : Promise.resolve([]),
+  const [explainers, srcs, run, breakouts] = await Promise.all([
     ids.length
       ? all<Explainer>("explainers", () => supa.from("explainers").select(RADAR_EXPLAINER_COLS).in("topic_id", ids))
       : Promise.resolve([]),
@@ -113,7 +110,6 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     getBreakouts(),
   ]);
 
-  const sparkBy = groupBy(snaps, (s) => s.topic_id);
   const srcBy = groupBy(srcs, (s) => s.topic_id);
   const exBy = new Map(explainers.map((e) => [e.topic_id, e]));
   const cards: TopicCard[] = topics.map((t) => {
@@ -122,7 +118,6 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     const p = presentExplainer(ex, numberSources(srcBy.get(t.id) ?? []).num);
     return {
       ...t,
-      spark: (sparkBy.get(t.id) ?? []).map((s) => ({ t: s.taken_at, h: s.heat_score })),
       legit: p.verdict,
       action: p.action,
       topTake: p.topTake,
@@ -177,8 +172,7 @@ export interface TopicDetail {
   topic: TopicRow;
   explainer: Explainer | null;
   sources: Source[];
-  snapshots: { t: string; h: number }[];
-  related: Pick<TopicRow, "id" | "slug" | "name" | "heat_score">[];
+  related: Pick<TopicRow, "id" | "slug" | "name" | "one_liner">[];
   breakouts: { id: number; title: string | null; author: string | null }[];
   /** The Signal: daily mood rows (oldest first) and the credible posts behind them. */
   voices: { moods: MoodRow[]; posts: SignalPost[] };
@@ -192,12 +186,9 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   if (!supa) return null;
   const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).eq("slug", slug).maybeSingle(), "topic");
   if (!t) return null;
-  const [ex, srcRes, snaps, brk, moodRes, postRes] = await Promise.all([
+  const [ex, srcRes, brk, moodRes, postRes] = await Promise.all([
     supa.from("explainers").select("*").eq("topic_id", t.id).maybeSingle(),
     supa.from("sources").select("*").eq("topic_id", t.id).order("id"),
-    all<{ taken_at: string; heat_score: number }>("snapshots", () =>
-      supa.from("snapshots").select("taken_at,heat_score").eq("topic_id", t.id)
-        .gte("taken_at", daysAgo(30)).order("taken_at")),
     supa.from("breakouts").select("id,item:items(title,author)").eq("topic_id", t.id).limit(5),
     supa.from("topic_mood").select("topic_id,day,positive,mixed,skeptical,neutral,kept,seen,receipt")
       .eq("topic_id", t.id).gte("day", daysAgo(14).slice(0, 10)).order("day"),
@@ -210,13 +201,12 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   const relIds = explainer?.related_topic_ids ?? [];
   const related = relIds.length
     ? rows<TopicDetail["related"][number]>(
-        await supa.from("topics").select("id,slug,name,heat_score").in("id", relIds), "related topics")
+        await supa.from("topics").select("id,slug,name,one_liner").in("id", relIds), "related topics")
     : [];
   return {
     topic: t,
     explainer,
     sources,
-    snapshots: snaps.map((s) => ({ t: s.taken_at, h: s.heat_score })),
     related,
     breakouts: rows<{ id: number; item: { title: string | null; author: string | null } | null }>(brk, "topic breakouts")
       .map((b) => ({ id: b.id, title: b.item?.title ?? null, author: b.item?.author ?? null })),

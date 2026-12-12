@@ -6,15 +6,14 @@ import { EMPTY, KEYS, useLocal, useStorageAvailable } from "@/lib/local";
 
 const MAX_PICKS = 3;
 const STEPS = [
-  { target: "heat", title: "Heat", text: "0 to 100: how fast discussion is growing compared with its usual level, across sources." },
   { target: "verdict", title: "Is it real?", text: "The verdict compares the hype with the primary sources. “Too early” means there aren't enough sources yet." },
   { target: "action", title: "Should I care?", text: "One action per trend: Try it, Read it, or Skip it, with the reason." },
 ] as const;
 
-type Stage = "pick" | 0 | 1 | 2 | "done";
+type Stage = "pick" | 0 | 1 | "done";
 
 /**
- * First-run welcome: pick up to 3 interests, then a 3-step tour of heat, verdict and action.
+ * First-run welcome: pick up to 3 interests, then a 2-step tour of the verdict and the action.
  * Shown once, only to people with no interests or follows yet, and only when localStorage works.
  * Nothing renders on the server, and nothing covers the page (no backdrop), so crawlers and
  * screenshots see the normal radar.

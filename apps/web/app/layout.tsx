@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Trend Radar",
-  description: "What's heating up in AI, whether it's real, and whether you should care. Every claim linked to its source.",
+  description: "What matters in AI and tech today, whether it's real, and whether you should care. Every claim linked to its source.",
 };
 
 export default function RootLayout({ children, modal }: LayoutProps<"/">) {

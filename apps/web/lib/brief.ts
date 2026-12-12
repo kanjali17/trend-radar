@@ -11,7 +11,8 @@ export interface BriefTrend {
   name: string;
   one_liner: string | null;
   category: string | null;
-  heat: number;
+  /** Plain-words reasons it is in the brief (importance_parts.why). */
+  why: string[];
   updated_at: string;
   verdict: Verdict;
   action: Action | null;
