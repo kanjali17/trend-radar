@@ -3,10 +3,9 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
-import re
 from datetime import datetime, timedelta
-from urllib.parse import urlsplit
 
+from . import links
 from .models import Item
 
 BASELINE_FLOOR = 0.5          # min mean-daily engagement, avoids divide-by-zero
@@ -78,20 +77,17 @@ def source_family(item: Item) -> str:
     return item.source
 
 
-# Aggregators point at someone else's article; they count as that article's outlet.
-AGGREGATOR_HOSTS = {"techmeme.com", "lobste.rs"}
-
-
-def _host(url: str | None) -> str:
-    return urlsplit(url or "").netloc.lower().removeprefix("www.")
+# Techmeme entries point at someone else's article; they count as that article's outlet.
+# (A Lobsters item's link already is the external article.)
+AGGREGATOR_HOSTS = {"techmeme.com"}
 
 
 def _outlet_host(item: Item) -> str:
-    host = _host(item.url)
-    if host in AGGREGATOR_HOSTS:
-        linked = [h for h in map(_host, re.findall(r"https?://\S+", item.body or "")) if h and h != host]
-        return linked[0] if linked else host
-    return host
+    own = links.host(item.url)
+    if own in AGGREGATOR_HOSTS:
+        linked = links.first_external_link(item)
+        return links.host(linked) if linked else own
+    return own
 
 
 def source_families(items: list[Item]) -> int:

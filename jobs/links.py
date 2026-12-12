@@ -100,6 +100,28 @@ def url_key(url: str | None) -> str | None:
     return f"url:{host}{path}" + (f"?{query}" if query else "")
 
 
+def host(url: str | None) -> str:
+    """A URL's host without www. or a port; empty when the URL has none."""
+    try:
+        return (urlsplit(url or "").hostname or "").removeprefix("www.").rstrip(".")
+    except ValueError:
+        return ""
+
+
+def first_external_link(item: Item) -> str | None:
+    """The first link in an RSS item's text to another site that names a page.
+
+    An aggregator (Techmeme) links its own permalink first, so links to the item's own host are
+    skipped, and so are home pages and repo/paper links (no url_key).
+    """
+    own = host(item.url)
+    for u in re.findall(r"https?://[^\s\"'<>)\]]+", item.body or ""):
+        u = u.rstrip(".,;:")
+        if host(u) and host(u) != own and url_key(u):
+            return u
+    return None
+
+
 def _outbound_urls(item: Item) -> list[str]:
     """The pages an item is about.
 
@@ -107,11 +129,8 @@ def _outbound_urls(item: Item) -> list[str]:
     itself, plus the first link in its text (a link-blog entry about a launch links to it).
     """
     if item.source in ("rss", "news"):
-        # The first link to another site: an aggregator (Techmeme) links its own permalink first.
-        own = urlsplit(item.url or "").netloc.lower().removeprefix("www.")
-        others = [u for u in re.findall(r"https?://\S+", item.body or "")
-                  if urlsplit(u).netloc.lower().removeprefix("www.") != own and url_key(u)]
-        return [item.url] + others[:1]
+        other = first_external_link(item)
+        return [item.url] + ([other] if other else [])
     if item.source in ("hn", "reddit") and item.body:
         first = item.body.split("\n", 1)[0].strip()
         return [first] if first.startswith("http") else []

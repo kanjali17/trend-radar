@@ -198,11 +198,15 @@ def test_two_outlets_on_one_story_are_two_sources():
     cnbc = mk("news", "c", "Jensen Huang testifies again", url="https://www.cnbc.com/2026/12/12/huang.html")
     cnbc2 = mk("news", "c2", "Lawmakers grill Huang", url="https://www.cnbc.com/2026/12/12/grill.html")
     assert source_families([verge, cnbc, cnbc2]) == 2
-    # Techmeme and Lobsters pointing at the Verge article are the Verge's reporting, not new sources.
+    # A Techmeme entry pointing at the Verge article is the Verge's reporting, not a new source,
+    # even when its text has a bare link with trailing punctuation.
     tm = mk("news", "t", "Huang (The Verge)", url="https://www.techmeme.com/261212/p5",
-            body="x\nhttps://www.techmeme.com/261212/p5 https://www.theverge.com/news/9/huang")
-    lob = mk("news", "l", "Huang", url="https://lobste.rs/s/abc", body="https://www.theverge.com/news/9/huang")
+            body="See https://theverge.com/news/9/huang.\nhttps://www.techmeme.com/261212/p5 https://www.theverge.com/news/9/huang")
+    lob = mk("news", "l", "Huang", url="https://www.theverge.com/news/9/huang")  # Lobsters links the article
     assert source_families([verge, tm, lob]) == 1
+    # A Techmeme entry linking only home pages stays Techmeme.
+    tm_home = mk("news", "t2", "Huang", url="https://www.techmeme.com/261212/p6", body="https://www.theverge.com/")
+    assert source_families([verge, tm_home]) == 2
     aws_ml = mk("rss", "a", "Claude Managed Agents for Amazon Bedrock", author="AWS Machine Learning")
     aws_new = mk("rss", "b", "Claude Managed Agents for Amazon Bedrock is in preview", author="AWS What's New")
     assert source_families([aws_ml, aws_new]) == 1        # one company's own posts are one source
