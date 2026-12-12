@@ -47,7 +47,7 @@ ACTORS: tuple[Actor, ...] = (
     Actor("Microsoft", 1, ("blogs.microsoft.com", "news.microsoft.com", "azure.microsoft.com", "devblogs.microsoft.com",
                            "microsoft.ai"),
           ("microsoft", "msftresearch", "azure"), ("microsoft", "azure"),
-          ("Microsoft", "Satya Nadella", "Mustafa Suleyman", r"re:Windows(?= (\d+|Server|Copilot|Recall|[Uu]pdates?|Defender|Insider|on Arm)\b)", "GitHub Copilot", "Microsoft Copilot",
+          ("Microsoft", "Satya Nadella", "Mustafa Suleyman", r"re:Windows(?= (\d+|Server|Copilot|Recall|[Uu]pdates?|Defender|Insider|on Arm|(?i:vulnerabilit(y|ies)|flaws?|zero-days?|exploits?|bugs?|patch(es)?|security))\b)", "GitHub Copilot", "Microsoft Copilot",
            r"re:Copilot(\+| (Chat|agent|Studio|Pro|PCs?|Vision)\b)", r"re:Azure(?! ([Ss]ky|[Bb]lue|[Ll]ane|[Cc]oast))")),
     Actor("Apple", 1, ("apple.com/newsroom", "machinelearning.apple.com", "developer.apple.com", "security.apple.com"),
           ("apple",), ("apple",), ("iPhone", "iPad", "Siri", "Tim Cook", "macOS", "iOS", "Vision Pro", "WWDC", r"re:MacBook\w*", r"re:Mac(?= (mini|Pro|Studio)\b)",

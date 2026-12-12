@@ -553,3 +553,38 @@ def test_paper_listings_are_one_source_for_visibility():
                                                title="A paper")]
     assert score.source_families(paper) == 1                   # arXiv + HF Papers: still one source
     assert score.source_families([*paper, gh("lab/code")]) == 2  # code or a thread makes it two
+
+
+def test_major_product_under_active_attack_ranks_before_hn_notices():
+    title = "Critical Windows vulnerability is under mass exploitation by a hacker"
+    v, p = imp([hn(title, "https://arstechnica.com/security/x", 18, 1)], "NemesIIS Vulnerability",
+               "A critical Windows flaw is seeing widespread exploitation across many organizations.", heat=10)
+    assert p.event_type == "security" and p.about == "Microsoft"
+    assert v >= 45 and not p.must_know
+    # A plain bug report, or the same attack on an unknown product, gets no floor.
+    v, _ = imp([hn("Windows bug makes the taskbar flicker", "https://example.com/x", 18, 1)],
+               "Taskbar flicker", "A Windows bug makes the taskbar flicker.", heat=10)
+    assert v < 45
+    v, _ = imp([hn("Zero-day in TinyCMS under active exploitation", "https://example.com/y", 18, 1)],
+               "TinyCMS zero-day", "A TinyCMS zero-day is under active exploitation.", heat=10)
+    assert v < 45
+
+
+def test_exploited_floor_is_narrow():
+    # Jailbreaks "in the wild" and patch notes don't count; the topic itself must say it's exploited.
+    for title in ("Claude jailbreak spotted in the wild", "Apple patches zero-day in Safari"):
+        v, _ = imp([hn(title, "https://example.com/z", 18, 1)], title, title, heat=10)
+        assert v < 45, title
+    # Title Case headlines still name Microsoft.
+    v, p = imp([hn("Windows Vulnerability Under Active Exploitation", "https://example.com/w", 18, 1)],
+               "Windows Vulnerability Under Active Exploitation", "", heat=10)
+    assert p.about == "Microsoft" and v >= 45
+
+
+def test_exploited_floor_never_caps_the_breadth_floor():
+    t = "Critical IIS flaw under active exploitation"
+    v, _ = imp([hn(t, "https://arstechnica.com/a", 1500, 900, age_h=3),
+                reddit("Windows Server zero-day exploited", "https://bleepingcomputer.com/b", 6000, 2000, age_h=3),
+                hn("IIS worm spreading", "https://theregister.com/c", 900, 500, age_h=2)],
+               "IIS exploitation wave", t, heat=95)
+    assert v >= 70
