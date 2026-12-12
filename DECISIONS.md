@@ -98,3 +98,8 @@ autocommit connection, and `can_spend` re-reads month-to-date spend before every
 concurrency groups each read spend once at start, and a run killed by its Actions timeout never wrote its spend.
 With the ledger, TLC finds no state where spend passes the cap by more than one call per running job, plus one call per run killed after the provider billed it but before `record()` ran (in the old design a killed run lost its whole spend).
 **Trade-off:** one extra database connection per job, and a small query before each paid call.
+
+## 2026-12-12: Every fixed bug gets a property test that fails on the pre-fix code
+- **Why:** anjali asked for every bug we have fixed to become a property test, so a later change (or a sibling thread deleting code) can't quietly bring one back.
+- **What:** Hypothesis tests in `jobs/tests/props/` and fast-check tests in `apps/web/lib/*.props.test.mjs`, one per bug, each pinning the review's reproducer as an explicit example. Hypothesis runs derandomized with 200 examples (`ci` profile) so CI is repeatable; `HYPOTHESIS_PROFILE=thorough` searches harder locally. CI needed no new steps: pytest and `npm test` already pick the files up.
+- **Rule from now on:** a bug fix adds a property test that fails before the fix. Catalogue and the bugs that can't be properties: docs/reviews/2026-12-12-bug-properties.md.
