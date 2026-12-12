@@ -68,13 +68,21 @@ def activity_time(item: Item) -> datetime | None:
 
 def source_family(item: Item) -> str:
     """Independent reporting counts once per publisher: arXiv and HF Papers listing the same paper are
-    one family, every HN thread is one, but The Verge and CNBC reporting the same story are two
-    (an outlet is the article's host). Company posts (rss) stay one family whatever the feed."""
+    one family, but The Verge and CNBC reporting the same story are two (an outlet is the article's
+    host), and so are two HN threads on articles from two different sites. Company posts (rss) stay one family whatever the feed."""
     if item.kind in PAPER_KINDS:
         return "papers"
     if item.source == "news":
         return f"news:{_outlet_host(item)}"
+    if item.source == "hn":
+        return f"hn:{_hn_linked_host(item)}"
     return item.source
+
+
+def _hn_linked_host(item: Item) -> str:
+    """The publisher an HN link post discusses; text posts (Ask/Show HN) share one family."""
+    first = (item.body or "").split("\n", 1)[0].strip()
+    return links.host(first) if first.startswith("http") else "self"
 
 
 # Techmeme entries point at someone else's article; they count as that article's outlet.
