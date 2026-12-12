@@ -3,7 +3,9 @@ from __future__ import annotations
 
 from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
+import re
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 
 from .models import Item
 
@@ -68,12 +70,28 @@ def activity_time(item: Item) -> datetime | None:
 def source_family(item: Item) -> str:
     """Independent reporting counts once per publisher: arXiv and HF Papers listing the same paper are
     one family, every HN thread is one, but The Verge and CNBC reporting the same story are two
-    (news items carry their outlet as author). Company posts (rss) stay one family whatever the feed."""
+    (an outlet is the article's host). Company posts (rss) stay one family whatever the feed."""
     if item.kind in PAPER_KINDS:
         return "papers"
     if item.source == "news":
-        return f"news:{(item.author or '').lower()}"
+        return f"news:{_outlet_host(item)}"
     return item.source
+
+
+# Aggregators point at someone else's article; they count as that article's outlet.
+AGGREGATOR_HOSTS = {"techmeme.com", "lobste.rs"}
+
+
+def _host(url: str | None) -> str:
+    return urlsplit(url or "").netloc.lower().removeprefix("www.")
+
+
+def _outlet_host(item: Item) -> str:
+    host = _host(item.url)
+    if host in AGGREGATOR_HOSTS:
+        linked = [h for h in map(_host, re.findall(r"https?://\S+", item.body or "")) if h and h != host]
+        return linked[0] if linked else host
+    return host
 
 
 def source_families(items: list[Item]) -> int:
