@@ -19,6 +19,8 @@ Rules:
 - `one_liner`: what it is plus why it matters, written as one plain sentence of at most 90 characters.
   It must not start with or repeat the name, and must end as a complete sentence (no cut-off).
 - `category`: exactly one of Models, Tools, Research, Companies, Drama.
-- `relevant`: false if this is not AI or tech news a developer or student would care about
-  (games, entertainment, general news, spam, UI kits for unrelated products). Otherwise true.
+- `relevant`: true for AI and tech-industry news a developer or student would care about: launches,
+  big-company moves (Anthropic, OpenAI, Google, Meta, Microsoft, Apple, Nvidia, Amazon and the like),
+  chips, platforms, security, policy, funding and open source. False only for games, entertainment,
+  general news with no tech angle, spam, or UI kits for unrelated products.
 - Use only facts present in the items. Do not invent versions, numbers or claims.

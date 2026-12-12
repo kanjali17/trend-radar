@@ -34,10 +34,28 @@ SUBREDDITS = ["MachineLearning", "LocalLLaMA", "singularity"]
 ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV"]
 HN_MIN_POINTS = 10
 GITHUB_MIN_STARS = 40
-# Lab blogs and newsletters (jobs/fetchers/rss.py): (site name, feed URL).
+# Official company blogs and newsrooms, then tech press (jobs/fetchers/rss.py): (site name, feed URL).
+# A post on its own is one source; it shows once HN, GitHub, HF or another feed covers the same story.
 RSS_FEEDS = [
     ("OpenAI", "https://openai.com/news/rss.xml"),
     ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
     ("Google AI", "https://blog.google/technology/ai/rss/"),
     ("Hugging Face", "https://huggingface.co/blog/feed.xml"),
+    ("Mistral AI", "https://mistral.ai/news/rss"),
+    ("Meta", "https://about.fb.com/feed/"),
+    ("Microsoft", "https://news.microsoft.com/source/feed/"),
+    ("Apple Newsroom", "https://www.apple.com/newsroom/rss-feed.rss"),
+    ("Apple ML Research", "https://machinelearning.apple.com/rss.xml"),
+    ("NVIDIA", "https://blogs.nvidia.com/feed/"),
+    ("NVIDIA Developer", "https://developer.nvidia.com/blog/feed"),
+    ("AWS Machine Learning", "https://aws.amazon.com/blogs/machine-learning/feed/"),
+    ("AWS News", "https://aws.amazon.com/blogs/aws/feed/"),
+    ("TechCrunch", "https://techcrunch.com/feed/"),
+    ("The Verge", "https://www.theverge.com/rss/index.xml"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
+]
+# Companies with no feed: read new pages from their sitemap. (site name, sitemap URL, news path prefix)
+SITEMAP_FEEDS = [
+    ("Anthropic", "https://www.anthropic.com/sitemap.xml", "https://www.anthropic.com/news/"),
+    ("xAI", "https://x.ai/sitemap.xml", "https://spacexsi.com/news/"),   # x.ai now serves spacexsi.com
 ]
