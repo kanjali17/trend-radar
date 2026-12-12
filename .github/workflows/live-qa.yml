@@ -1,0 +1,42 @@
+name: live-qa
+
+# Manual only: phone and desktop screenshots of the live site, a layout/console report,
+# and the README demo GIF. Results go to the artifact and, compressed, to the job log.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url: { description: "Site to check", default: "https://trend-radar-indol.vercel.app" }
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Run QA and record the walkthrough
+        env:
+          BASE_URL: ${{ inputs.base_url }}
+        run: cp scripts/qa/live_qa.mjs /tmp/pw/ && node /tmp/pw/live_qa.mjs "$BASE_URL" "$GITHUB_WORKSPACE/qa-out"
+      - name: Convert the walkthrough to a GIF
+        run: |
+          ffmpeg -loglevel error -i qa-out/demo.webm -vf "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" qa-out/demo.gif
+          ls -la qa-out
+      - name: Print results to the log (tar.gz + base64, 8000-char lines)
+        run: |
+          tar -czf qa.tgz -C qa-out --exclude=demo.webm .
+          echo "QA_B64_BEGIN"; base64 -w 8000 qa.tgz; echo "QA_B64_END"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-qa
+          path: qa-out
+          retention-days: 14
