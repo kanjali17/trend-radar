@@ -210,3 +210,26 @@ def test_two_outlets_on_one_story_are_two_sources():
     aws_ml = mk("rss", "a", "Claude Managed Agents for Amazon Bedrock", author="AWS Machine Learning")
     aws_new = mk("rss", "b", "Claude Managed Agents for Amazon Bedrock is in preview", author="AWS What's New")
     assert source_families([aws_ml, aws_new]) == 1        # one company's own posts are one source
+
+
+def test_hn_threads_count_once_per_linked_site():
+    """The TRACE Act was on five HN threads about articles from different sites and nowhere else."""
+    from jobs.score import source_families
+
+    def hn(i, title, body, points=120):
+        it = mk("hn", i, title, body=body)
+        it.score = points
+        return it
+
+    a = hn("1", "Notes on the TRACE Act", "https://blog.example.org/trace-act")
+    b = hn("2", "U.S. House - Trace Act [pdf]", "https://www.congress.gov/bill/119/hr/9999.pdf")
+    dup = hn("3", "TRACE Act notes", "https://blog.example.org/trace-act?ref=x")
+    ask = hn("4", "Ask HN: TRACE Act?", "What do you think?")
+    ask2 = hn("5", "Ask HN: open weights", None)
+    repost = hn("6", "Trace Act", "https://news.example.com/trace", points=3)
+    assert source_families([a, b]) == 2
+    assert source_families([a, dup]) == 1                  # the same site resubmitted is one source
+    assert source_families([ask, ask2]) == 1               # text posts share one family
+    assert source_families([a, ask]) == 2
+    assert source_families([a, repost]) == 1               # a repost nobody engaged with adds nothing
+    assert source_families([repost]) == 1                  # but still counts as HN on its own
