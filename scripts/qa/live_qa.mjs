@@ -41,7 +41,7 @@ for (const [label, ctxOpts] of [["phone", devices["iPhone 13"]], ["desktop", { v
   await audit(page, `${label}-home-first-visit`, "/");
   // Pick two interests and finish the tour if it shows.
   for (const name of ["LLM apps", "Python"]) { const b = page.getByRole("button", { name, exact: true }).first(); if (await b.count()) await b.click().catch(() => {}); }
-  const tour = page.getByRole("button", { name: /Show me around/i });
+  const tour = page.getByRole("button", { name: /Show me around|Next: quick tour/i });
   if (await tour.count()) {
     await tour.click();
     for (let i = 0; i < 3; i++) { await pause(400); await page.screenshot({ path: `${out}/${label}-tour-${i + 1}.jpg`, type: "jpeg", quality: 60 });
