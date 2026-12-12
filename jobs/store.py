@@ -243,34 +243,37 @@ class PostgresStore:
     def apply(self, changes: ChangeSet) -> None:
         now = changes.now
         with self.conn.transaction(), self.conn.cursor() as cur:
-            for nt in changes.new_topics:
-                t = nt.topic
-                cur.execute(
+            # One pipelined batch per statement, not a round trip per topic: Supabase is ~40 ms away,
+            # and a run touches hundreds of topics (see DECISIONS.md, "Batch the trends job's writes").
+            new = [nt.topic for nt in changes.new_topics]
+            if new:
+                cur.executemany(
                     "insert into topics (slug, name, one_liner, category, first_seen, heat_score, velocity, "
                     "status, source_count, interest_tags, centroid, updated_at) "
                     "values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id",
-                    (t.slug, t.name, t.one_liner, t.category, t.first_seen, t.heat_score, t.velocity,
-                     t.status, t.source_count, t.interest_tags, t.centroid, now))
-                t.id = cur.fetchone()[0]
+                    [(t.slug, t.name, t.one_liner, t.category, t.first_seen, t.heat_score, t.velocity,
+                      t.status, t.source_count, t.interest_tags, t.centroid, now) for t in new],
+                    returning=True)
+                for t in new:
+                    t.id = cur.fetchone()[0]
+                    cur.nextset()
                 cur.executemany(
                     "insert into topic_items (topic_id, item_id) values (%s, %s) on conflict do nothing",
-                    [(t.id, iid) for iid in nt.item_ids])
-                cur.execute("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
-                            "on conflict do nothing", (t.id, now, t.heat_score))
+                    [(nt.topic.id, iid) for nt in changes.new_topics for iid in nt.item_ids])
             cur.executemany(
                 "insert into topic_items (topic_id, item_id) values (%s, %s) on conflict do nothing",
                 changes.memberships)
-            for t in changes.topic_updates:
-                cur.execute(
-                    "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "
-                    "status=%s, source_count=%s, centroid=%s, updated_at=%s, "
-                    # keep tags the explainer wrote; fill rule-based ones only when empty
-                    "interest_tags = case when cardinality(interest_tags) = 0 then %s else interest_tags end "
-                    "where id=%s",
-                    (t.slug, t.name, t.one_liner, t.category, t.heat_score, t.velocity, t.status,
-                     t.source_count, t.centroid, now, t.interest_tags, t.id))
-                cur.execute("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
-                            "on conflict do nothing", (t.id, now, t.heat_score))
+            cur.executemany(
+                "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "
+                "status=%s, source_count=%s, centroid=%s, updated_at=%s, "
+                # keep tags the explainer wrote; fill rule-based ones only when empty
+                "interest_tags = case when cardinality(interest_tags) = 0 then %s else interest_tags end "
+                "where id=%s",
+                [(t.slug, t.name, t.one_liner, t.category, t.heat_score, t.velocity, t.status,
+                  t.source_count, t.centroid, now, t.interest_tags, t.id) for t in changes.topic_updates])
+            cur.executemany("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
+                            "on conflict do nothing",
+                            [(t.id, now, t.heat_score) for t in new + list(changes.topic_updates)])
 
     def rank_importance(self, now: datetime) -> dict:
         from . import rank
