@@ -8,10 +8,10 @@ Every test was run against the code just before its fix (a worktree at the fix c
 
 | Area | Tests | Fails before the fix | Where |
 |---|---|---|---|
-| Web (citations, Radar, Signal) | 19 | 15 on the bug, 4 only because the helper did not exist yet | `apps/web/lib/*.props.test.mjs` |
+| Web (citations, Radar, Signal) | 19 | 12 on the bug, 7 only because the helper or field did not exist yet | `apps/web/lib/*.props.test.mjs` |
 | Pipeline (citations, heat, explainers, LLM, link keys, RSS, HN) | 29 | 29 | `jobs/tests/props/test_props_{citations,pipeline,links_rss}.py` |
 | Signal (voices, X search, HN voices, Signal run, labs, breakouts) | 38 | 38 | `jobs/tests/props/test_props_{voices,signal,breakouts}.py` |
-| **All** | **86** | **82 on the bug, 4 by missing helper** | |
+| **All** | **86** | **79 on the bug, 7 by missing helper** | |
 
 Eight web tests (W1 to W8) cover bugs that were fixed at two layers and also have a pipeline test (P1 to P5): the jobs drop uncited or emptied text, and the web app hides it too. So the 86 tests cover 78 distinct bugs. About 40 fixes could not be written as properties; they are listed at the end with the reason.
 
@@ -19,14 +19,14 @@ Run them: `python -m pytest -q jobs/tests/props` (about 15 s) and `cd apps/web &
 
 ## New bug found
 
-`?range=__proto__` (or `constructor`) still breaks Radar ranking: `RadarView.tsx` passes the raw parameter to `rankTopics` without `parseRange`, and `RANGE_MS["__proto__"]` is not nullish, so the range start is NaN. The test `inherited_key_range_falls_back` in `radar.props.test.mjs` is marked `todo` so it reports without failing CI. The fix is one call to `parseRange` in RadarView.
+`?range=__proto__` (or `constructor`) still breaks Radar ranking: `RadarView.tsx` passes the raw parameter to `rankTopics` without `parseRange`, and `RANGE_MS["__proto__"]` is not nullish, so the range start is NaN. The test `inherited_key_range_falls_back` in `radar.props.test.mjs` is marked `todo` so it reports without failing CI. The fix is to call `parseRange` inside `rankTopics` (which also makes the todo test pass), and in RadarView.
 
 ## Web
 | # | Bug (plain words) | Fixed in (commit / PR) | Test | Fails before fix? |
 |---|---|---|---|---|
 | W1 | The "Matters to" (affects) line showed with no valid citation | e142ca9 (PR 6) | citations.props: uncited_affects_hidden | yes |
 | W2 | Glossary terms with no or bad citations were shown | e142ca9 (PR 6) | citations.props: uncited_glossary_hidden | yes |
-| W3 | A Skip action showed with an uncited reason | e142ca9 (PR 6) | citations.props: uncited_skip_reason_hidden | yes |
+| W3 | A Skip action showed with an uncited reason | e142ca9 (PR 6) | citations.props: uncited_skip_reason_hidden | signature-only (before the fix the page read `action_reason` raw; no `actionReason` field) |
 | W4 | A breakout's claim summary was shown uncited | e142ca9 (PR 6) | citations.props: uncited_claim_summary_hidden | signature-only (pre-fix result had no claimSummary field; the page read the raw summary) |
 | W5 | Citation numbers the model copied into prose ("[1, 2]") leaked onto the page | ff1347d (PR 7) | citations.props: inline_citation_markers_stripped | yes |
 | W6 | Stripping citation numbers also ate array indexes (x[0]) and years ([2024]) | ac38a98 (PR 7) | citations.props: strip_keeps_indexes_and_years | yes |
@@ -41,11 +41,11 @@ Run them: `python -m pytest -q jobs/tests/props` (about 15 s) and `cd apps/web &
 | W15 | NEW badge on any topic first seen inside the 7d/30d range, not just the last 24h | 9b35f35 (PR 1) | radar.props: new_badge_only_first_24h | yes |
 | W16 | An unknown ?range= value broke ranking (NaN start) | 9b35f35 (PR 1) | radar.props: unknown_range_falls_back | yes |
 | W17 | The caught-up streak skipped a date across a DST change | fa675dc (PR 20) | signal.props: streak_survives_dst | yes |
-| W18 | Quote highlighting slid off the quote after case-changing characters (İ) | fa675dc (PR 20) | signal.props: quote_highlight_matches_quote | yes (old excerpt() from VoiceQuote.tsx run in a pre-fix worktree) |
-| W19 | A whitespace-only quote cut the post to half length with an empty highlight | fa675dc (PR 20) | signal.props: whitespace_quote_no_highlight | yes (same) |
+| W18 | Quote highlighting slid off the quote after case-changing characters (İ) | fa675dc (PR 20) | signal.props: quote_highlight_matches_quote | signature-only (`excerpt` lived in VoiceQuote.tsx; the old copy was checked by hand and does show the bug) |
+| W19 | A whitespace-only quote cut the post to half length with an empty highlight | fa675dc (PR 20) | signal.props: whitespace_quote_no_highlight | signature-only (`excerpt` lived in VoiceQuote.tsx; the old copy was checked by hand and does show the bug) |
 
 
-W4, W10, W11 and W12 pass the property now; before the fix they fail only because the shared citation rule or the `claimSummary` field did not exist yet. W18 and W19 were checked by running the old `excerpt()` from `VoiceQuote.tsx` against the property.
+W3, W4, W10, W11, W12, W18 and W19 pass the property now; before the fix they fail only because the helper or field did not exist yet (the logic lived in a component). For W18 and W19, the old `excerpt()` from `VoiceQuote.tsx` was run by hand against the property and does show the bug.
 
 ## Pipeline
 | # | Bug (plain words) | Fixed in (commit / PR) | Test | Fails before fix? |
@@ -119,9 +119,9 @@ W4, W10, W11 and W12 pass the property now; before the fix they fail only becaus
 | S33 | Two runs in the same hour both paid for the X breakout search | f14ca02 / PR 26 | test_props_breakouts.py::test_x_breakouts_are_bought_once_per_slot | yes (old one-arg signature handled by a shim) |
 | S34 | A late run skipped the day's X breakout search | f14ca02 / PR 26 | test_props_breakouts.py::test_a_late_run_still_buys_the_days_x_search | yes (same shim) |
 | S35 | Bare "agents", "chips", "startup" pulled non-tech posts into breakouts | f14ca02 / PR 26 | test_props_breakouts.py::test_breakout_query_ignores_everyday_uses_of_tech_words | yes |
-| S37 | Busy platform accounts crowded AI lab posts out of the 40 slots | e5970b3 / PR 24 | test_props_breakouts.py::test_platform_posts_cannot_crowd_out_ai_lab_posts | yes |
-| S38 | 24h lab window plus a late cron left a gap | e5970b3 / PR 24 | test_props_breakouts.py::test_daily_lab_windows_leave_no_gap | yes |
-| S39 | A lab post returned by both searches was stored twice | 85889e3 | test_props_breakouts.py::test_each_lab_post_is_stored_once | yes |
+| S36 | Busy platform accounts crowded AI lab posts out of the 40 slots | e5970b3 / PR 24 | test_props_breakouts.py::test_platform_posts_cannot_crowd_out_ai_lab_posts | yes |
+| S37 | 24h lab window plus a late cron left a gap | e5970b3 / PR 24 | test_props_breakouts.py::test_daily_lab_windows_leave_no_gap | yes |
+| S38 | A lab post returned by both searches was stored twice | 85889e3 | test_props_breakouts.py::test_each_lab_post_is_stored_once | yes |
 
 
 ## Not expressible as properties
@@ -154,3 +154,7 @@ W4, W10, W11 and W12 pass the property now; before the fix they fail only becaus
 - An X error killed the whole breakouts run (f14ca02, PR 26 finding 6): the try/except lives in `run_breakouts.main`, which opens a real PostgresStore; no seam without a source change.
 - Breakout settings not exposed in the workflow (f14ca02, PR 26 finding 5) and Signal workflow timeout 40 min (70101ac): workflow YAML.
 - Signal job timeout / spend written after every topic surviving a killed run (70101ac finding 1, the `record_cost` half): needs the job_runs row in Postgres; the LLM-skip half is covered by #28.
+
+## Review
+
+A separate reviewer agent re-ran 37 of the 86 tests against their pre-fix code and found no blockers. Fixed from its notes: W3, W18 and W19 relabelled as signature-only (totals updated), the proposed `__proto__` fix moved into `rankTopics` so the todo test can pass, a late-run test now uses `assume` instead of returning early, and a numbering gap. Noted, not changed: a few properties are close to example tables (four spam phrases), and P21 falls back to its own copy of the old inline decode, as stated above.

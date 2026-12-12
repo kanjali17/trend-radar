@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timedelta, timezone
 
 import pytest
-from hypothesis import example, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
 from jobs import run_breakouts
@@ -55,8 +55,7 @@ def test_x_breakouts_are_bought_once_per_slot(hours, first, second, h_index):
 def test_a_late_run_still_buys_the_days_x_search(hours, late):
     h = min(hours)
     now = DAY.replace(hour=h) + timedelta(seconds=late)
-    if now.date() != DAY.date():
-        return
+    assume(now.date() == DAY.date())
     with pytest.MonkeyPatch.context() as mp:
         mp.setenv("X_BREAKOUTS", "daily")
         mp.setenv("X_BREAKOUT_HOURS", ",".join(map(str, hours)))

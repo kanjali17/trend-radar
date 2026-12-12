@@ -85,6 +85,7 @@ The owner asked that big-company tech news is never missed, Anthropic included. 
 ## 2026-12-12: Tech press is its own source, "news", and never evidence
 
 TechCrunch, The Verge and Ars Technica were stored as `rss` with the company blogs, so a launch covered by both a company post and the press counted as one source, and a press article was treated as primary evidence in the legit check. Press and aggregators (now also Techmeme and Lobsters) are stored as `news`: a separate source for the two-source rule, shown under "Best discussions" with the outlet's name, and never used to back a verdict. Migration 0011 drops the press rows already stored as `rss` so one article isn't counted twice; the next run fetches them again.
+
 ## 2026-12-12: Every fixed bug gets a property test that fails on the pre-fix code
 - **Why:** anjali asked for every bug we have fixed to become a property test, so a later change (or a sibling thread deleting code) can't quietly bring one back.
 - **What:** Hypothesis tests in `jobs/tests/props/` and fast-check tests in `apps/web/lib/*.props.test.mjs`, one per bug, each pinning the review's reproducer as an explicit example. Hypothesis runs derandomized with 200 examples (`ci` profile) so CI is repeatable; `HYPOTHESIS_PROFILE=thorough` searches harder locally. CI needed no new steps: pytest and `npm test` already pick the files up.
