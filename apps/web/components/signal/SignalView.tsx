@@ -5,7 +5,7 @@ import { ActionChip, VerdictBadge } from "@/components/ui";
 import { MoodBar, MoodShift } from "./MoodBar";
 import { VoiceQuote } from "./VoiceQuote";
 import { EMPTY, KEYS, useLocal, useNow } from "@/lib/local";
-import { markCaughtUp, minutesSaved, moodScore, moodShift, overallMood, receiptLines, streak, type SignalRun } from "@/lib/signal";
+import { markCaughtUp, minutesSaved, moodShift, overallMood, receiptLines, streak, type SignalRun } from "@/lib/signal";
 import type { SignalCard } from "@/lib/signal-data";
 import { fmtNum, timeAgo } from "@/lib/format";
 
@@ -215,7 +215,6 @@ export function SignalView({ cards, run }: { cards: SignalCard[]; run: SignalRun
       <CaughtUp run={run} readCount={readCount} total={total} streakDays={reached ? Math.max(1, streakDays) : streakDays} onReached={onReached} />
       <p className="mt-4 text-center text-[11px] text-faint">
         Mood is the share of credible posts that are positive, mixed, skeptical or neutral, weighted by credibility. Every post links to the original.
-        Score {moodScore(overall) > 0 ? "+" : ""}{moodScore(overall)}.
       </p>
     </div>
   );

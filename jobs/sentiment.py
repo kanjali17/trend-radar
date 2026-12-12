@@ -56,7 +56,7 @@ def label(llm, topic: str, one_liner: str | None, posts: list[Post]) -> list[tup
     prompt = render(PROMPT.read_text(), topic=topic, one_liner=one_liner or "", posts=numbered)
     out: list[tuple[str | None, str | None]] = [(None, None)] * len(posts)
     try:
-        reply = llm.respond(prompt, max_output_tokens=3000).text
+        reply = llm.respond(prompt, max_output_tokens=8000).text
     except Exception as exc:  # rate-limited or down
         log.warning("stance labels failed for %s: %s", topic, exc)
         return None
