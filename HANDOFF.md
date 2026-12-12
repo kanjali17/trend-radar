@@ -80,10 +80,10 @@ The jobs connect with a Postgres connection string (`SUPABASE_DB_URL`), so each 
 | Source | How | Cost |
 |---|---|---|
 | Hacker News | Algolia search API, plus top-level comments as "takes" and as Signal voices | Free |
-| Company newsrooms and blogs | RSS: OpenAI, Google DeepMind, Google AI, Google, Hugging Face, Mistral, Meta, Microsoft, Apple (newsroom and ML research), NVIDIA (blog and developer blog), AWS (ML blog, news, What's New), Mozilla. Sitemaps for Anthropic and xAI | Free |
+| Company newsrooms and blogs | RSS: OpenAI, Google DeepMind, Google AI, Google, Hugging Face, Mistral, Meta, Microsoft, Apple (newsroom and ML research), NVIDIA (blog and developer blog), AWS (ML blog, news, What's New), Mozilla, GitHub (blog and changelog), Google Developers, Cloudflare. Sitemaps for Anthropic and xAI | Free |
 | Tech press and aggregators | RSS: TechCrunch, The Verge, Ars Technica, The Register, Wired, CNBC Tech, Bloomberg Technology, 404 Media, Techmeme, Lobsters. Stored as source `news`, each outlet its own source, never used as evidence for a verdict. A Techmeme entry counts as the outlet it links | Free |
 | GitHub, Hugging Face, arXiv | Search API, Hub API and daily papers, arXiv API. An arXiv paper and its HF listing count as one source | Free |
-| X API v2 | Official API only, never scraping. The daily Signal job (6 trends × 25 posts, author lookups cached 30 days), one daily `from:` search of official company accounts for "From the labs", and one X breakout search a day (repo variables `X_BREAKOUTS`, `X_BREAKOUT_HOURS`). Estimate about $42/month | Paid, capped at $50/month in the X Developer Console, and by `MONTHLY_BUDGET_USD` and per-run caps in code |
+| X API v2 | Official API only, never scraping. The daily Signal job (6 trends × 25 posts, author lookups cached 30 days), one daily `from:` search of official company accounts for "From the labs", and one X breakout search a day (repo variables `X_BREAKOUTS`, `X_BREAKOUT_HOURS`). Estimate about $42/month | Paid, capped at $50/month in the X Developer Console. In code, `MONTHLY_BUDGET_USD` (defaults to 85 in the workflows unless the repo variable sets it lower) and per-run caps such as `SIGNAL_RUN_CAP_USD` stop paid calls, so the console cap is the tighter limit |
 | Gemini | Free tier. Names topics, writes explainers and claim checks, labels stance. Calls spaced `LLM_MIN_INTERVAL` seconds (default 4); a Gemini outage skips work but does not fail the run | Free |
 | Reddit, Bluesky | Code exists; off until their secrets are added | Free |
 | xAI X Search | Code exists, off unless `XAI_API_KEY` is set | Paid, off |
@@ -111,7 +111,7 @@ Why it replaced heat: on a hand-picked golden set of stories a builder should no
 
 ## What was cut in the sweep (Dec 12)
 
-anjali asked for a sweep from the point of view of someone into tech who wants to learn. Removed: the Scorecard page, the Brief page, the trend page's "Key takes" and "Who's talking" bar, the onboarding tour, and the Timeline when it has a single event. Kept: Radar, Signal, trend pages, the breakout rail and page, My concepts, follow, search, interests and the RSS feed. The weekly scorecard job still logs verdicts, so the page can come back once 30 days of history exist (from about mid-January 2027). This overrides the spec's Phase 5 scorecard and the brief.
+anjali asked for a sweep from the point of view of someone into tech who wants to learn. Removed: the Scorecard page, the Brief page, the trend page's "Key takes" and "Who's talking" bar, the onboarding tour, and the Timeline when it has a single event. The first-run interest picker (`components/Onboarding.tsx`) stays. Kept: Radar, Signal, trend pages, the breakout rail and page, My concepts, follow, search, interests and the RSS feed. The weekly scorecard job still logs verdicts, so the page can come back once 30 days of history exist (from about mid-January 2027). This overrides the spec's Phase 5 scorecard and the brief.
 
 Note: README.md still describes some of the old state (heat as the ranking, Bluesky breakouts, the Brief and Scorecard pages). Trust this file and DECISIONS.md where they differ.
 
@@ -169,7 +169,7 @@ GitHub Actions variables: `MONTHLY_BUDGET_USD`, `SIGNAL_TOPICS`, `SIGNAL_X_POSTS
 
 Vercel environment variables: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key).
 
-The full list is in `.env.example`. Never commit a real value; `.env*` is gitignored.
+Optional job settings: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_MIN_INTERVAL` (swap the LLM provider or pace calls). `.env.example` also lists `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the spec; the jobs use `SUPABASE_DB_URL` instead. `.env.example` is not complete: it misses `GH_DISPATCH_TOKEN`, the `LLM_*` settings and the Actions variables above. Never commit a real value; `.env*` is gitignored.
 
 ## Team rules
 
