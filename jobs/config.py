@@ -43,7 +43,6 @@ RSS_FEEDS = [
     ("Hugging Face", "https://huggingface.co/blog/feed.xml"),
     ("Mistral AI", "https://mistral.ai/news/rss"),
     ("Meta", "https://about.fb.com/feed/"),
-    ("Microsoft AI", "https://blogs.microsoft.com/ai/feed/"),
     ("Microsoft", "https://news.microsoft.com/source/feed/"),
     ("Apple Newsroom", "https://www.apple.com/newsroom/rss-feed.rss"),
     ("Apple ML Research", "https://machinelearning.apple.com/rss.xml"),
@@ -58,5 +57,5 @@ RSS_FEEDS = [
 # Companies with no feed: read new pages from their sitemap. (site name, sitemap URL, news path prefix)
 SITEMAP_FEEDS = [
     ("Anthropic", "https://www.anthropic.com/sitemap.xml", "https://www.anthropic.com/news/"),
-    ("xAI", "https://x.ai/sitemap.xml", "https://x.ai/news/"),
+    ("xAI", "https://x.ai/sitemap.xml", "https://spacexsi.com/news/"),   # x.ai now serves spacexsi.com
 ]
