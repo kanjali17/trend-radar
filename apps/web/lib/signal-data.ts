@@ -3,6 +3,7 @@ import { db } from "./supabase";
 import { getRadar, SIGNAL_POST_COLS as POST_COLS } from "./data";
 import { bestPair, type Mood, type MoodRow, type SignalPost, type SignalRun } from "./signal";
 import type { TopicCard } from "./types";
+import { LAB_COLS, type LabPost } from "./labs";
 
 export interface SignalCard {
   topic: TopicCard;
@@ -97,5 +98,25 @@ export async function getSignal(): Promise<SignalData> {
     console.error("getSignal failed", err);
     cacheLife("seconds");
     return { configured: true, error: true, cards: [], run: null };
+  }
+}
+
+/** Official company posts from the last two days, newest first. Empty (not an error page) on failure. */
+export async function getLabs(): Promise<LabPost[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("radar");
+  const supa = db();
+  if (!supa) return [];
+  try {
+    const since = new Date(Date.now() - 48 * 3600_000).toISOString();
+    const { data, error } = await supa.from("lab_posts").select(LAB_COLS)
+      .gte("posted_at", since).order("posted_at", { ascending: false }).limit(80);
+    if (error) throw new Error(error.message);
+    return (data ?? []) as LabPost[];
+  } catch (err) {
+    console.error("getLabs failed", err);         // the lane is optional: never take the Signal page down
+    cacheLife("seconds");
+    return [];
   }
 }

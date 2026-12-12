@@ -78,6 +78,8 @@ export const KEYS = {
   signalRead: "tr.signalRead",
   /** Local days the reader reached "You're caught up", for the streak (lib/signal.ts streak). */
   caughtUp: "tr.caughtUp",
+  /** Companies the reader follows in "From the labs" (lib/labs.ts COMPANIES); empty means all. */
+  companies: "tr.companies",
 } as const;
 
 let storageOk: boolean | null = null;
