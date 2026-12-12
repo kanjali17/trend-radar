@@ -1,0 +1,6 @@
+{"id":42,"type":"story","title":"New 8B model","children":[
+ {"id":43,"type":"comment","author":"veteran","created_at_i":1765460000,"text":"<p>We swapped it into our RAG pipeline. Recall went from 0.61 to 0.68 on our eval set, but it hallucinates table values more often.</p>","children":[
+   {"id":44,"type":"comment","author":"newbie","created_at_i":1765460100,"text":"Source? https://arxiv.org/abs/2612.01234","children":[
+     {"id":45,"type":"comment","author":"deep","created_at_i":1765460200,"text":"third level, skipped","children":[]}]}]},
+ {"id":46,"type":"comment","author":null,"text":null,"children":[]}
+]}
