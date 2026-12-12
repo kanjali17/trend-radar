@@ -1,17 +1,18 @@
 """Who the news is from and who it is about, for the importance score (jobs/importance.py).
 
-First-party means the origin is the company's own channel: its website or blog, its official X
-account, its GitHub or Hugging Face org. A story *about* a company (a rumour, a lawsuit, a CEO feud)
-is not first-party; it is matched by name, person or product instead (`subjects`).
+First-party means the origin is the company's own announcement channel: its newsroom, blog, docs or
+official X account, or a repo/model in its GitHub or Hugging Face org. A story *about* a company (a
+rumour, a lawsuit, a CEO feud, a product people are arguing about) is not first-party; it is matched
+by company, product or person name instead (`subjects`).
 
 Tier 1: companies whose moves change what most developers use or pay for. Tier 2: well-known labs,
-chip makers and developer platforms. Keep the lists short and reviewed; add an entry with a link to
-the company's own site in the PR description.
+chip makers and developer platforms. Keep the lists reviewed; add an entry with a link to the
+company's own site in the PR description.
 """
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
 
@@ -19,103 +20,150 @@ from urllib.parse import urlparse
 class Actor:
     name: str
     tier: int
-    domains: tuple[str, ...] = ()
-    handles: tuple[str, ...] = ()        # X accounts
+    domains: tuple[str, ...] = ()        # announcement hosts (a host and its subdomains), optional path prefix
+    handles: tuple[str, ...] = ()        # official company X accounts (not personal ones)
     orgs: tuple[str, ...] = ()           # GitHub / Hugging Face orgs
-    aliases: tuple[str, ...] = field(default=())   # people and products that mean this company
+    aliases: tuple[str, ...] = ()        # names, products and people; "re:" prefix = a regex
 
 
 ACTORS: tuple[Actor, ...] = (
-    Actor("OpenAI", 1, ("openai.com", "chatgpt.com"), ("openai", "openaidevs", "sama"), ("openai",),
-          ("OpenAI", "ChatGPT", "Sora", "Sam Altman", "Codex")),
-    Actor("Anthropic", 1, ("anthropic.com", "claude.ai", "claude.com"), ("anthropicai",), ("anthropics",),
-          ("Anthropic", "Claude", "Dario Amodei")),
-    Actor("Google", 1, ("blog.google", "deepmind.google", "deepmind.com", "research.google", "ai.google.dev",
-                        "developers.googleblog.com", "googleblog.com", "google.com"),
-          ("googledeepmind", "googleai", "google", "sundarpichai"), ("google", "google-deepmind", "google-research"),
-          ("Google", "DeepMind", "Gemini", "Gemma", "Sundar Pichai", "Demis Hassabis", "Waymo")),
-    Actor("Meta", 1, ("ai.meta.com", "about.fb.com", "meta.com", "engineering.fb.com"), ("aiatmeta", "metaai", "meta"),
-          ("facebookresearch", "meta-llama"), ("Meta", "Llama", "Mark Zuckerberg", "Zuckerberg")),
-    Actor("Microsoft", 1, ("microsoft.com", "blogs.microsoft.com", "news.microsoft.com", "azure.microsoft.com"),
-          ("microsoft", "satyanadella"), ("microsoft", "azure"), ("Microsoft", "Copilot", "Satya Nadella", "Azure")),
-    Actor("Apple", 1, ("apple.com", "machinelearning.apple.com"), ("apple", "tim_cook"), ("apple",),
-          ("Apple", "iPhone", "Siri", "Tim Cook", "macOS", "Vision Pro")),
-    Actor("Nvidia", 1, ("nvidia.com", "blogs.nvidia.com", "nvidianews.nvidia.com", "developer.nvidia.com"),
-          ("nvidia", "nvidiaai"), ("nvidia", "NVIDIA"), ("Nvidia", "Jensen Huang", "CUDA", "Blackwell", "Rubin")),
+    Actor("OpenAI", 1, ("openai.com", "openai.github.io"), ("openai", "openaidevs"), ("openai",),
+          ("OpenAI", "ChatGPT", "Sora", "DALL-E", "Sam Altman", "Greg Brockman", r"re:GPT-\d",
+           r"re:o[1-9](-mini|-pro)?", r"re:Codex(?! Seraph)")),
+    Actor("Anthropic", 1, ("anthropic.com", "claude.com"), ("anthropicai", "claudeai"), ("anthropics",),
+          ("Anthropic", "Dario Amodei", r"re:Claude(?! (Shannon|Monet|Debussy))")),
+    Actor("Google", 1, ("blog.google", "deepmind.google", "deepmind.com", "research.google", "ai.google", "ai.google.dev",
+                        "developers.googleblog.com", "cloud.google.com", "developers.google.com",
+                        "android-developers.googleblog.com", "storage.googleapis.com/deepmind-media"),
+          ("googledeepmind", "googleai", "google", "googlecloud"), ("google", "google-deepmind", "google-research"),
+          ("Google", "DeepMind", "Gemma", "NotebookLM", "Veo", "Sundar Pichai", "Demis Hassabis", "Waymo",
+           r"re:Gemini(?! (protocol|capsule))")),
+    Actor("Meta", 1, ("ai.meta.com", "about.fb.com", "engineering.fb.com", "llama.com", "about.meta.com"),
+          ("aiatmeta", "metaai", "meta"), ("facebookresearch", "meta-llama"),
+          ("Llama", "Mark Zuckerberg", "Zuckerberg", "Yann LeCun", r"re:Meta(?! (learning|analysis|data|programming))")),
+    Actor("Microsoft", 1, ("blogs.microsoft.com", "news.microsoft.com", "azure.microsoft.com", "devblogs.microsoft.com",
+                           "microsoft.ai"),
+          ("microsoft", "msftresearch", "azure"), ("microsoft", "azure"),
+          ("Microsoft", "Copilot", "Satya Nadella", "Mustafa Suleyman", "Azure")),
+    Actor("Apple", 1, ("apple.com/newsroom", "machinelearning.apple.com", "developer.apple.com", "security.apple.com"),
+          ("apple",), ("apple",), ("Apple", "iPhone", "Siri", "Tim Cook", "macOS", "iOS", "Vision Pro", "WWDC")),
+    Actor("Nvidia", 1, ("blogs.nvidia.com", "nvidianews.nvidia.com", "developer.nvidia.com", "research.nvidia.com"),
+          ("nvidia", "nvidiaai"), ("nvidia",),
+          ("Nvidia", "NVIDIA", "Jensen Huang", "CUDA", "Blackwell", r"re:(?<!Vera )Rubin(?! Observatory)")),
     Actor("Amazon", 1, ("aboutamazon.com", "aws.amazon.com", "amazon.science"), ("awscloud", "amazon"), ("aws", "amazon"),
-          ("Amazon", "AWS", "Andy Jassy", "Alexa")),
-    Actor("xAI", 1, ("x.ai",), ("xai", "elonmusk"), ("xai-org",), ("xAI", "Grok", "Elon Musk")),
+          ("AWS", "Andy Jassy", "Alexa", r"re:Amazon(?! (rainforest|river|basin))")),
+    Actor("xAI", 1, ("x.ai",), ("xai",), ("xai-org",), ("xAI", r"re:Grok(?! the)")),
     Actor("Mistral", 2, ("mistral.ai",), ("mistralai",), ("mistralai",), ("Mistral",)),
     Actor("DeepSeek", 2, ("deepseek.com",), ("deepseek_ai",), ("deepseek-ai",), ("DeepSeek",)),
     Actor("Alibaba", 2, ("qwen.ai", "qwenlm.github.io", "alibabacloud.com"), ("alibaba_qwen",), ("QwenLM", "Qwen"),
           ("Qwen", "Alibaba")),
+    Actor("Moonshot", 2, ("moonshot.ai", "kimi.com"), ("kimi_moonshot",), ("moonshotai",), ("Moonshot AI", "Kimi")),
+    Actor("Zhipu", 2, ("z.ai", "zhipuai.cn"), ("zai_org",), ("zai-org", "THUDM"), ("Zhipu", r"re:GLM-\d")),
+    Actor("ByteDance", 2, ("seed.bytedance.com",), (), ("ByteDance-Seed", "bytedance"), ("ByteDance", "TikTok")),
     Actor("Hugging Face", 2, ("huggingface.co",), ("huggingface",), ("huggingface",), ("Hugging Face",)),
     Actor("GitHub", 2, ("github.blog",), ("github",), ("github",), ("GitHub",)),
     Actor("AMD", 2, ("amd.com",), ("amd",), ("ROCm",), ("AMD", "Lisa Su")),
-    Actor("Intel", 2, ("intel.com",), ("intel",), ("intel",), ("Intel",)),
+    Actor("Intel", 2, ("intel.com",), ("intel",), ("intel",), (r"re:Intel(?! (?i:feeds?|reports?|community|team))",)),
+    Actor("Qualcomm", 2, ("qualcomm.com",), ("qualcomm",), (), ("Qualcomm", "Snapdragon")),
+    Actor("Broadcom", 2, ("broadcom.com",), (), (), ("Broadcom", "VMware")),
     Actor("TSMC", 2, ("tsmc.com",), (), (), ("TSMC",)),
-    Actor("Tesla", 2, ("tesla.com",), ("tesla",), (), ("Tesla", "SpaceX", "Starlink")),
-    Actor("Perplexity", 2, ("perplexity.ai",), ("perplexity_ai",), (), ("Perplexity",)),
+    Actor("Samsung", 2, ("news.samsung.com", "semiconductor.samsung.com"), (), (), ("Samsung",)),
+    Actor("Huawei", 2, ("huawei.com",), (), (), ("Huawei",)),
+    Actor("Tesla", 2, ("tesla.com",), ("tesla",), (), (r"re:(?<!Nikola )Tesla(?! (coil|unit))",)),
+    Actor("Oracle", 2, ("oracle.com",), (), (), ("Oracle", "Larry Ellison")),
+    Actor("Cloudflare", 2, ("blog.cloudflare.com",), ("cloudflare",), ("cloudflare",), ("Cloudflare",)),
+    Actor("IBM", 2, ("research.ibm.com", "newsroom.ibm.com"), ("ibm",), ("ibm", "ibm-granite"), ("IBM",)),
+    Actor("Salesforce", 2, ("salesforce.com",), (), (), ("Salesforce", "Marc Benioff")),
+    Actor("Adobe", 2, ("blog.adobe.com", "news.adobe.com"), (), (), ("Adobe",)),
+    Actor("Perplexity", 2, ("perplexity.ai",), ("perplexity_ai",), (), (r"re:Perplexity(?! (score|of|scores))",)),
     Actor("Cohere", 2, ("cohere.com",), ("cohere",), ("cohere-ai",), ("Cohere",)),
-    Actor("Cursor", 2, ("cursor.com",), ("cursor_ai",), (), ("Cursor", "Anysphere")),
-    Actor("Samsung", 2, ("samsung.com", "news.samsung.com"), (), (), ("Samsung",)),
+    Actor("Cursor", 2, ("cursor.com",), ("cursor_ai",), (), ("Anysphere", r"re:Cursor (IDE|editor|AI|agent)")),
+    Actor("Thinking Machines", 2, ("thinkingmachines.ai",), (), (), ("Thinking Machines Lab", "Mira Murati")),
+    Actor("SSI", 2, ("ssi.inc",), (), (), ("Safe Superintelligence", "Ilya Sutskever")),
 )
 
-# Hosts that carry many companies' pages: matched by org in the path, never by domain.
-_ORG_HOSTS = {"github.com", "huggingface.co"}
 _X_HOSTS = {"x.com", "twitter.com"}
+# User content on company hosts: shares, forums, store listings, personal docs and notebooks.
+_NOT_ANNOUNCEMENT = re.compile(r"^/(share|public|c|g|chat|t|u|users?|apps?|store|search)(/|$)", re.I)
+_USER_SUBDOMAINS = ("community.", "forum.", "forums.", "apps.", "play.", "docs.google.", "sites.", "colab.",
+                    "support.", "help.", "status.", "chat.")
+_GH_NOT_RELEASE = {"issues", "pull", "pulls", "discussions", "commit", "commits", "blob", "tree", "wiki", "actions"}
 
 
-def _host(url: str) -> str:
+def _parts(url: str) -> tuple[str, list[str]]:
     try:
-        h = (urlparse(url).hostname or "").lower()
+        u = urlparse(url)
+        host = (u.hostname or "").lower()
     except ValueError:
-        return ""
-    return h[4:] if h.startswith("www.") else h
+        return "", []
+    return (host[4:] if host.startswith("www.") else host), [p for p in u.path.split("/") if p]
 
 
-def _domain_match(host: str, domain: str) -> bool:
-    return host == domain or host.endswith("." + domain)
+def _domain_match(host: str, path: list[str], domain: str) -> bool:
+    dhost, _, dpath = domain.partition("/")
+    if not (host == dhost or host.endswith("." + dhost)):
+        return False
+    return not dpath or "/".join(path).lower().startswith(dpath.lower())
+
+
+def is_code_url(url: str) -> bool:
+    """A repo or model page (code shipped), as opposed to a newsroom post or an official X post."""
+    host, path = _parts(url)
+    return host == "github.com" or (host == "huggingface.co" and bool(path) and path[0] not in ("blog", "docs", "changelog", "learn"))
 
 
 def owner_of_url(url: str) -> Actor | None:
-    """The actor whose own channel this URL is, if any."""
-    host = _host(url)
+    """The actor whose own announcement channel this URL is, if any."""
+    host, path = _parts(url)
     if not host:
         return None
-    path = [p for p in urlparse(url).path.split("/") if p]
     if host in _X_HOSTS:
         handle = path[0].lower() if path else ""
         return next((a for a in ACTORS if handle in a.handles), None)
-    if host in _ORG_HOSTS:
+    if is_code_url(url):
+        if host == "github.com" and len(path) > 2 and path[2] in _GH_NOT_RELEASE:
+            return None                     # a bug report or a file is not an announcement
         org = path[0].lower() if path else ""
-        hit = next((a for a in ACTORS if org in (o.lower() for o in a.orgs)), None)
-        if hit or host != "huggingface.co":
-            return hit
-    # Most specific domain wins (deepmind.google before google.com).
+        return next((a for a in ACTORS if org in (o.lower() for o in a.orgs)), None)
+    if host == "huggingface.co" and path and path[0] == "blog" and len(path) != 2:
+        return None                         # /blog/<user>/<slug> is a community post
+    if host.startswith(_USER_SUBDOMAINS) or _NOT_ANNOUNCEMENT.match("/" + "/".join(path)):
+        return None
+    # Most specific domain wins (deepmind.google before google, apple.com/newsroom before anything shorter).
     best: tuple[int, Actor] | None = None
     for a in ACTORS:
         for d in a.domains:
-            if _domain_match(host, d) and (best is None or len(d) > best[0]):
+            if _domain_match(host, path, d) and (best is None or len(d) > best[0]):
                 best = (len(d), a)
-    if best and host == "huggingface.co" and path and path[0] not in ("blog", "docs", "changelog", "learn"):
-        return None            # a model page on huggingface.co belongs to its org, not to Hugging Face
     return best[1] if best else None
 
 
-def first_party(urls: list[str]) -> Actor | None:
-    """The highest-tier actor publishing any of these URLs on its own channel."""
-    owners = [a for u in urls if (a := owner_of_url(u))]
-    return min(owners, key=lambda a: a.tier) if owners else None
+def first_party(urls: list[str]) -> tuple[Actor | None, bool]:
+    """(highest-tier actor publishing any of these URLs on its own channel, whether that actor announced
+    it in a newsroom/blog/official post rather than only pushing a repo or model)."""
+    owners = [(a, not is_code_url(u)) for u in urls if u and (a := owner_of_url(u))]
+    if not owners:
+        return None, False
+    best = min(owners, key=lambda o: (o[0].tier, not o[1]))[0]
+    return best, any(a is best and announced for a, announced in owners)
 
 
-_ALIAS_RE = [(a, re.compile(r"(?<![\w-])(" + "|".join(re.escape(x) for x in a.aliases) + r")(?![\w])"))
+def _alias_rx(alias: str) -> str:
+    return alias[3:] if alias.startswith("re:") else re.escape(alias)
+
+
+_ALIAS_RE = [(a, re.compile(r"(?<![\w-])(?:" + "|".join(_alias_rx(x) for x in a.aliases) + r")(?![\w-])"))
              for a in ACTORS if a.aliases]
 
 
 def subjects(text: str) -> list[Actor]:
-    """Actors a story is about, by company, product or person name (case-sensitive, so 'apple pie'
-    and 'meta-analysis' don't count). Highest tier first."""
+    """Actors a story is about, by company, product or person name. Case-sensitive, and names glued to
+    a hyphen don't count ('meta-learning', 'Cursor-based', 'Perplexity-based'). Highest tier first,
+    then earliest mention."""
     text = text or ""
-    hits = [a for a, rx in _ALIAS_RE if rx.search(text)]
-    return sorted(hits, key=lambda a: a.tier)
+    hits = []
+    for a, rx in _ALIAS_RE:
+        m = rx.search(text)
+        if m:
+            hits.append((a.tier, m.start(), a))
+    return [a for _, _, a in sorted(hits, key=lambda h: (h[0], h[1]))]
