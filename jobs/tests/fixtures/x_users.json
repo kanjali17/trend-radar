@@ -1,0 +1,5 @@
+{"data":[
+ {"id":"101","username":"evals_eng","name":"Dana Evals","description":"ML engineer, inference infra at a robotics startup","created_at":"2017-03-01T00:00:00.000Z","verified_type":"none","public_metrics":{"followers_count":6400,"following_count":800,"listed_count":120}},
+ {"id":"102","username":"aitipsdaily","name":"AI Tips","description":"AI enthusiast | daily tips","created_at":"2026-10-20T00:00:00.000Z","verified_type":"blue","public_metrics":{"followers_count":52000,"following_count":51000,"listed_count":30}},
+ {"id":"103","username":"AnthropicAI","name":"Anthropic","description":"AI safety and research company","created_at":"2021-01-01T00:00:00.000Z","verified_type":"business","public_metrics":{"followers_count":900000,"following_count":30,"listed_count":9000}}
+]}

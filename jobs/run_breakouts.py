@@ -2,8 +2,8 @@
 
     python -m jobs.run_breakouts
 Free: Hacker News needs nothing. Bluesky needs BLUESKY_HANDLE + BLUESKY_APP_PASSWORD (free).
-Claim checks use the free Gemini key (GEMINI_API_KEY). The paid X API is used only if
-X_API_BEARER_TOKEN is set.
+Claim checks use the free Gemini key (GEMINI_API_KEY). The paid X API search runs only if
+X_API_BEARER_TOKEN is set and X_BREAKOUTS=1 (the Signal job buys X posts once a day instead).
 """
 from __future__ import annotations
 
@@ -132,7 +132,9 @@ def main() -> int:
             except Exception as exc:
                 log.warning("Bluesky failed: %s", exc)
                 fetched["bsky"] = f"error: {exc}"[:120]
-        if bearer and budget.can_spend(MAX_RESULTS * (PRICE_POST + PRICE_USER)):
+        # The Signal job buys X posts once a day; this hourly search would cost about $9 a day on its own,
+        # so it only runs when asked for explicitly.
+        if bearer and os.environ.get("X_BREAKOUTS") == "1" and budget.can_spend(MAX_RESULTS * (PRICE_POST + PRICE_USER)):
             x_items, cost = fetch_x(bearer, now)
             budget.record("x_api_search", cost)
             items += x_items

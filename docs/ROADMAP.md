@@ -22,11 +22,11 @@ Trend Radar filters AI and tech news for developers and students. For every tren
 | 3: trend pages with sources | Done. Explainers depend on Gemini's free tier being up. |
 | 4: breakout posts | Done, from HN only until Bluesky secrets are added. |
 | 5: usefulness | Interests, For you, concepts, scorecard placeholder, search and follow are done. Mobile pass done. Return loop shipped: since-last-visit strip, follow badges, Top/Rising, onboarding, daily brief, RSS. |
-| 6: launch | README rewritten, hand-checked match rate published (98.9% of visible claims supported or partly supported). Demo GIF still to do. |
+| 6: launch | Done. README with demo GIF, hand-checked match rate (98.9% of visible claims supported or partly supported), and a phone + desktop pass of every page on the live site (no overflow, no console errors). |
 
 ## What is next, roughly in order
 
-1. Record the demo GIF for the README.
+1. Phone polish: citation chips are about 20px tall; give them a 24px tap area, and open citations in a bottom sheet as the spec asks.
 2. Re-run the `citation-audit` workflow once explainers regenerate with the tightened prompts, and update the match rate.
 3. Clustering: a paper's "origin" source was once a different paper (WeMM / OmniDeBERTa). Look at link-key merges for papers.
 4. Breakouts: skip claim checks for opinion essays, and look for the obvious primary source (bill PDF, vendor advisory) before calling a claim unverified.

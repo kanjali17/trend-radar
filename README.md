@@ -5,8 +5,9 @@ up**, **whether it is real**, and **whether you should care**, and every claim l
 
 **Live:** https://trend-radar-indol.vercel.app
 
-<!-- PLACEHOLDER demo GIF: record the Radar → Trend panel → Breakout page flow, save as docs/demo.gif, then embed it here -->
-_Demo GIF: not recorded yet._
+![Trend Radar: the Radar, a trend's cited breakdown, and the daily brief](docs/demo.gif)
+
+_Recorded from the live site by the manual `live-qa` workflow (`scripts/qa/live_qa.mjs`), which also checks every page at phone and desktop size._
 
 The full spec is in [CLAUDE.md](CLAUDE.md). The visual reference is [docs/ui-prototype.html](docs/ui-prototype.html).
 
