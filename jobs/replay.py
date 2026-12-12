@@ -23,8 +23,9 @@ def load_raw(directory: str | Path) -> list[Item]:
             items += hf.parse_models(json.loads(path.read_text()))
         elif name.startswith("hf_papers_"):
             items += hf.parse_papers(json.loads(path.read_text()))
-        elif name.startswith("rss_"):
-            items += rss.parse(path.read_bytes(), path.stem.removeprefix("rss_"))
+        elif name.startswith(("rss_", "news_")):
+            source, site = path.stem.split("_", 1)
+            items += rss.parse(path.read_bytes(), site, source)
         elif name.startswith("arxiv"):
             items += arxiv.parse(path.read_bytes())
     # The same paper can appear on two daily-paper days; keep the first.

@@ -70,6 +70,7 @@ def test_link_blog_entry_joins_the_launch_it_links_to():
 
 def test_fetch_skips_dead_feeds_and_old_posts(monkeypatch):
     monkeypatch.setattr(rss, "RSS_FEEDS", [("OpenAI", "ok"), ("Dead", "dead")])
+    monkeypatch.setattr(rss, "NEWS_FEEDS", [])
     monkeypatch.setattr(rss, "SITEMAP_FEEDS", [])
     monkeypatch.setattr(rss, "utcnow", lambda: NOW + timedelta(days=5, hours=18))   # Dec 14 12:00
 
@@ -127,6 +128,7 @@ def test_page_meta_tags_make_an_item():
 
 def test_sitemap_fetch_reads_only_recent_pages(monkeypatch):
     monkeypatch.setattr(rss, "RSS_FEEDS", [])
+    monkeypatch.setattr(rss, "NEWS_FEEDS", [])
     monkeypatch.setattr(rss, "SITEMAP_FEEDS", [("Anthropic", "map", "https://www.anthropic.com/news/")])
     monkeypatch.setattr(rss, "utcnow", lambda: NOW + timedelta(days=3))       # Dec 11 18:00
     fetched = []
@@ -158,3 +160,21 @@ def test_sitemap_index_lists_children():
 <sitemap><loc>https://x.example/sitemap-news.xml</loc></sitemap></sitemapindex>"""
     assert rss.child_sitemaps(index) == ["https://x.example/sitemap-news.xml"]
     assert rss.parse_sitemap(index, "https://x.example/news/") == []
+
+
+def test_press_is_its_own_source_and_never_evidence(monkeypatch):
+    """A launch post plus press coverage is two sources; the press article is discussion, not proof."""
+    from jobs.explain import build_sources
+
+    post = rss.parse((FIX / "rss_OpenAI.xml").read_bytes(), "OpenAI")[0]
+    [press] = rss.parse((FIX / "rss_Simon_Willison.xml").read_bytes(), "TechCrunch", "news")
+    assert (press.source, press.author) == ("news", "TechCrunch")
+    assert keys_for(press) & keys_for(post)          # the article links the launch post
+    store = MemoryStore()
+    monkeypatch.setattr(run_trends, "fetch_all", lambda s, only=None: ([post, press], {"fake": "ok"}))
+    run_trends.run_once(store, Settings(cluster_threshold=0.99), HashEmbedder(), now=NOW + timedelta(days=3))
+    [topic] = [t for t in store.topics.values() if t.visible]
+    assert topic.source_count == 2
+    rows = {r.url: r for r in build_sources([post, press])}
+    assert rows[press.url].kind == "discussion" and rows[press.url].site == "TechCrunch"
+    assert not rows[press.url].evidence and rows[post.url].evidence
