@@ -34,13 +34,17 @@ def test_rank_run_stores_importance(store):
     old = topic("old", "Old news", "Something from last week", 0,
                 [("hn", "https://news.ycombinator.com/item?id=3", "old", 500), ("reddit", "https://reddit.com/r/x/3", "old", 300)],
                 age_h=24 * 7, importance=40)
+    repo = topic("repo", "Trending model", "A model trending on Hugging Face", 88,
+                  [("github", "https://github.com/a/b", "a/b", 3), ("hf", "https://huggingface.co/a/b", "a/b", None)],
+                  age_h=24 * 9)                         # only sticky items, posted long ago, but hot today
     conn.commit()
 
     out = rank.run(conn, now)
-    assert out == {"ranked": 2, "must_know": 1}
+    assert out == {"ranked": 3, "must_know": 1}
     rows = {r[0]: r[1:] for r in conn.execute("select id, importance, must_know, importance_parts from topics")}
     assert rows[gpt][0] > rows[meme][0] > 0 and rows[gpt][1] and not rows[meme][1]
     assert rows[gpt][2]["why"][0] == "Official OpenAI news" and rows[gpt][2]["event_type"] == "launch"
-    assert rows[old][0] == 0                                    # no activity in the lookback window
+    assert rows[old][0] == 0
+    assert rows[repo][0] > 0                                    # no activity in the lookback window
     snap = conn.execute("select importance from snapshots where topic_id = %s", (gpt,)).fetchone()[0]
     assert snap == pytest.approx(rows[gpt][0])

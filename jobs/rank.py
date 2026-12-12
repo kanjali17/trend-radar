@@ -18,7 +18,8 @@ ITEM_COLS = ("source", "external_id", "url", "title", "body", "author", "likes",
 
 
 def load(conn, at: datetime, snapshot_heat: bool = False) -> tuple[list[dict], dict[int, list[Item]], dict[int, float]]:
-    """Visible, non-hidden topics with activity in the lookback window as of `at`, their items and the
+    """Visible, non-hidden topics that are hot now (heat > 0, which covers repos and models trending
+    today) or had a post or thread in the lookback window as of `at`, their items and the
     summed credibility of distinct voices the Signal kept for them in the last 3 days.
     snapshot_heat=True reads heat from the latest snapshot before `at` (backtests); otherwise today's."""
     since = at - timedelta(days=LOOKBACK_DAYS)
@@ -31,9 +32,9 @@ def load(conn, at: datetime, snapshot_heat: bool = False) -> tuple[list[dict], d
             where not coalesce(t.hidden, false) and t.first_seen <= %(at)s
               and (select count(distinct i.source) from topic_items ti join items i on i.id = ti.item_id
                    where ti.topic_id = t.id and coalesce(i.posted_at, i.fetched_at) <= %(at)s) >= 2
-              and exists (select 1 from topic_items ti join items i on i.id = ti.item_id
+              and (coalesce({heat_sql}, 0) > 0 or exists (select 1 from topic_items ti join items i on i.id = ti.item_id
                           where ti.topic_id = t.id and i.source not in ('github', 'hf')
-                            and coalesce(i.posted_at, i.fetched_at) between %(since)s and %(at)s)
+                            and coalesce(i.posted_at, i.fetched_at) between %(since)s and %(at)s))
         """, {"at": at, "since": since})
         topics = [dict(zip(("id", "name", "one_liner", "first_seen", "heat"), r)) for r in cur.fetchall()]
         ids = [t["id"] for t in topics]
