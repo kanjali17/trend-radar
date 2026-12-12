@@ -152,3 +152,13 @@ def test_topic_terms_match_whole_words():
 
 def test_naive_account_dates_are_treated_as_utc():
     assert voices.judge(post(SOLID, x_author(created_at=datetime(2020, 1, 1))), NOW).keep
+
+
+def test_mentions_ignores_phrase_punctuation():
+    from jobs.voices import _mentions
+    assert _mentions("ACE-Music-V1-Flash", "trying ACE Music V1 Flash today")
+    assert _mentions("GPT-6.3", "gpt 6.3 is out")
+    assert _mentions("GPT 6.3", "GPT-6.3 is out")
+    assert not _mentions("GPT-6.3", "GPT-6.35 is out")
+    assert _mentions("DeepSeek’s V4", "DeepSeek's V4 weights")
+    assert not _mentions("", "anything")

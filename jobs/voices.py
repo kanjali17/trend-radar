@@ -156,7 +156,10 @@ def _aware(dt: datetime | None) -> datetime | None:
 
 
 def _mentions(term: str, text: str) -> bool:
-    return bool(re.search(rf"(?<!\w){re.escape(term)}(?!\w)", text, re.I))
+    """Whole-word, case-insensitive; "ACE-Music-V1" also matches "ACE Music V1" and "GPT 6.3" "GPT-6.3",
+    since X phrase search ignores that punctuation and returns both."""
+    parts = [re.escape(p) for p in re.split(r"[\s\-_]+", term.replace("’", "'").strip()) if p]
+    return bool(parts) and bool(re.search(r"(?<!\w)" + r"[\s\-_]?".join(parts) + r"(?!\w)", text, re.I))
 
 
 def credibility(a: Author, now: datetime) -> tuple[float, str | None, list[str]]:
