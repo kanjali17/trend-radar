@@ -34,8 +34,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 
 @keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .fade-in { animation: fade-in .35s ease-out both; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.spark-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .9s ease-out .1s forwards; }
 @keyframes pulse-hl { 0% { background: rgba(79,140,255,.28); } 100% { background: transparent; } }
 .flash { animation: pulse-hl 1.6s ease-out; }
 @keyframes shimmer { 0% { background-position: -400px 0; } 100% { background-position: 400px 0; } }
@@ -47,7 +45,7 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 @media (prefers-reduced-motion: reduce) {
-  .fade-in, .spark-line, .slide-in, .flash, .sheet-up, .mood-seg { animation: none; stroke-dashoffset: 0; }
+  .fade-in, .slide-in, .flash, .sheet-up, .mood-seg { animation: none; stroke-dashoffset: 0; }
 }
 
 /* Keyboard focus: visible ring on everything interactive (mouse clicks stay clean). */

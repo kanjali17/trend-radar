@@ -1,19 +1,18 @@
 "use client";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActionChip, AffectsYou, HeatBar, Spark, VerdictBadge } from "./ui";
+import { ActionChip, AffectsYou, VerdictBadge } from "./ui";
 import { BreakoutRail } from "./BreakoutRail";
 import { FollowChangeBadge, useSeen } from "./Follow";
 import { Onboarding } from "./Onboarding";
 import { EMPTY, KEYS, useLocal, useNow } from "@/lib/local";
-import { matchesQuery, parseSort, rankTopics, sortTopics, type RankedTopic, type Sort } from "@/lib/radar";
+import { matchesQuery, rankTopics, type RankedTopic } from "@/lib/radar";
 import {
   baselineFor, diffSince, diffSummary, followChanges, hasChanges, nextVisit, seedSeen, sinceLabel,
   type Change, type FollowChange, type RadarEntry, type VisitState,
 } from "@/lib/visits";
-import { CATEGORIES, type BreakoutCard, type Range, type TopicCard } from "@/lib/types";
-import { heatColor } from "@/lib/format";
+import { CATEGORIES, type BreakoutCard, type TopicCard } from "@/lib/types";
 
 const PAGE = 10;
 
@@ -21,13 +20,8 @@ type Chip = "All" | "For you" | "Following" | (typeof CATEGORIES)[number];
 
 export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakouts: BreakoutCard[] }) {
   const params = useSearchParams();
-  const router = useRouter();
-  const path = usePathname();
-  const range = (params.get("range") as Range) ?? "7d";
   const q = params.get("q") ?? "";
-  const sort = parseSort(params.get("sort"));
   const [chip, setChip] = useState<Chip>("All");
-  const [showFading, setShowFading] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [interests, , hydrated] = useLocal<string[]>(KEYS.interests, EMPTY);
   const [follows] = useLocal<string[]>(KEYS.follows, EMPTY);
@@ -36,7 +30,7 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
   const clientNow = useNow();
   const now = clientNow ?? (topics[0] ? new Date(topics[0].updated_at).getTime() : 0);
 
-  const ranked = useMemo(() => rankTopics(topics, range, interests, now), [topics, range, interests, now]);
+  const ranked = useMemo(() => rankTopics(topics, interests, now), [topics, interests, now]);
   const filtered = ranked.filter((t) => {
     if (!matchesQuery(t, q)) return false;
     if (chip === "All") return true;
@@ -44,21 +38,16 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
     if (chip === "Following") return follows.includes(t.slug);
     return t.category === chip;
   });
-  const heroPool = ranked.filter((t) => t.status !== "fading");
-  const hero = [...heroPool].sort((a, b) => b.rise - a.rise || b.heat_score - a.heat_score)[0];
+  // The top story leads; the list doesn't repeat it.
+  const hero = ranked[0];
   const showHero = !!hero && !q && chip === "All";
-  // Rank among active (non-fading) topics, so numbers never skip; fading ones are listed unranked.
-  const rankOf = new Map(heroPool.map((t, i) => [t.id, i + 1]));
-  // The hero is already on screen, so the list doesn't repeat it.
-  const active = sortTopics(filtered.filter((t) => t.status !== "fading" && !(showHero && t.id === hero.id)), sort);
+  const rankOf = new Map(ranked.map((t) => [t.id, t.rank]));
+  const active = filtered.filter((t) => !(showHero && t.id === hero.id));
   const visible = showAll ? active : active.slice(0, PAGE);
-  const fading = sort === "top" ? filtered.filter((t) => t.status === "fading") : [];
 
-  // What the radar looks like now, for "Since your last visit" and follow badges (rank by heat, fading unranked).
+  // What the radar looks like now, for "Since your last visit" and follow badges.
   const entries: RadarEntry[] = useMemo(
-    () => ranked.map((t) => ({ slug: t.slug, heat_score: t.heat_score, legit: t.legit, rank: rankOf.get(t.id) ?? null })),
-    // rankOf is derived from ranked
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    () => ranked.map((t) => ({ slug: t.slug, heat_score: t.importance, legit: t.legit, rank: t.rank })),
     [ranked],
   );
   // Client-only (clientNow is null on the server), so the strip never causes a hydration mismatch.
@@ -83,20 +72,12 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
     setSeen((prev) => seedSeen(follows, prev, entries, Date.now()) ?? prev);
   }, [hydrated, follows, entries, setSeen]);
 
-  function setSort(next: Sort) {
-    const sp = new URLSearchParams(params.toString());
-    if (next === "rising") sp.set("sort", "rising");
-    else sp.delete("sort");
-    const qs = sp.toString();
-    router.replace(qs ? `${path}?${qs}` : path, { scroll: false });
-  }
-
   const chips: Chip[] = ["All", "For you", ...(follows.length ? (["Following"] as Chip[]) : []), ...CATEGORIES];
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-4 md:px-8">
       <Onboarding />
-      {showHero && <Hero t={hero} rank={rankOf.get(hero.id) ?? hero.rank} change={changes[hero.slug]} follow={followed[hero.slug]} />}
+      {showHero && <Hero t={hero} change={changes[hero.slug]} follow={followed[hero.slug]} />}
       {breakouts.length > 0 && (
         <div className="mt-4 lg:hidden"><BreakoutRail breakouts={breakouts} horizontal /></div>
       )}
@@ -113,7 +94,6 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
             </button>
           ))}
         </div>
-        <SortToggle sort={sort} onChange={setSort} />
       </div>
       {q && <p className="mt-3 text-sm text-muted">Results for “{q}” · <Link href="/" className="text-blue">clear</Link></p>}
       {hasChanges(diff) && (
@@ -123,12 +103,12 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
 
       <div className="mt-4 flex gap-5">
         <section className="min-w-0 flex-1 lg:max-w-[70%]">
-          {active.length === 0 && (!showHero || sort === "rising") ? (
-            <Empty chip={chip} hasInterests={interests.length > 0} hydrated={hydrated} q={q} sort={sort} />
+          {active.length === 0 && !showHero ? (
+            <Empty chip={chip} hasInterests={interests.length > 0} hydrated={hydrated} q={q} />
           ) : (
-            <ol className="flex flex-col gap-2.5" aria-label={sort === "rising" ? "Rising trends, fastest first" : "Top trends by heat"}>
+            <ol className="flex flex-col gap-2.5" aria-label="Trends, most important first">
               {visible.map((t, i) => (
-                <TrendRow key={t.id} t={t} i={i} rank={rankOf.get(t.id)} sort={sort} change={changes[t.slug]} follow={followed[t.slug]} />
+                <TrendRow key={t.id} t={t} i={i} rank={rankOf.get(t.id)} change={changes[t.slug]} follow={followed[t.slug]} />
               ))}
             </ol>
           )}
@@ -137,14 +117,6 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
               className="mt-3 h-10 w-full rounded-xl border border-line bg-card text-[13px] font-semibold text-grey hover:border-line2 hover:text-ink2">
               {showAll ? "Show fewer" : `Show ${active.length - PAGE} more`}
             </button>
-          )}
-          {fading.length > 0 && (
-            <div className="mt-6">
-              <button onClick={() => setShowFading((v) => !v)} className="sec flex items-center gap-2 hover:text-ink2">
-                {showFading ? "▾" : "▸"} Fading ({fading.length})
-              </button>
-              {showFading && <ol className="mt-3 flex flex-col gap-2.5 opacity-70">{fading.map((t, i) => <TrendRow key={t.id} t={t} i={i} sort={sort} change={changes[t.slug]} follow={followed[t.slug]} />)}</ol>}
-            </div>
           )}
         </section>
         <aside className="hidden w-[30%] min-w-[300px] max-w-[340px] lg:block">
@@ -155,69 +127,54 @@ export function RadarView({ topics, breakouts }: { topics: TopicCard[]; breakout
   );
 }
 
-function Movement({ m }: { m: RankedTopic["movement"] }) {
-  if (m.kind === "new") return <span className="text-[11px] font-bold text-blue">NEW</span>;
-  if (m.kind === "up") return <span className="text-[11px] font-bold text-green">▲ {m.n}</span>;
-  if (m.kind === "down") return <span className="text-[11px] font-bold text-red">▼ {m.n}</span>;
-  return <span className="text-[11px] font-bold text-faint">–</span>;
+function Why({ why, className = "" }: { why: string[]; className?: string }) {
+  if (!why.length) return null;
+  return <p className={`text-[11.5px] text-faint ${className}`}><span className="sr-only">Why it&apos;s here: </span>{why.join(" · ")}</p>;
 }
 
-function Hero({ t, rank, change, follow }: { t: RankedTopic; rank: number; change?: Change[]; follow?: FollowChange }) {
+function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow?: FollowChange }) {
   return (
     <Link href={`/t/${t.slug}`} className="card fade-in relative flex flex-col gap-4 overflow-hidden border-[#2a3760] p-6 md:flex-row md:items-center"
       style={{ background: "linear-gradient(120deg,#131c36,#10172a 60%)" }}>
       <div className="min-w-0 flex-1">
-        <div className="text-[11px] font-bold tracking-[.14em] text-orange">● FASTEST RISING <span className="text-faint">· #{rank} BY HEAT</span></div>
+        <div className="text-[11px] font-bold tracking-[.14em] text-orange">● {t.must_know ? "MUST KNOW" : "TOP STORY"}</div>
         <div className="mt-1.5 flex flex-wrap items-center gap-3 text-2xl font-bold">
           {t.name}{change && <ChangeDot c={change} />}{t.affects && <AffectsYou />}{follow && <FollowChangeBadge c={follow} />}
         </div>
         <p className="mt-1.5 text-sm text-muted">{t.one_liner}</p>
+        <Why why={t.why} className="mt-2 text-[12.5px] text-grey" />
       </div>
-      <div className="hidden md:block"><Spark values={t.window} w={300} h={62} /></div>
-      <div className="flex items-center gap-6">
-        <div className="text-center" data-tour="heat">
-          <div className="font-mono text-[38px] font-bold leading-none" style={{ color: heatColor(t.heat_score) }}>{Math.round(t.heat_score)}</div>
-          <div className="mt-1 text-[11px] tracking-widest text-muted">HEAT</div>
-        </div>
-        <div className="flex flex-col items-start gap-2">
-          <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} /></span>
-          <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
-        </div>
+      <div className="flex flex-col items-start gap-2">
+        <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} /></span>
+        <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
       </div>
     </Link>
   );
 }
 
-function TrendRow({ t, i, rank, sort, change, follow }: {
-  t: RankedTopic; i: number; rank?: number; sort: Sort; change?: Change[]; follow?: FollowChange;
+function TrendRow({ t, i, rank, change, follow }: {
+  t: RankedTopic; i: number; rank?: number; change?: Change[]; follow?: FollowChange;
 }) {
   return (
     <li className="fade-in group relative" style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}>
       <Link href={`/t/${t.slug}`} className="card flex items-center gap-4 px-4 py-3 transition-colors hover:border-line2 hover:bg-[#121b33] md:px-5">
-        {sort === "rising" ? (
-          <div className="w-10 shrink-0" title="Heat gained since the previous update">
-            <div className="font-mono text-lg font-bold text-green">+{Math.round(t.velocity)}</div>
-            <div className="font-mono text-[11px] text-faint">{rank ? `#${rank}` : "–"}</div>
-          </div>
-        ) : (
-          <div className="w-10 shrink-0">
-            <div className="font-mono text-lg font-bold">{rank ? `#${rank}` : "–"}</div>
-            <Movement m={t.movement} />
-          </div>
-        )}
+        <div className="w-10 shrink-0">
+          <div className="font-mono text-lg font-bold">{rank ? `#${rank}` : "–"}</div>
+          {t.isNew && <span className="text-[11px] font-bold text-blue">NEW</span>}
+        </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] font-semibold leading-snug">
             <span className="min-w-0 break-words md:truncate">{t.name}</span>
+            {t.must_know && <span className="rounded-full bg-orange/15 px-2 py-0.5 text-[10.5px] font-bold text-orange">Must know</span>}
             {change && <ChangeDot c={change} />}{t.affects && <AffectsYou />}{follow && <FollowChangeBadge c={follow} />}
           </div>
           <div className="mt-1 line-clamp-2 text-[12.5px] text-muted md:truncate">{t.one_liner}</div>
+          <Why why={t.why} className="mt-1" />
           <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
             <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} small /></span>
             <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
           </div>
         </div>
-        <div className="hidden sm:block"><Spark values={t.window} /></div>
-        <div data-tour="heat"><HeatBar h={t.heat_score} /></div>
         <div className="hidden w-[100px] flex-col items-start gap-1.5 md:flex">
           <span data-tour="verdict" className="inline-flex"><VerdictBadge v={t.legit} small /></span>
           <span data-tour="action" className="inline-flex"><ActionChip a={t.action} /></span>
@@ -234,10 +191,9 @@ function TrendRow({ t, i, rank, sort, change, follow }: {
   );
 }
 
-function Empty({ chip, hasInterests, hydrated, q, sort }: { chip: Chip; hasInterests: boolean; hydrated: boolean; q: string; sort: Sort }) {
+function Empty({ chip, hasInterests, hydrated, q }: { chip: Chip; hasInterests: boolean; hydrated: boolean; q: string }) {
   let msg = "Nothing here yet. The radar fills up as the pipeline finds topics on two or more sources.";
   if (q) msg = `No trends match “${q}”.`;
-  else if (sort === "rising") msg = "Nothing else is gaining heat right now. Switch to Top to see the hottest trends.";
   else if (chip === "For you") msg = hydrated && !hasInterests
     ? "Pick a few interests (⚙ Interests, top right) and matching trends show up here."
     : "No current trends match your interests. Check back after the next update.";
@@ -270,21 +226,6 @@ function SinceStrip({ label, summary, onDismiss }: { label: string; summary: str
       <p className="min-w-0 flex-1 text-ink2"><span className="font-semibold text-white">Since {label}:</span> {summary}</p>
       <button onClick={onDismiss} aria-label="Dismiss changes since your last visit"
         className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-ink">✕</button>
-    </div>
-  );
-}
-
-function SortToggle({ sort, onChange }: { sort: Sort; onChange: (s: Sort) => void }) {
-  const opts: [Sort, string, string][] = [
-    ["top", "Top", "Hottest trends by heat"],
-    ["rising", "Rising", "Trends gaining heat fastest since the last update"],
-  ];
-  return (
-    <div className="flex shrink-0 rounded-lg border border-[#1f2a47] bg-card2 p-[3px] text-xs" role="group" aria-label="Sort trends">
-      {opts.map(([v, label, title]) => (
-        <button key={v} onClick={() => onChange(v)} aria-pressed={sort === v} title={title}
-          className={`h-[26px] rounded-md px-2.5 ${sort === v ? "bg-line2 font-semibold text-white" : "text-muted hover:text-ink2"}`}>{label}</button>
-      ))}
     </div>
   );
 }

@@ -50,7 +50,7 @@ export function FollowButton({ slug, heat, legit }: { slug: string; heat?: numbe
   );
 }
 
-/** "Heat +18" / "Verdict changed" on a followed topic that changed since the user last opened it. */
+/** "More important now" / "Verdict changed" on a followed topic that changed since the user last opened it. */
 export function FollowChangeBadge({ c }: { c: FollowChange }) {
   const text = followBadge(c);
   const verdict = c.verdict ? ` Verdict was ${c.verdict.from.replace("_", " ")}, now ${c.verdict.to.replace("_", " ")}.` : "";

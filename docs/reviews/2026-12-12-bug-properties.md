@@ -8,18 +8,18 @@ Every test was run against the code just before its fix (a worktree at the fix c
 
 | Area | Tests | Fails before the fix | Where |
 |---|---|---|---|
-| Web (citations, Radar, Signal) | 19 | 12 on the bug, 7 only because the helper or field did not exist yet | `apps/web/lib/*.props.test.mjs` |
+| Web (citations, Radar, Signal) | 17 | 10 on the bug, 7 only because the helper or field did not exist yet | `apps/web/lib/*.props.test.mjs` |
 | Pipeline (citations, heat, explainers, LLM, link keys, RSS, HN) | 29 | 29 | `jobs/tests/props/test_props_{citations,pipeline,links_rss}.py` |
 | Signal (voices, X search, HN voices, Signal run, labs, breakouts) | 38 | 38 | `jobs/tests/props/test_props_{voices,signal,breakouts}.py` |
-| **All** | **86** | **79 on the bug, 7 by missing helper** | |
+| **All** | **84** | **77 on the bug, 7 by missing helper** | |
 
-Eight web tests (W1 to W8) cover bugs that were fixed at two layers and also have a pipeline test (P1 to P5): the jobs drop uncited or emptied text, and the web app hides it too. So the 86 tests cover 78 distinct bugs. About 40 fixes could not be written as properties; they are listed at the end with the reason.
+Eight web tests (W1 to W8) cover bugs that were fixed at two layers and also have a pipeline test (P1 to P5): the jobs drop uncited or emptied text, and the web app hides it too. So the 84 tests cover 76 distinct bugs. Two more (W14, W16) had tests until 93df8f5 removed the feature they guarded (heat sections and the range toggle); they stay in the table as retired. About 40 fixes could not be written as properties; they are listed at the end with the reason.
 
 Run them: `python -m pytest -q jobs/tests/props` (about 15 s) and `cd apps/web && npm test`. `HYPOTHESIS_PROFILE=thorough` searches 5,000 examples per test instead of 200.
 
-## New bug found
+## Bug found and gone
 
-`?range=__proto__` (or `constructor`) still breaks Radar ranking: `RadarView.tsx` passes the raw parameter to `rankTopics` without `parseRange`, and `RANGE_MS["__proto__"]` is not nullish, so the range start is NaN. The test `inherited_key_range_falls_back` in `radar.props.test.mjs` is marked `todo` so it reports without failing CI. The fix is to call `parseRange` inside `rankTopics` (which also makes the todo test pass), and in RadarView.
+While writing these, `?range=__proto__` was found to break Radar ranking (NaN range start). 93df8f5 removed the range toggle, so the bug went with it.
 
 ## Web
 | # | Bug (plain words) | Fixed in (commit / PR) | Test | Fails before fix? |
@@ -37,9 +37,9 @@ Run them: `python -m pytest -q jobs/tests/props` (about 15 s) and `cd apps/web &
 | W11 | Radar badge/action could disagree with the Trend page | 9b35f35 (PR 1) | citations.props: radar_and_trend_page_agree | signature-only (same reason) |
 | W12 | A breakout with no sourced claim row kept its verdict on the rail | 9b35f35 (PR 1) | citations.props: claim_verdict_needs_sourced_row | signature-only (same reason) |
 | W13 | Heat-0 topics were ranked on the Radar | 9b35f35 (PR 1) | radar.props: heat_zero_topics_dropped | yes |
-| W14 | Ranks skipped numbers because fading topics were ranked among active ones | 9b35f35 (PR 1) | radar.props: ranks_contiguous_per_section | yes |
+| W14 | Ranks skipped numbers because fading topics were ranked among active ones | 9b35f35 (PR 1) | radar.props: ranks_contiguous_per_section | retired (93df8f5 removed fading sections) |
 | W15 | NEW badge on any topic first seen inside the 7d/30d range, not just the last 24h | 9b35f35 (PR 1) | radar.props: new_badge_only_first_24h | yes |
-| W16 | An unknown ?range= value broke ranking (NaN start) | 9b35f35 (PR 1) | radar.props: unknown_range_falls_back | yes |
+| W16 | An unknown ?range= value broke ranking (NaN start) | 9b35f35 (PR 1) | radar.props: unknown_range_falls_back | retired (93df8f5 removed the range toggle) |
 | W17 | The caught-up streak skipped a date across a DST change | fa675dc (PR 20) | signal.props: streak_survives_dst | yes |
 | W18 | Quote highlighting slid off the quote after case-changing characters (İ) | fa675dc (PR 20) | signal.props: quote_highlight_matches_quote | signature-only (`excerpt` lived in VoiceQuote.tsx; the old copy was checked by hand and does show the bug) |
 | W19 | A whitespace-only quote cut the post to half length with an empty highlight | fa675dc (PR 20) | signal.props: whitespace_quote_no_highlight | signature-only (`excerpt` lived in VoiceQuote.tsx; the old copy was checked by hand and does show the bug) |
@@ -157,4 +157,4 @@ W3, W4, W10, W11, W12, W18 and W19 pass the property now; before the fix they fa
 
 ## Review
 
-A separate reviewer agent re-ran 37 of the 86 tests against their pre-fix code and found no blockers. Fixed from its notes: W3, W18 and W19 relabelled as signature-only (totals updated), the proposed `__proto__` fix moved into `rankTopics` so the todo test can pass, a late-run test now uses `assume` instead of returning early, and a numbering gap. Noted, not changed: a few properties are close to example tables (four spam phrases), and P21 falls back to its own copy of the old inline decode, as stated above.
+A separate reviewer agent re-ran 37 of the 86 tests against their pre-fix code and found no blockers. Fixed from its notes: W3, W18 and W19 relabelled as signature-only (totals updated), a late-run test now uses `assume` instead of returning early, and a numbering gap. Noted, not changed: a few properties are close to example tables (four spam phrases), and P21 falls back to its own copy of the old inline decode, as stated above.
