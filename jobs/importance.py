@@ -90,8 +90,8 @@ _HN_THREAD = re.compile(r"\s*(Ask|Tell|Show|Launch) HN\b")
 # "Tiny lab releases a model that beats GPT-5" is not OpenAI news: who a story is about comes before these.
 _COMPARED = re.compile(r"\b(beats?|beating|outperform\w*|vs\.?|versus|than|rivals?|rivaling|takes on|"
                        r"alternative to|competitor to|compared (to|with)|on par with|matches)\b", re.I)
-_EXPLOITED = re.compile(r"\b(actively exploited|exploited in the wild|in the wild|mass exploitation|"
-                        r"under (active )?(attack|exploitation)|zero-days?|0-days?)\b", re.I)
+_EXPLOITED = re.compile(r"\b(actively exploited|exploited in the wild|(mass|widespread|active) exploitation|"
+                        r"under (active )?exploitation|exploited (zero|0)-days?|(zero|0)-days? (is |are )?(being )?exploited)\b", re.I)
 _BILLION = re.compile(r"[$€£]\s?\d+(\.\d+)?\s?(B|bn|billion|T|trillion)\b", re.I)
 PAPER_KINDS = {"arxiv", "hf_paper"}
 LOW_ENGAGEMENT = {"hn": 50, "reddit": 50}      # a repost below this (points) doesn't count as independent
@@ -327,14 +327,17 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
             value = max(value, min(100.0, OFFICIAL_FLOOR + 0.1 * value))
         elif ann_age <= 48:      # nobody has picked it up yet, but it is the company's own news
             value = max(value, min(100.0, OFFICIAL_SOFT_FLOOR + 0.1 * value))
-    # A major vendor's product under active attack matters to anyone running it, even before HN notices.
-    elif (kind == "security" and about and about[0].tier == 1 and age_h <= 48 and not speculative
-          and _EXPLOITED.search(f"{head}. {titles}")):
-        value = max(value, min(100.0, EXPLOITED_FLOOR + 0.1 * value))
     # A story everyone is talking about (a Cloudflare outage) ranks high whoever it is from.
     elif (kind in ("security", "launch", "policy") and independent >= 2 and recent_disc >= 0.9
           and attention >= 0.85 and (recent_independent >= 3 or owner or about) and age_h <= 72 and not speculative):
         value = max(value, min(100.0, BREADTH_FLOOR + 0.2 * value))
+    # A major vendor's product under active attack matters to anyone running it, even before HN notices.
+    # Applied on its own (not in the chain above) so it never blocks a higher floor, and it only ends,
+    # so it can't make a score jump up as time passes. The topic's own words must say it is exploited.
+    head_about = lead_about or actors.subjects(head)
+    if (kind == "security" and head_about and head_about[0].tier == 1 and age_h <= 48 and not speculative
+            and _EXPLOITED.search(head)):
+        value = max(value, min(100.0, EXPLOITED_FLOOR + 0.1 * value))
     return round(value, 1), parts
 
 
