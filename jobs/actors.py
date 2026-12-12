@@ -47,14 +47,14 @@ ACTORS: tuple[Actor, ...] = (
     Actor("Microsoft", 1, ("blogs.microsoft.com", "news.microsoft.com", "azure.microsoft.com", "devblogs.microsoft.com",
                            "microsoft.ai"),
           ("microsoft", "msftresearch", "azure"), ("microsoft", "azure"),
-          ("Microsoft", "Satya Nadella", "Mustafa Suleyman", "Windows", "GitHub Copilot", "Microsoft Copilot",
+          ("Microsoft", "Satya Nadella", "Mustafa Suleyman", r"re:Windows(?= (\d+|Server|Copilot|Recall|[Uu]pdates?|Defender|Insider|on Arm)\b)", "GitHub Copilot", "Microsoft Copilot",
            r"re:Copilot(\+| (Chat|agent|Studio|Pro|PCs?|Vision)\b)", r"re:Azure(?! ([Ss]ky|[Bb]lue|[Ll]ane|[Cc]oast))")),
     Actor("Apple", 1, ("apple.com/newsroom", "machinelearning.apple.com", "developer.apple.com", "security.apple.com"),
           ("apple",), ("apple",), ("iPhone", "iPad", "Siri", "Tim Cook", "macOS", "iOS", "Vision Pro", "WWDC", r"re:MacBook\w*", r"re:Mac(?= (mini|Pro|Studio)\b)",
-           r"re:Apple(?! ([Pp]ie|[Cc]ider|[Jj]uice|[Tt]rees?|[Ss]auce)\b)")),
+           r"re:(?<!Big )Apple(?! ([Pp]ie|[Cc]ider|[Jj]uice|[Tt]rees?|[Ss]auce)\b)")),
     Actor("Nvidia", 1, ("blogs.nvidia.com", "nvidianews.nvidia.com", "developer.nvidia.com", "research.nvidia.com"),
           ("nvidia", "nvidiaai"), ("nvidia",),
-          ("Nvidia", "NVIDIA", "Jensen Huang", "CUDA", "GeForce", r"re:[HB]\d00\b", r"re:GB\d00", r"re:RTX ?\d+",
+          ("Nvidia", "NVIDIA", "Jensen Huang", "CUDA", "GeForce", r"re:[HAB]\d00s?(?= (GPUs?|chips?|prices?|clusters?|servers?|exports?)\b|s\b)", r"re:GB\d00", r"re:RTX ?\d+",
            r"re:Blackwell(?!'s)", r"re:Vera Rubin(?! Observatory)", r"re:Rubin (GPUs?|CPX|Ultra|platform)")),
     Actor("Amazon", 1, ("aboutamazon.com", "aws.amazon.com", "amazon.science"), ("awscloud", "amazon"), ("aws", "amazon"),
           ("AWS", "Andy Jassy", "Alexa", r"re:Amazon(?! (rainforest|river|basin))")),
@@ -160,7 +160,7 @@ def _alias_rx(alias: str) -> str:
 
 # A name may carry a version ("GPT-4o", "Qwen3", "DeepSeek-R1", "Llama-3.1-8B") but not a word glued on with
 # a hyphen ("meta-learning", "Perplexity-based").
-_ALIAS_RE = [(a, re.compile(r"(?<![\w-])(?:" + "|".join(_alias_rx(x) for x in a.aliases) + r")(?![A-Za-z_]|-[a-z]{3,})"))
+_ALIAS_RE = [(a, re.compile(r"(?<![\w/-])(?:" + "|".join(_alias_rx(x) for x in a.aliases) + r")(?![A-Za-z_]|-[a-z]{3,})"))
              for a in ACTORS if a.aliases]
 
 

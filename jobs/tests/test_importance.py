@@ -415,3 +415,89 @@ def test_naive_datetimes_are_treated_as_utc():
               posted_at=datetime(2026, 12, 12, 6))
     v, _ = importance.compute([it], "x", None, 50, datetime(2026, 12, 12), NOW)
     assert v > 0
+
+
+# --- Round 3 review: regression cases ------------------------------------------------------------
+
+def test_how_to_threads_do_not_hide_a_major_launch():
+    u = "https://blog.google/products/gemini/gemini-4/"
+    v, p = imp([rss(u, "Introducing Gemini 4"), hn("Ask HN: Is Gemini 4 actually better?", None, 1500, 900),
+                reddit("Gemini 4", u, 3000, 800)], "Gemini 4", "Google launches Gemini 4", heat=80)
+    assert p.must_know and p.event_type == "launch"
+    v, p = imp([rss("https://openai.com/index/gpt-7/", "Introducing GPT-7"), hn("GPT-7", "https://openai.com/index/gpt-7/", 1500, 900)],
+               "GPT-7", "OpenAI launches GPT-7; here's how to use it", heat=80)
+    assert p.must_know
+    v, p = imp([hn("OpenAI launches GPT-7: how to get access", "https://www.theverge.com/x", 1500, 900),
+                reddit("GPT-7 is out", "https://9to5mac.com/x", 4000, 1500)],
+               "OpenAI launches GPT-7: how to get access", "Coverage of OpenAI's GPT-7 launch", heat=80)
+    assert p.must_know and p.event_type == "launch"
+    v, p = imp([hn("Lessons from Cloudflare's global outage", "https://blog.dev/cf", 1500, 900),
+                reddit("Cloudflare outage lessons", "https://blog.dev/cf", 3000, 800)],
+               "Lessons from Cloudflare's global outage", "What the Cloudflare outage teaches", heat=80)
+    assert p.event_type == "security"
+
+
+@pytest.mark.parametrize("u,title,name,one_liner", [
+    ("https://openai.com/index/openai-residency-2027/", "OpenAI Residency 2027", "OpenAI Residency", "OpenAI's residency program for 2027"),
+    ("https://www.anthropic.com/news/2026-review", "Anthropic's 2026 in review", "Anthropic 2026 review", "A look back at Anthropic's year"),
+    ("https://blog.google/products/gemini/wendys/", "Gemini at Wendy's", "Gemini at Wendy's", "How a restaurant chain uses Gemini"),
+])
+def test_routine_company_posts_are_not_must_know(u, title, name, one_liner):
+    v, p = imp([hn(title, u, 300, 150), reddit(title, u, 600, 200)], name, one_liner, heat=50)
+    assert not p.must_know and v < 65, v
+
+
+def test_official_floor_needs_a_real_event_and_engagement():
+    for title, name in [("12 new games join the GeForce NOW lineup", "GeForce NOW games"),
+                        ("Google responds to criticism of AI Overviews", "Google responds to criticism")]:
+        u = "https://blogs.nvidia.com/blog/geforce-now-thursday/" if "GeForce" in title else "https://blog.google/x/"
+        v, _ = imp([rss(u, title), hn(title, u, 60, 20)], name, title, heat=5)
+        assert v < 50, (title, v)
+
+
+@pytest.mark.parametrize("title,name", [
+    ("Funny incident with my Roomba", "Roomba incident"),
+    ("r/ChatGPT bans AI art posts", "Subreddit bans AI art"),
+    ("School district investigating ChatGPT use", "School ChatGPT investigation"),
+    ("I released a local LLM note app", "Local LLM note app"),
+])
+def test_mid_size_noise_does_not_get_the_breadth_floor(title, name):
+    v, p = imp([hn(title, "https://blog.dev/x", 300, 150), reddit(title, "https://blog.dev/y", 1500, 400)],
+               name, title, heat=72)
+    assert v < 65 and not p.must_know, (title, v)
+
+
+def test_comparisons_and_teasers_are_not_must_know():
+    v, p = imp([hn("Tiny lab releases model that beats GPT-5", "https://tinylab.ai", 900, 600),
+                reddit("Tiny lab beats GPT-5", "https://tinylab.ai", 3000, 900)],
+               "Tiny lab model beats GPT-5", "A tiny lab releases a model that beats GPT-5", heat=80)
+    assert not p.must_know
+    v, p = imp([hn("Google teases Gemini 5", "https://www.theverge.com/x", 900, 600),
+                reddit("Gemini 5 coming next month", "https://9to5google.com/x", 3000, 900)],
+               "Gemini 5 tease", "Google teases Gemini 5, coming next month", heat=80)
+    assert not p.must_know
+
+
+@pytest.mark.parametrize("headline,kind", [
+    ("Linear probes reveal a truth direction", "news"),
+    ("Researchers investigate scaling laws", "news"),
+    ("Antitrust probe into Nvidia", "policy"),
+    ("Incident.io raises $50M", "funding"),
+    ("PagerDuty incident response for LLM agents", "news"),
+    ("Malicious prompts: a taxonomy", "news"),
+    ("New ransomware uses Claude", "security"),
+    ("Gemini is down to 3 dollars", "news"),
+    ("Elon Musk launches attack on Wikipedia", "news"),
+    ("Apple drops support for Intel Macs", "product_change"),
+])
+def test_event_types_round3(headline, kind):
+    assert importance.event_type(headline, set()) == kind
+
+
+@pytest.mark.parametrize("text,who", [
+    ("Context Windows explained", None), ("Windows 12 ships", "Microsoft"), ("Big Apple tech scene", None),
+    ("A100 prices crash", "Nvidia"), ("r/ChatGPT bans AI art", None),
+])
+def test_subjects_round3(text, who):
+    s = actors.subjects(text)
+    assert (s[0].name if s else None) == who

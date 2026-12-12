@@ -31,6 +31,7 @@ EVENT_WEIGHT = {"launch": 1.0, "security": 0.9, "product_change": 0.85, "policy"
 HALF_LIFE_H = {"drama": 24, "news": 24, "evergreen": 24, "launch": 48, "open_source": 48, "product_change": 48,
                "research": 72, "funding": 72, "policy": 96, "security": 96}
 EVERGREEN_FACTOR = 0.7         # Ask HN, tutorials, essays, listicles: fine reading, not news
+INFERRED_LAUNCH_WEIGHT = 0.7   # a major company's own post with no event word: maybe a launch, maybe routine
 OFFICIAL_FLOOR = 50.0          # a major company's own post that someone else picked up, for 3 days
 BREADTH_FLOOR = 70.0           # a huge security/launch/policy story from a tier-2 or unknown actor (an outage)
 FRESHNESS_FLOOR = 0.25
@@ -40,17 +41,17 @@ BURST_H = 36                   # age counts from the start of the current burst,
 # launch, "Critics push back on OpenAI's X launch" is drama); ties go to the earlier rule in this list.
 _RULES: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("security", r"\b(vulnerabilit\w*|vulnerable|CVE-\d+|exploited|exploits? (in|for|against|targeting|chain)|zero-click|"
-                 r"breach(ed|es)?\b(?![- ]of[- ]contract)|outages?|went down|goes down|is down\b|are down\b|down for (many|users|everyone|hours)|"
-                 r"incidents?\b|post-?mortem|compromised|malicious|service disruption|disrupts? (\w+ ){0,2}(sites|services|access|thousands|millions)|"
+                 r"breach(ed|es)?\b(?![- ]of[- ]contract)|outages?|went down|goes down|(is|are) down\b(?! (to|by|\d))|down for (many|users|everyone|hours)|"
+                 r"security incident|post-?mortem|compromised|shipped with (a )?malicious|malicious (packages?|extensions?|code|npm|PyPI|updates?|commits?)|service disruption|disrupts? (\w+ ){0,2}(sites|services|access|thousands|millions)|"
                  r"was hacked|hacked\b|hackers? (stole|breached|accessed|leaked)|leak(ed|s)? .{0,25}(data|keys|credentials|tokens|passwords)|"
-                 r"malware|zero-day|jailbreak\w*|prompt injection|supply[- ]chain attack|backdoor\w*|ransomware attack)"),
+                 r"malware|zero-day|jailbreak\w*|prompt injection|supply[- ]chain attack|backdoor\w*|ransomware)"),
     ("policy", r"\b(lawsuits?|sues|sued|suing|court rul\w*|judge (rules|orders|blocks)|ruling\b(?! out)|regulat(ion|ors?|es)|antitrust|"
                r"FTC|DOJ|(?-i:SEC)\b|Securities and Exchange|European Commission|EU AI Act|AI Act|Congress\b(?! of)|Senate|"
                r"signs? (a |the )?bill|executive order|(is|was|been|are|were|gets?) banned|banned (from|in|by)|bans\b|"
-               r"fine[sd]\b|fining|probe[sd]?\b|investigat\w+|tariffs?|export (controls?|licen[cs]\w*)|"
+               r"fine[sd]\b|fining|(FTC|EU|DOJ|SEC|CMA|regulators?|Commission|attorneys? general|prosecutors?|government|authorities)\b.{0,30}(probe|investigat\w+)|(probe|investigation) (into|of) (OpenAI|Google|Meta|Anthropic|Apple|Microsoft|Nvidia|Amazon|xAI|Tesla)|tariffs?|export (controls?|licen[cs]\w*)|"
                r"copyright (suit|case|ruling|claims?)|settle[sd]? .{0,30}(lawsuit|suit|case|claims))"),
     ("product_change", r"\b(kills|shuts? down|shutting down|sunsets?|sunsetting|discontinu\w*|deprecat\w*|retir(es|ed|ing)\b|"
-                       r"cuts off|removes access|price (increase|hike)s?|raises (API )?prices|ends free tier|removes free)"),
+                       r"cuts off|removes access|(drops|ends) support|end of life|recall(s|ed|ing)\b(?! \w+ (memory|ability))|price (increase|hike)s?|raises (API )?prices|ends free tier|removes free)"),
     ("drama", r"\b(fired\b(?! up)|fires (CEO|back)|ousted|resigns?|resigned|resignation|steps? down|feud\w*|controvers\w*|"
               r"backlash|accus\w*|alleg\w*|slams?|apologi[sz]\w*|scandal|walk(s|ed)? out|poach\w*|departs?|leaves for|"
               r"(exits?|leaves|joins|quits) (OpenAI|Google|Meta|Anthropic|Apple|Microsoft|xAI|Nvidia|DeepMind|Tesla|Amazon|the company)|"
@@ -59,10 +60,10 @@ _RULES: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
     ("funding", r"(\braise[sd]? [$€£]|\bfunding (round|from)|\bin (new )?funding\b|\bsecures? (\w+ )?funding|\bvaluation\b|"
                 r"\bvalued at\b|\bSeries [A-F]\b|\bseed round\b|\binvests? ([$€£]|in\b)|\bacqui(res|red|sition|ring)\b|\bto acquire\b|"
                 r"\bbuys \w+ for\b|\bmerger\b|\bIPO\b|\bgoes public\b|[$€£]\s?\d+(\.\d+)?\s?(B|bn|billion|M|million) deal)"),
-    ("launch", r"\b(launch(es|ed|ing)\b|releas(es|ed|ing)\b|release\b|introduc(es|ed|ing) (?!to\b)|unveil\w*|announc(es|ed|ing)|"
+    ("launch", r"\b(launch(es|ed|ing)\b(?! (an? |its )?(attack|campaign|bid|lawsuit|tirade|probe|investigation|review|appeal|offensive))|releas(es|ed|ing)\b|release\b|introduc(es|ed|ing) (?!to\b)|unveil\w*|announc(es|ed|ing)|"
                r"now available|generally available|(?-i:GA)\b|ships\b(?! (faster|with|by default))|shipped\b(?! with)|"
                r"rolls? out|rolling out|debuts?|is out\b|is here\b|is live\b|now live\b|now in (beta|preview)|"
-               r"(?<!stock )(?<!shares )(?<!price )drops\b(?! (\d|by|to|below|after|out|support))|keynote|lineup|"
+               r"(?<!stock )(?<!shares )(?<!price )drops\b(?! (\d|by|to|below|after|out|support))|keynote|\w+ \d+ lineup\b|"
                r"open-sources?|open-weights?|now on Hugging Face|available (today|now|in)|"
                r"(new|newest|next-gen\w*)\b.{0,30}\b(model|models|chip|chips|GPU|GPUs|agent|version|API|feature|release)\b|"
                r"tops? (the )?leaderboard|price cuts?|cuts prices)"),
@@ -72,13 +73,19 @@ _RULES: list[tuple[str, re.Pattern]] = [(k, re.compile(p, re.I)) for k, p in [
 ]]
 # Fine to read, not news: forum threads, how-tos, essays and listicles. Checked before the rules above.
 _EVERGREEN = re.compile(r"(^\s*(Ask|Tell|Show|Launch) HN\b|\bhow to\b|\btutorial\b|\bguide to\b|\bvisual guide\b|"
-                        r"\bintroduction to\b|\b\d+ (best|ways|tools|tips|things|lessons|reasons)\b|\btips\b|\bwhy I\b|"
+                        r"\bintroduction to\b|\b\d+ (\w+ )?(best|ways|tools|tips|things|lessons|reasons)\b|\btips\b|\bwhy I\b|"
                         r"\bI (built|made|think|wrote|stopped|switched|quit)\b|\bwhat I learned\b|\blessons (from|learned)\b|"
-                        r"\bmy (experience|journey|take)\b|\b(an )?essay\b|\bopinion\b|\blisticle\b|\bside projects?\b)", re.I | re.M)
+                        r"\bmy (experience|journey|take)\b|\b(an )?essay\b|\bopinion\b|\blisticle\b|\bside projects?\b|\b(year|\d{4}) in review\b|\blook(s|ing)? back\b|\bretrospective\b|\brecap\b)", re.I | re.M)
+_RETROSPECTIVE = re.compile(r"\b((year|\d{4}) in review|look(s|ing)? back|retrospective|recap)\b", re.I)
 # Not yet real: a launch that is only rumoured or planned is never must-know.
 # Hedges in a "why it matters" clause ("which could reshape coding") are not speculation.
 _SPECULATIVE = re.compile(r"\b(rumou?rs?|rumou?red|reportedly|reports? (say|claim)|is said to|leak(ed|s)? (roadmap|plans?)|"
+                          r"teases?|teased|coming (soon|next)|preview of upcoming|hints? at|"
                           r"(will|plans? to|planning to|expected to|set to|to) (launch|release|unveil|announce|ship))\b", re.I)
+_HN_THREAD = re.compile(r"\s*(Ask|Tell|Show|Launch) HN\b")
+# "Tiny lab releases a model that beats GPT-5" is not OpenAI news: who a story is about comes before these.
+_COMPARED = re.compile(r"\b(beats?|beating|outperform\w*|vs\.?|versus|than|rivals?|rivaling|takes on|"
+                       r"alternative to|competitor to|compared (to|with)|on par with|matches)\b", re.I)
 _BILLION = re.compile(r"[$€£]\s?\d+(\.\d+)?\s?(B|bn|billion|T|trillion)\b", re.I)
 PAPER_KINDS = {"arxiv", "hf_paper"}
 LOW_ENGAGEMENT = {"hn": 50, "reddit": 50}      # a repost below this (points) doesn't count as independent
@@ -210,19 +217,30 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
 
     owner, announced = actors.first_party([u for it in items for u in _urls(it)])
     major_announced = bool(owner and owner.tier == 1 and announced)
-    evergreen = bool(_EVERGREEN.search(head) or (ranked and _EVERGREEN.search(ranked[0].title or "")))
-    if evergreen:
-        # A major company's own how-to or tips post is ordinary news, never a launch.
-        kind = "news" if major_announced else "evergreen"
-    else:
-        kind = event_type(head, kinds, first_party=announced)
-        if kind == "news":             # the topic's own words say nothing; let the item titles decide
-            kind = event_type(f"{head}. {titles}", kinds, first_party=announced)
-        # A major company's own announcement that the summary describes without a verb ("Anthropic's
-        # new flagship model") is a launch.
-        if major_announced and kind == "news":
-            kind = "launch"
-    about = actors.subjects(head) or actors.subjects(titles)
+    kind = event_type(head, kinds, first_party=announced)
+    if kind == "news":                 # the topic's own words say nothing; let the item titles decide
+        kind = event_type(f"{head}. {titles}", kinds, first_party=announced)
+    lead = _COMPARED.split(head, maxsplit=1)[0]
+    lead_about = actors.subjects(lead)
+    about = lead_about or actors.subjects(head) or actors.subjects(titles)
+    # Evergreen (Ask HN, how-tos, essays, listicles): the topic's name says so, or most of its top
+    # threads do. Never for real events (security, policy, drama, money) or a major company's launch;
+    # a major company's own tips post is plain news.
+    top = [it.title or "" for it in ranked[:3]]
+    named_evergreen = bool(_EVERGREEN.search(name or ""))
+    mostly_evergreen = bool(top) and (2 * sum(bool(_EVERGREEN.search(t)) for t in top) > len(top)
+                                      or bool(_HN_THREAD.match(top[0])))
+    inferred_launch = False
+    if major_announced:
+        if named_evergreen or _RETROSPECTIVE.search(head):
+            kind = "news"
+        elif kind == "news":
+            # Its own announcement described without a verb ("Anthropic's new flagship model") is a
+            # launch, but only big discussion makes it must-know.
+            kind, inferred_launch = "launch", True
+    elif ((_EVERGREEN.search(head) or mostly_evergreen) and kind in ("news", "launch", "research", "open_source")
+          and not (lead_about and lead_about[0].tier == 1 and kind == "launch")):
+        kind = "evergreen"
     if owner:
         actor = (1.0 if owner.tier == 1 else 0.75) if announced else (0.8 if owner.tier == 1 else 0.6)
     elif about:
@@ -240,7 +258,7 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
         corroboration=min(max(independent - 1, 0), 4) / 4,
         discussion=disc,
         actor=actor,
-        event=event_weight(kind, f"{head}. {titles}"),
+        event=INFERRED_LAUNCH_WEIGHT if inferred_launch else event_weight(kind, f"{head}. {titles}"),
         attention=attention,
         substance=1.0 if (owner or kinds & PRIMARY_KINDS) else 0.0,
         freshness=freshness(kind, age_h),
@@ -257,28 +275,31 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
     noticed = attention >= 0.45 or recent_disc >= 0.4 or recent_independent >= 3
     speculative = bool(_SPECULATIVE.search(head))
     big_event = kind in ("launch", "security")
+    # Someone outside the company actually engaged: a thread with real points or comments.
+    engaged = any(it.kind in ("hn", "reddit") and ((it.score or 0) >= 100 or (it.comments or 0) >= 50) for it in items)
     ann_age = _announcement_age_h(items, owner, now) if major_announced else None
     # Must-know: a major company's own launch or security news, announced in the last 3 days and
     # confirmed by an independent source that people actually engaged with, surfaces right away
     # instead of waiting for discussion to build.
     if (major_announced and big_event and independent >= 2 and noticed and age_h <= 72
-            and ann_age is not None and ann_age <= 72 and not speculative):
+            and ann_age is not None and ann_age <= 72 and not speculative
+            and (not inferred_launch or (recent_disc >= 0.6 and attention >= 0.6))):
         parts.must_know = True
         value = max(value, min(100.0, 80.0 + 0.2 * value))      # keeps must-knows in their own order
     # Same for a major company's launch we only see through coverage (no feed for its newsroom yet, or
     # the link is a partner's page or the company's repo), when the coverage is broad and active.
-    elif (not major_announced and about and about[0].tier == 1 and big_event and independent >= 2
+    elif (not major_announced and lead_about and lead_about[0].tier == 1 and big_event and independent >= 2
           and recent_disc >= 0.5 and attention >= 0.4 and age_h <= 72 and not speculative):
         parts.must_know = True
         value = max(value, min(100.0, 75.0 + 0.2 * value))
     # A major company's own post that someone else picked up stays visible for three days, even after
     # the 24h heat window has moved on (a risk report, a policy paper, a pricing change).
-    elif (major_announced and kind not in ("news", "evergreen") and independent >= 2 and ann_age is not None
-          and ann_age <= 72 and not speculative):
+    elif (major_announced and kind in ("launch", "security", "policy", "research", "product_change") and not inferred_launch
+          and engaged and ann_age is not None and ann_age <= 72 and not speculative):
         value = max(value, min(100.0, OFFICIAL_FLOOR + 0.1 * value))
     # A story everyone is talking about (a Cloudflare outage) ranks high whoever it is from.
-    elif (kind in ("security", "launch", "policy") and independent >= 2 and recent_disc >= 0.8
-          and attention >= 0.7 and age_h <= 72 and not speculative):
+    elif (kind in ("security", "launch", "policy") and independent >= 2 and recent_disc >= 0.9
+          and attention >= 0.85 and (recent_independent >= 3 or owner or about) and age_h <= 72 and not speculative):
         value = max(value, min(100.0, BREADTH_FLOOR + 0.2 * value))
     return round(value, 1), parts
 
