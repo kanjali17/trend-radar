@@ -2,6 +2,9 @@
 import { useState } from "react";
 import { InterestChips } from "./InterestsSheet";
 import { EMPTY, KEYS, useLocal, useStorageAvailable } from "@/lib/local";
+import { useAccount } from "@/lib/account";
+import { useSyncStatus } from "@/lib/sync";
+import { SavedWhere } from "./Account";
 
 const MAX_PICKS = 3;
 type Stage = "pick" | "done";
@@ -9,6 +12,7 @@ type Stage = "pick" | "done";
 /**
  * First-run welcome: pick up to 3 interests.
  * Shown once, only to people with no interests or follows yet, and only when localStorage works.
+ * For a signed-in reader it waits for their account's picks to load, so a new device doesn't ask again.
  * Nothing renders on the server, and nothing covers the page (no backdrop), so crawlers and
  * screenshots see the normal radar.
  */
@@ -17,9 +21,12 @@ export function Onboarding() {
   const [onboarded, setOnboarded] = useLocal<string | null>(KEYS.onboarded, null);
   const [interests] = useLocal<string[]>(KEYS.interests, EMPTY);
   const [follows] = useLocal<string[]>(KEYS.follows, EMPTY);
+  const account = useAccount();
+  const sync = useSyncStatus();
+  const settled = account.status === "signed-out" || (account.status === "signed-in" && (sync === "saved" || sync === "offline"));
   const [stage, setStage] = useState<Stage | null>(null);
   // Decide once, after hydration: picking interests during the welcome must not hide it.
-  if (stage === null && storageOk) {
+  if (stage === null && storageOk && settled) {
     setStage(!onboarded && interests.length === 0 && follows.length === 0 ? "pick" : "done");
   }
 
@@ -50,7 +57,7 @@ function Welcome({ picked, onDone }: { picked: number; onDone: () => void }) {
         <button onClick={onDone} disabled={!picked} className="h-9 rounded-lg bg-blue px-4 text-[13px] font-semibold text-white disabled:opacity-40">
           Done
         </button>
-        <span className="text-xs text-faint" aria-live="polite">{picked}/{MAX_PICKS} picked · saved in this browser only</span>
+        <span className="text-xs text-faint" aria-live="polite">{picked}/{MAX_PICKS} picked · <SavedWhere /></span>
       </div>
     </section>
   );
