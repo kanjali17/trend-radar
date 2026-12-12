@@ -25,7 +25,7 @@ jobs:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       X_API_BEARER_TOKEN: ${{ secrets.X_API_BEARER_TOKEN }}
       MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}
-      SIGNAL_TOPICS: ${{ vars.SIGNAL_TOPICS || '8' }}
+      SIGNAL_TOPICS: ${{ vars.SIGNAL_TOPICS || '6' }}
       SIGNAL_X_POSTS: ${{ vars.SIGNAL_X_POSTS || '25' }}
     steps:
       - uses: actions/checkout@v4

@@ -162,3 +162,27 @@ def test_mentions_ignores_phrase_punctuation():
     assert not _mentions("GPT-6.3", "GPT-6.35 is out")
     assert _mentions("DeepSeek’s V4", "DeepSeek's V4 weights")
     assert not _mentions("", "anything")
+
+
+def test_small_creator_breaking_out_is_kept():
+    # anjali's example: a small account's math post that travels far beyond its audience.
+    small = x_author(handle="smallmath", bio="math student", followers=900, listed=2)
+    text = ("I think I found a counterexample to the conjecture from last week's paper: the bound fails "
+            "for n = 17, worked through the full construction in the thread below.")
+    assert voices.judge(post(text, small), NOW).reject == "low_credibility"          # ordinary day: not enough
+    v = voices.judge(post(text, small, likes=38_000, reposts=4_000, replies=900), NOW)
+    assert v.keep and v.reasons[0].startswith("Breaking out:") and v.credibility == voices.BREAKOUT_WEIGHT
+
+
+def test_breakout_does_not_rescue_bait_spam_or_new_accounts():
+    small = x_author(handle="smallmath", bio="", followers=900, listed=0)
+    assert voices.judge(post("Like + follow for more AI tips. This new model is great and you need to try it today.",
+                             small, likes=50_000), NOW).reject == "bait"
+    fresh = x_author(followers=200, listed=0, bio="", created_at=NOW - timedelta(days=10))
+    assert voices.judge(post(SOLID, fresh, likes=50_000), NOW).reject == "new_account"
+    # Big accounts with ordinary engagement are not "breaking out".
+    assert voices.breakout_reach(post(SOLID, x_author(followers=2_000_000), likes=5_000, replies=500)) is None
+    # Bought likes: no replies or reposts to go with them.
+    assert voices.breakout_reach(post(SOLID, x_author(followers=900), likes=20_000)) is None
+    # No audience at all (0 followers, no lists): not a creator breaking out.
+    assert voices.breakout_reach(post(SOLID, x_author(followers=0, listed=0), likes=20_000, replies=900)) is None
