@@ -3,6 +3,7 @@ import { Shell, NotConfigured } from "@/components/Shell";
 import { RadarView } from "@/components/RadarView";
 import { RadarSkeleton } from "@/components/Skeletons";
 import { getRadar } from "@/lib/data";
+import { SignalBanner } from "@/components/signal/SignalBanner";
 
 async function Radar() {
   const data = await getRadar();
@@ -16,6 +17,7 @@ async function Radar() {
 export default function Page() {
   return (
     <Shell>
+      <Suspense fallback={null}><SignalBanner /></Suspense>
       <Suspense fallback={<RadarSkeleton />}><Radar /></Suspense>
     </Shell>
   );

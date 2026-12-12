@@ -23,9 +23,9 @@ export function MoodBar({ mood, big = false }: { mood: Mood; big?: boolean }) {
         </span>
       </div>
       <div role="img" aria-label={`Mood: ${summary}`}
-        className={`mt-1.5 flex w-full overflow-hidden rounded-full bg-line ${big ? "h-3" : "h-2"}`}>
+        className={`mood-seg mt-1.5 flex w-full overflow-hidden rounded-full bg-line ${big ? "h-3" : "h-2"}`}>
         {SEGMENTS.map((s) => mood[s.key] > 0 && (
-          <span key={s.key} title={`${s.label} ${pct(s.key)}%`} className={`mood-seg h-full ${s.cls}`}
+          <span key={s.key} title={`${s.label} ${pct(s.key)}%`} className={`h-full ${s.cls}`}
             style={{ width: `${mood[s.key] * 100}%` }} />
         ))}
       </div>
