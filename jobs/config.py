@@ -40,5 +40,4 @@ RSS_FEEDS = [
     ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
     ("Google AI", "https://blog.google/technology/ai/rss/"),
     ("Hugging Face", "https://huggingface.co/blog/feed.xml"),
-    ("Simon Willison", "https://simonwillison.net/atom/everything/"),
 ]
