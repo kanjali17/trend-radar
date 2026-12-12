@@ -216,12 +216,20 @@ def test_hn_threads_count_once_per_linked_site():
     """The TRACE Act was on five HN threads about articles from different sites and nowhere else."""
     from jobs.score import source_families
 
-    a = mk("hn", "1", "Notes on the TRACE Act", body="https://blog.example.org/trace-act")
-    b = mk("hn", "2", "U.S. House - Trace Act [pdf]", body="https://www.congress.gov/bill/119/hr/9999.pdf")
-    dup = mk("hn", "3", "TRACE Act notes", body="https://blog.example.org/trace-act?ref=x")
-    ask = mk("hn", "4", "Ask HN: TRACE Act?", body="What do you think?")
-    ask2 = mk("hn", "5", "Ask HN: open weights", body=None)
+    def hn(i, title, body, points=120):
+        it = mk("hn", i, title, body=body)
+        it.score = points
+        return it
+
+    a = hn("1", "Notes on the TRACE Act", "https://blog.example.org/trace-act")
+    b = hn("2", "U.S. House - Trace Act [pdf]", "https://www.congress.gov/bill/119/hr/9999.pdf")
+    dup = hn("3", "TRACE Act notes", "https://blog.example.org/trace-act?ref=x")
+    ask = hn("4", "Ask HN: TRACE Act?", "What do you think?")
+    ask2 = hn("5", "Ask HN: open weights", None)
+    repost = hn("6", "Trace Act", "https://news.example.com/trace", points=3)
     assert source_families([a, b]) == 2
     assert source_families([a, dup]) == 1                  # the same site resubmitted is one source
     assert source_families([ask, ask2]) == 1               # text posts share one family
     assert source_families([a, ask]) == 2
+    assert source_families([a, repost]) == 1               # a repost nobody engaged with adds nothing
+    assert source_families([repost]) == 1                  # but still counts as HN on its own
