@@ -235,7 +235,9 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
     """Importance 0-100 for one visible topic, with the parts that explain it."""
     kinds = {it.kind for it in items}
     independent = _independent_families(items)
-    ranked = sorted(items, key=_engagement, reverse=True)
+    # Social posts (creators on X, Bluesky) carry far more likes than a launch thread, and their
+    # chatty titles ("I think", "I made") read as evergreen: they never set the event type.
+    ranked = sorted((it for it in items if it.source not in ("x", "bsky")), key=_engagement, reverse=True)
     titles = " ".join((it.title or "") for it in ranked[:20])
     head = f"{name or ''}. {one_liner or ''}"
 

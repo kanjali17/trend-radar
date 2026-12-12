@@ -100,7 +100,8 @@ def measure(conn, client: httpx.Client, topic_id: int, name: str, now: datetime,
     week = now - timedelta(days=7)
     with conn.cursor() as cur:
         cur.execute("select count(*) from topic_items ti join items i on i.id = ti.item_id "
-                    "where ti.topic_id = %s and coalesce(i.posted_at, i.fetched_at) >= %s", (topic_id, week))
+                    "where ti.topic_id = %s and coalesce(i.posted_at, i.fetched_at) >= %s "
+                    "and i.source not in ('x', 'bsky')", (topic_id, week))   # free sources only (spec)
         s.recent_items = cur.fetchone()[0]
         cur.execute("select i.url, i.stars from topic_items ti join items i on i.id = ti.item_id "
                     "where ti.topic_id = %s and i.source = 'github' order by i.stars desc nulls last limit 1",

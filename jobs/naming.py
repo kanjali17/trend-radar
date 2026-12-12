@@ -79,7 +79,7 @@ def name_topic(items: list[Item], norm: dict[tuple[str, str], float]) -> tuple[s
 
 
 def categorize(items: list[Item], name: str, one_liner: str | None) -> str:
-    text = " ".join([name, one_liner or ""] + [it.title or "" for it in items])
+    text = " ".join([name, one_liner or ""] + [it.title or "" for it in items if it.source not in ("x", "bsky")])
     kinds = {it.kind for it in items}
     if _DRAMA.search(text):
         return "Drama"

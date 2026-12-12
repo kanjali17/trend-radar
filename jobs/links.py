@@ -122,6 +122,11 @@ def first_external_link(item: Item) -> str | None:
     return None
 
 
+POST_SOURCES = ("x", "bsky")
+_SELF_PROMO = re.compile(r"/(subscribe|newsletter|join|signup|sign-up|podcast)\b|substack\.com|beehiiv\.com|youtube\.com|youtu\.be", re.I)
+_POST_HOSTS = {"", "t.co", "x.com", "twitter.com", "mobile.twitter.com", "bsky.app", "pic.x.com"}
+
+
 def _outbound_urls(item: Item) -> list[str]:
     """The pages an item is about.
 
@@ -131,6 +136,10 @@ def _outbound_urls(item: Item) -> list[str]:
     if item.source in ("rss", "news"):
         other = first_external_link(item)
         return [item.url] + ([other] if other else [])
+    if item.source in POST_SOURCES:
+        # A post's expanded links follow its text; t.co shorteners and links back to the network say nothing.
+        urls = (u.rstrip(".,;:") for u in re.findall(r"https?://[^\s\"'<>)\]]+", item.body or ""))
+        return [u for u in dict.fromkeys(urls) if host(u) not in _POST_HOSTS]
     if item.source in ("hn", "reddit") and item.body:
         first = item.body.split("\n", 1)[0].strip()
         return [first] if first.startswith("http") else []
@@ -163,4 +172,10 @@ def keys_for(item: Item) -> set[str]:
     for owner, name in _HF.findall(text):
         if owner.lower() not in _HF_RESERVED:
             keys.add(f"hf:{owner.lower()}/{_clean_repo(name)}")
+    if item.source in POST_SOURCES:
+        # A social post that links several things (a roundup) would bridge unrelated topics, and a
+        # creator's own subscribe link recurs on every post. Posts join by one link or by meaning.
+        keys = {k for k in keys if not _SELF_PROMO.search(k)}
+        if len(keys) != 1:
+            return set()
     return keys
