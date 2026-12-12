@@ -4,6 +4,7 @@ import type { RankedTopic } from "./radar";
 /** The most a personal match can multiply a story's importance (docs/importance.md, personalization). */
 export const MAX_BOOST = 1.5;
 
+// Same as scoreOf in radar.ts, repeated because the unit tests load this file without a bundler.
 const importanceOf = (t: Pick<RankedTopic, "importance" | "heat_score">) =>
   t.importance > 0 ? t.importance : t.heat_score / 10;
 
