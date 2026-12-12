@@ -2,7 +2,10 @@
 
 The rules Trend Radar relies on without saying so, how each one was checked, and what was found.
 "Proved" means a solver or model checker covered every case within the stated model. "Checked" means
-a property test ran hundreds or thousands of generated cases against the real code. Each check lives
+a property test ran hundreds or thousands of generated cases against the real code. Where a formula is
+proved in Z3, a refinement test checks that `jobs/score.py` computes exactly that formula. Flipping the
+gravity sign, changing the family bonus, dropping the author median, negating followers or changing the
+6h scaling each fail a test (mutation-checked). Each check lives
 in the repo, so CI keeps it true.
 
 How to rerun: `python -m pytest -q jobs/tests` (Hypothesis and Z3 checks), `cd apps/web && npm test`
@@ -27,14 +30,14 @@ How to rerun: `python -m pytest -q jobs/tests` (Hypothesis and Z3 checks), `cd a
 | K3 | An item whose key an existing topic already has joins an existing topic | Hypothesis, 400 scenes | Holds |
 | S1 | Normalized engagement is in (0, 1] and never lower for more engagement within a source | Hypothesis | Holds |
 | S2 | Heat is in [0, 100], 0 for no activity, order-preserving, and the top active topic gets 100 | Hypothesis | Holds |
-| S3 | heat_raw >= 0; it rises with 24h engagement and source families, falls with baseline and age | **Z3 proof** over all reals (decay is any positive non-decreasing function) | Proved |
-| S4 | Status is rising iff velocity > 5, fading iff < -5, else peaking; exactly one | **Z3 proof** + Hypothesis | Proved |
-| S5 | Breakout ratio: denominator >= floor > 0, ratio >= 0, up with engagement, down with audience or usual median, at most engagement / floor | **Z3 proof** + Hypothesis on the code | Proved |
-| S6 | The first-6h estimate is <= the total, continuous at 6h, and grows with the total | **Z3 proof** + Hypothesis | Proved |
+| S3 | heat_raw >= 0; it rises with 24h engagement and source families, falls with baseline and age | **Z3 proof** over all reals (decay is any positive non-decreasing function), a refinement test that the code is that formula (all six source kinds incl. HF), and Hypothesis on the code for age and a new family | Proved |
+| S4 | The status shown always matches the rounded velocity shown (rising > 5, fading < -5, else peaking) | Hypothesis on the code | Holds |
+| S5 | Breakout ratio: denominator >= floor > 0, ratio >= 0, up with engagement, down with audience or usual median, at most engagement / floor | **Z3 proof** + refinement + Hypothesis monotonicity on the code | Proved |
+| S6 | The first-6h estimate is <= the total, grows with the total, and has no jump at 6h | **Z3 proof** (bound, monotone) + refinement + Hypothesis continuity check on the code | Proved |
 | I1 | Importance is in [0, 100]; a must-know is >= 75 | Hypothesis, 500 topics | Holds |
 | I2 | More heat never lowers importance | Hypothesis, 500 topics | Holds |
 | B1 | `can_spend` never approves a call that would start past the cap | Hypothesis | Holds |
-| X1 | The paid X breakout search runs at most once per listed hour per UTC day, across retries and duplicate dispatches | Hypothesis, 500 schedules over 3 days | Holds. A search that returns 0 posts doesn't advance the clock, so it can repeat, but it reads 0 posts and costs $0 |
+| X1 | The paid X breakout search runs at most once per listed hour per UTC day, across duplicate dispatches, and does run in every slot that has a run | Hypothesis, 500 schedules over 3 days (safety and liveness) | Holds, with two exceptions. A search that returns 0 posts doesn't advance the clock, so it can repeat, but it reads 0 posts and costs $0. A run killed between the X response and `upsert_items` (a few lines later) is billed but stores nothing, so the next run in that slot pays again; its spend is in the ledger (B2), so the cap still holds |
 | D1 | At most one breakout per post | `unique index breakouts_item_id_key` (migration 0006) + the insert path catches the conflict | Enforced by the database |
 | D2 | At most 10 new breakouts per UTC day | Code reading: `len(today) + created >= PER_DAY` before each insert, and runs are serialized by the `breakouts` concurrency group (`cancel-in-progress: false`) | Holds while runs are serialized |
 | J1 | Re-running the trends job creates no duplicate items, topics or memberships | Postgres test `test_rerun_creates_no_duplicates`; upserts on `(source, external_id)`, `on conflict do nothing`, one transaction per apply | Holds |

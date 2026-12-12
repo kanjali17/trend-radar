@@ -1,7 +1,10 @@
-"""Scoring invariants (docs/invariants.md, S1-S7).
+"""Scoring invariants (docs/invariants.md, S1-S6).
 
-Z3 proves the formulas from jobs/score.py over all reals; Hypothesis then checks the real code against
-the same statements, so a change to score.py that breaks a proved property fails here."""
+Z3 proves properties of the formulas over all reals. The refinement tests below then check that the
+real jobs/score.py computes exactly those formulas (same gravity, bonus, penalty, denominator and 6h
+scaling), and Hypothesis checks the monotonicity claims on the real code too. So a change to score.py
+either keeps the proved formula or fails here."""
+import math
 from datetime import datetime, timedelta, timezone
 
 import z3
@@ -45,14 +48,14 @@ def test_z3_breakout_ratio_bounded_and_monotone():
 
 
 def test_z3_first_6h_estimate():
-    """S6: the 6h estimate is never above the total, is continuous at 6h and grows with the total."""
+    """S6: the 6h estimate is never above the total and grows with the total (continuity at 6h is
+    checked on the code below)."""
     t, t2, age = z3.Reals("t t2 age")
     est = lambda t, a: z3.If(a <= 6, t, t * 6 / a)
     base = [t >= 0, t2 >= t, age >= 0.25]
     prove(est(t, age) <= t, *base)
     prove(est(t, age) >= 0, *base)
     prove(est(t2, age) >= est(t, age), *base)
-    prove(est(t, z3.RealVal(6)) == t, *base)
 
 
 def test_z3_heat_raw_signs_and_monotonicity():
@@ -74,14 +77,6 @@ def test_z3_heat_raw_signs_and_monotonicity():
     prove(heat(e, prev, n, a2) <= heat(e, prev, n, a), *base)
 
 
-def test_z3_status_matches_velocity():
-    """S4: rising iff velocity > 5, fading iff < -5, else peaking; exactly one holds."""
-    v = z3.Real("v")
-    rising, fading = v > score.STATUS_BAND, v < -score.STATUS_BAND
-    peaking = z3.And(z3.Not(rising), z3.Not(fading))
-    prove(z3.PbEq([(rising, 1), (fading, 1), (peaking, 1)], 1))
-
-
 # ---------------------------------------------------------------- the code, against the same claims
 
 def it(kind, n, hours_ago=1, **kw):
@@ -95,16 +90,24 @@ def it(kind, n, hours_ago=1, **kw):
 
 
 eng = st.integers(0, 5000)
-items_st = st.lists(st.tuples(st.sampled_from(["hn", "reddit", "github", "arxiv"]), eng,
-                              st.floats(0, 200)), min_size=1, max_size=12)
+KINDS = ["hn", "reddit", "github", "arxiv", "hf_model", "hf_paper"]
+items_st = st.lists(st.tuples(st.sampled_from(KINDS), eng, st.floats(0, 200)), min_size=1, max_size=12)
 
 
 def build(spec):
     out = []
     for n, (kind, v, h) in enumerate(spec):
-        kw = {"stars": v} if kind == "github" else {} if kind == "arxiv" else {"score": v}
-        out.append(it(kind, n, hours_ago=h, **kw))
+        kw = {"github": {"stars": v}, "arxiv": {}, "hf_paper": {"likes": v}}.get(kind, {"score": v})
+        item = it(kind, n, hours_ago=h, **kw)
+        item.fetched_at = NOW - timedelta(hours=h / 2)       # sticky kinds (github, hf_model) use this
+        out.append(item)
     return out
+
+
+def model_heat(e24, baseline, families, paper_only, age):
+    """The exact formula the Z3 proof is about."""
+    pen = score.PAPER_ONLY_PENALTY if paper_only else 1.0
+    return (e24 / baseline) * (1 + 0.25 * (families - 1)) * pen / (age + 2) ** 0.3
 
 
 @settings(max_examples=300, deadline=None)
@@ -129,6 +132,42 @@ def test_topic_heat_nonnegative_and_finite(spec):
     assert h.heat_raw >= 0 and h.heat_raw < float("inf") and h.baseline_7d >= score.BASELINE_FLOOR
 
 
+@settings(max_examples=300, deadline=None)
+@given(items_st)
+def test_refinement_topic_heat_is_the_proved_formula(spec):
+    """The code computes the formula Z3 reasons about: same bonus, penalty, gravity and baseline floor."""
+    items = build(spec)
+    norm = score.normalized_engagement(items)
+    h = score.topic_heat(items, norm, NOW)
+    paper_only = {score.source_family(i) for i in items} == {"papers"}
+    assert h.baseline_7d == max(h.baseline_7d, score.BASELINE_FLOOR)
+    assert math.isclose(h.heat_raw, model_heat(h.engagement_24h, h.baseline_7d, h.families, paper_only, h.age_hours),
+                        rel_tol=1e-9, abs_tol=1e-12)
+    assert score.GRAVITY == 0.3
+
+
+@settings(max_examples=300, deadline=None)
+@given(items_st, st.floats(0, 23), st.floats(0.1, 30))
+def test_heat_on_the_code_falls_with_age_and_rises_with_a_new_family(spec, h0, dt):
+    """S3 on the real code: the same recent items, seen later, never score higher; another source
+    family joining with fresh activity never lowers heat."""
+    items = [i for i in build(spec) if i.kind not in score.STICKY_KINDS]
+    if not items:
+        return
+    for i in items:                                     # all inside the last 24h at both times
+        i.posted_at = NOW - timedelta(hours=h0 * (int(i.external_id[-1:] or 0) % 3 + 1) / 3)
+    norm = score.normalized_engagement(items)
+    a = score.topic_heat(items, norm, NOW).heat_raw
+    later = score.topic_heat(items, norm, NOW + timedelta(minutes=dt)).heat_raw
+    assert later <= a + 1e-12
+    extra = Item(source="rss", external_id="new-family", url="https://e.com/x", title="t", posted_at=NOW)
+    if any(i.source == "rss" for i in items):
+        return
+    norm2 = dict(norm)
+    norm2[extra.key] = score.NO_SIGNAL_WEIGHT
+    assert score.topic_heat(items + [extra], norm2, NOW).heat_raw >= a - 1e-12
+
+
 @given(st.dictionaries(st.integers(0, 30), st.floats(-5, 1e6, allow_nan=False), min_size=1))
 def test_percentile_scores_bounded_and_monotone(raw):
     """S2: heat is in [0, 100], 0 for non-positive raw, and order-preserving."""
@@ -147,16 +186,32 @@ def test_percentile_scores_bounded_and_monotone(raw):
 
 @given(st.floats(0, 100), st.one_of(st.none(), st.floats(0, 100)))
 def test_velocity_and_status_agree(heat, prev):
+    """S4: the status always matches the (rounded) velocity that is shown next to it."""
     v, status = score.velocity_and_status(heat, prev)
     assert status == ("rising" if v > 5 else "fading" if v < -5 else "peaking")
 
 
 @given(eng, st.one_of(st.none(), st.integers(0, 10**8)), st.one_of(st.none(), st.floats(0, 1e5)),
-       st.floats(0, 72))
-def test_breakout_ratio_code_matches_proof(total, followers, median, age_h):
+       st.floats(0, 72), st.integers(0, 10**6), st.floats(0, 1e4))
+def test_breakout_ratio_code_matches_proof(total, followers, median, age_h, more_f, more_m):
+    """S5 and S6 on the real code: it computes the proved formulas, and the monotonicity holds."""
     item = Item(source="x", external_id="1", url="u", likes=total, posted_at=NOW - timedelta(hours=age_h))
     e6 = score.engagement_first_6h(item, NOW)
+    age = max(age_h, 0.25)
+    assert math.isclose(e6, total if age <= 6 else total * 6 / age, rel_tol=1e-9)        # refinement, S6
     assert 0 <= e6 <= total
     r = score.breakout_ratio(e6, followers, median)
+    assert math.isclose(r, e6 / max((followers or 0) * 0.01, median or 0.0, score.BREAKOUT_FLOOR), rel_tol=1e-9)
     assert 0 <= r <= e6 / score.BREAKOUT_FLOOR + 1e-9
     assert score.breakout_ratio(e6 + 1, followers, median) >= r
+    assert score.breakout_ratio(e6, (followers or 0) + more_f, median) <= r + 1e-12
+    assert score.breakout_ratio(e6, followers, (median or 0) + more_m) <= r + 1e-12
+
+
+@given(eng, st.floats(5.0, 6.0), st.floats(6.0, 7.0))
+def test_first_6h_estimate_is_continuous_at_six_hours(total, a, b):
+    """S6: no jump at the 6h boundary: estimates just before and after 6h differ by at most the slope."""
+    def est(h):
+        return score.engagement_first_6h(
+            Item(source="x", external_id="1", url="u", likes=total, posted_at=NOW - timedelta(hours=h)), NOW)
+    assert abs(est(a) - est(b)) <= total * (b - a) / 6 + 1e-6
