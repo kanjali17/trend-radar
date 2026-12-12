@@ -27,7 +27,7 @@ from .store import PostgresStore
 from .voices import Author, Post
 
 log = logging.getLogger("run_signal")
-TOP_N = int(os.environ.get("SIGNAL_TOPICS", "8"))
+TOP_N = int(os.environ.get("SIGNAL_TOPICS", "6"))
 X_PER_TOPIC = int(os.environ.get("SIGNAL_X_POSTS", "25"))
 HN_THREADS = 2
 _STOP = {"the", "and", "for", "with", "new", "launch", "launches", "released", "release", "model", "models",

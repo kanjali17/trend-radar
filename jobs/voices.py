@@ -197,6 +197,21 @@ def credibility(a: Author, now: datetime) -> tuple[float, str | None, list[str]]
     return s, tier, reasons
 
 
+BREAKOUT_MIN_LIKES = 1000
+BREAKOUT_MIN_RATIO = 10
+
+
+def breakout_reach(p: Post) -> int | None:
+    """How many times the author's usual reach this post got, if it is breaking out; else None.
+    Usual reach is ~1% of followers (the same baseline as score.breakout_ratio), floored at 20."""
+    if p.author.source != "x":
+        return None
+    engagement = (p.likes or 0) + 2 * (p.reposts or 0)
+    usual = max(20.0, 0.01 * (p.author.followers or 0))
+    ratio = engagement / usual
+    return int(ratio) if (p.likes or 0) >= BREAKOUT_MIN_LIKES and ratio >= BREAKOUT_MIN_RATIO else None
+
+
 def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = None) -> VoiceVerdict:
     """Keep or drop one post. Order matters: content noise is rejected before account checks,
     so the receipt counts bait as bait even when it comes from a large account."""
@@ -223,6 +238,12 @@ def judge(p: Post, now: datetime | None = None, topic_terms: list[str] | None = 
     if sourced:
         cred = min(1.0, cred + 0.3)
         reasons = ["Links a primary source"] + reasons
+    reach = breakout_reach(p)
+    if cred < KEEP_SCORE and reach:
+        # Small creators count when a post travels far beyond their usual audience (a math result from a
+        # 900-follower account with 40k likes). Content checks above and below still apply.
+        cred = KEEP_SCORE
+        reasons = [f"Breaking out: {reach}x their usual reach"] + reasons
     if cred < KEEP_SCORE:
         return VoiceVerdict(False, "low_credibility", credibility=cred)
 

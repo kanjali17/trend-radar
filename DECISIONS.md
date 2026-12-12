@@ -71,3 +71,9 @@ GPT-6.3 Astra had 1.3K points on HN and never reached the Radar. A closed-model 
 - **What:** the daily Signal job makes one X search, `from:` a fixed list of official accounts (jobs/labs.py), at most 40 posts a day. These are primary sources, so they skip the voice filter, and only near-empty posts are dropped. Worst case is about $0.36 a day, run before the per-topic searches so the run cap never squeezes it out.
 - **Personalisation:** readers pick companies (and interests) in the browser (localStorage), as the spec's no-accounts rule for v1 requires. The X key is the app's server credential and is not tied to anyone's timeline, so every visitor sees the same filtered data, sorted and filtered by their own picks.
 - **Not chosen:** accounts for syncing picks across devices. Out of scope for v1, and they can be added later without changing the data.
+
+## 2026-12-12: Small creators who break out count; X breakouts once a day
+- **Why:** anjali pointed out that small accounts sometimes post things that travel far (a math result from a little-known account) and must not be filtered out.
+- **Signal filter:** a post whose engagement is at least 10x the author's usual reach (about 1% of followers, floored at 20) and has at least 1,000 likes passes the credibility bar. Content checks (spam, bait, hype, too short, off-topic) and the new-account rule still apply.
+- **Breakouts:** the X search runs once a day (14:00 UTC by default, X_BREAKOUT_HOURS) rather than never. The query now covers all of tech and allows text-only posts.
+- **Budget:** Signal topics go from 8 to 6 to pay for it. Estimate per month: Signal about $25, labs about $6, breakouts about $11, roughly $42 in total under the $50 X cap.
