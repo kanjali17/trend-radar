@@ -39,10 +39,12 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 .skeleton { background: linear-gradient(90deg, #10172a 0, #18213b 40%, #10172a 80%); background-size: 800px 100%; animation: shimmer 1.4s infinite linear; border-radius: 12px; }
 @keyframes slide-in { from { transform: translateX(40px); opacity: 0; } to { transform: none; opacity: 1; } }
 .slide-in { animation: slide-in .25s ease-out both; }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.mood-seg { transform-origin: left; animation: grow-x .6s ease-out both; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 @media (prefers-reduced-motion: reduce) {
-  .fade-in, .spark-line, .slide-in, .flash, .sheet-up { animation: none; stroke-dashoffset: 0; }
+  .fade-in, .spark-line, .slide-in, .flash, .sheet-up, .mood-seg { animation: none; stroke-dashoffset: 0; }
 }
 
 /* Keyboard focus: visible ring on everything interactive (mouse clicks stay clean). */

@@ -1,0 +1,93 @@
+import { cacheLife, cacheTag } from "next/cache";
+import { db } from "./supabase";
+import { getRadar } from "./data";
+import { bestPair, type Mood, type MoodRow, type SignalPost, type SignalRun } from "./signal";
+import type { TopicCard } from "./types";
+
+export interface SignalCard {
+  topic: TopicCard;
+  mood: Mood;
+  /** Mood on the most recent earlier day with data, for the shift chip. */
+  prev: Mood | null;
+  /** Daily mood scores, oldest first, for the small trend line. */
+  history: { day: string; mood: Mood }[];
+  kept: number;
+  seen: number;
+  receipt: Record<string, number>;
+  pos: SignalPost | null;
+  neg: SignalPost | null;
+  posts: SignalPost[];
+}
+
+export interface SignalData {
+  configured: boolean;
+  error?: boolean;
+  cards: SignalCard[];
+  run: SignalRun | null;
+}
+
+const POST_COLS =
+  "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
+
+function daysAgo(n: number) {
+  return new Date(Date.now() - n * 86400_000).toISOString().slice(0, 10);
+}
+
+/** Trends with a mood, in heat order, each with its best post per side and the run's receipt. */
+export async function getSignal(): Promise<SignalData> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("radar");
+  const supa = db();
+  if (!supa) return { configured: false, cards: [], run: null };
+  try {
+    const radar = await getRadar();
+    if (radar.error) throw new Error("radar unavailable");
+    const byId = new Map(radar.topics.map((t) => [t.id, t]));
+    const ids = [...byId.keys()].slice(0, 60);
+    if (!ids.length) return { configured: true, cards: [], run: null };
+    const [moods, posts, runs] = await Promise.all([
+      supa.from("topic_mood").select("topic_id,day,positive,mixed,skeptical,neutral,kept,seen,receipt")
+        .in("topic_id", ids).gte("day", daysAgo(8)).order("day"),
+      supa.from("signal_posts").select(POST_COLS).in("topic_id", ids).gte("captured_at", daysAgo(3))
+        .order("credibility", { ascending: false }).limit(1000),
+      supa.from("signal_runs").select("ran_at,seen,kept,receipt,sources").order("ran_at", { ascending: false }).limit(1),
+    ]);
+    for (const r of [moods, posts, runs]) if (r.error) throw new Error(r.error.message);
+    const moodBy = new Map<number, MoodRow[]>();
+    for (const m of (moods.data ?? []) as MoodRow[]) {
+      if (!m.kept) continue;
+      (moodBy.get(m.topic_id) ?? moodBy.set(m.topic_id, []).get(m.topic_id)!).push(m);
+    }
+    const postsBy = new Map<number, SignalPost[]>();
+    for (const p of (posts.data ?? []) as SignalPost[]) {
+      (postsBy.get(p.topic_id) ?? postsBy.set(p.topic_id, []).get(p.topic_id)!).push(p);
+    }
+    const cards: SignalCard[] = [];
+    for (const id of ids) {
+      const rows = moodBy.get(id);
+      const topic = byId.get(id);
+      if (!rows?.length || !topic) continue;
+      const cur = rows[rows.length - 1];
+      const tp = postsBy.get(id) ?? [];
+      const { pos, neg } = bestPair(tp);
+      cards.push({
+        topic,
+        mood: cur,
+        prev: rows.length > 1 ? rows[rows.length - 2] : null,
+        history: rows.map((r) => ({ day: r.day, mood: r })),
+        kept: cur.kept,
+        seen: cur.seen,
+        receipt: cur.receipt ?? {},
+        pos, neg,
+        posts: tp,
+      });
+    }
+    const run = ((runs.data ?? []) as SignalRun[])[0] ?? null;
+    return { configured: true, cards, run };
+  } catch (err) {
+    console.error("getSignal failed", err);
+    cacheLife("seconds");
+    return { configured: true, error: true, cards: [], run: null };
+  }
+}
