@@ -1,4 +1,12 @@
 "use client";
+import {
+  PersonalBrief,
+  Save,
+  recallKey,
+  stackKey,
+  savedKey,
+} from "./PersonalBrief";
+import { personalize } from "@/lib/personal";
 import { StudyDeck } from "./StudyDeck";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -28,7 +36,13 @@ import { CATEGORIES, type BreakoutCard, type TopicCard } from "@/lib/types";
 
 const PAGE = 10;
 
-type Chip = "All" | "For you" | "Following" | (typeof CATEGORIES)[number];
+type Chip =
+  | "All"
+  | "For you"
+  | "Following"
+  | "Saved"
+  | "Changes"
+  | (typeof CATEGORIES)[number];
 
 export function RadarView({
   topics,
@@ -45,39 +59,74 @@ export function RadarView({
   const [showAll, setShowAll] = useState(false);
   const [interests, , hydrated] = useLocal<string[]>(KEYS.interests, EMPTY);
   const [follows] = useLocal<string[]>(KEYS.follows, EMPTY);
+  const [companies] = useLocal<string[]>(KEYS.companies, EMPTY);
+  const [stack] = useLocal<string[]>(stackKey, EMPTY);
+  const [recall] = useLocal<string[]>(recallKey, EMPTY);
+  const [saved] = useLocal<string[]>(savedKey, EMPTY);
   const [visit, setVisit] = useLocal<VisitState | null>(KEYS.visit, null);
   const [seen, setSeen] = useSeen();
   const clientNow = useNow();
-  const now = clientNow ?? (topics[0] ? new Date(topics[0].updated_at).getTime() : 0);
+  const now =
+    clientNow ?? (topics[0] ? new Date(topics[0].updated_at).getTime() : 0);
 
-  const ranked = useMemo(() => rankTopics(topics, interests, now), [topics, interests, now]);
-  const filtered = ranked.filter((t) => {
+  const ranked = useMemo(
+    () => rankTopics(topics, interests, now),
+    [topics, interests, now],
+  );
+  // What the radar looks like now, for "Since your last visit" and follow badges.
+  const entries: RadarEntry[] = useMemo(
+    () =>
+      ranked.map((t) => ({
+        slug: t.slug,
+        heat_score: t.importance,
+        legit: t.legit,
+        rank: t.rank,
+      })),
+    [ranked],
+  );
+  // Client-only (clientNow is null on the server), so the strip never causes a hydration mismatch.
+  const diff = useMemo(() => {
+    const base =
+      clientNow != null && entries.length
+        ? baselineFor(visit, clientNow)
+        : null;
+    return base ? diffSince(base, entries) : null;
+  }, [visit, entries, clientNow]);
+  const changes = hasChanges(diff) ? diff.changes : NO_CHANGES;
+  const followed = useMemo(
+    () => followChanges(follows, seen, entries),
+    [follows, seen, entries],
+  );
+  const followedChanged = Object.keys(followed).length;
+
+  const personal = personalize(
+    ranked,
+    [...interests, ...companies, ...stack],
+    recall,
+    follows,
+    saved,
+    Object.keys(changes),
+  );
+  const reasons = new Map(personal.map((x) => [x.t.slug, x.reason]));
+  const filtered = (
+    chip === "For you" ? personal.map((x) => x.t) : ranked
+  ).filter((t) => {
     if (!matchesQuery(t, q)) return false;
     if (chip === "All") return true;
-    if (chip === "For you") return t.affects;
+    if (chip === "For you") return true;
+    if (chip === "Saved") return saved.includes(t.slug);
+    if (chip === "Changes") return !!changes[t.slug];
     if (chip === "Following") return follows.includes(t.slug);
     return t.category === chip;
   });
   // The top story leads; the list doesn't repeat it.
   const hero = ranked[0];
-  const lessons = ranked.filter((t) => t.lesson).slice(0, 3);
+  const lessons = [...new Set([...personal.map((x) => x.t), ...ranked])]
+    .filter((t) => t.lesson)
+    .slice(0, 3);
   const showHero = !!hero && !q && chip === "All";
   const active = filtered.filter((t) => !(showHero && t.id === hero.id));
   const visible = showAll ? active : active.slice(0, PAGE);
-
-  // What the radar looks like now, for "Since your last visit" and follow badges.
-  const entries: RadarEntry[] = useMemo(
-    () => ranked.map((t) => ({ slug: t.slug, heat_score: t.importance, legit: t.legit, rank: t.rank })),
-    [ranked],
-  );
-  // Client-only (clientNow is null on the server), so the strip never causes a hydration mismatch.
-  const diff = useMemo(() => {
-    const base = clientNow != null && entries.length ? baselineFor(visit, clientNow) : null;
-    return base ? diffSince(base, entries) : null;
-  }, [visit, entries, clientNow]);
-  const changes = hasChanges(diff) ? diff.changes : NO_CHANGES;
-  const followed = useMemo(() => followChanges(follows, seen, entries), [follows, seen, entries]);
-  const followedChanged = Object.keys(followed).length;
 
   // Record this view once per mount. nextVisit keeps the same baseline that `diff` used above.
   const recorded = useRef(false);
@@ -92,18 +141,76 @@ export function RadarView({
     setSeen((prev) => seedSeen(follows, prev, entries, Date.now()) ?? prev);
   }, [hydrated, follows, entries, setSeen]);
 
-  const chips: Chip[] = ["All", "For you", "Following", ...CATEGORIES];
+  const chips: Chip[] = [
+    "All",
+    "For you",
+    "Following",
+    "Saved",
+    "Changes",
+    ...CATEGORIES,
+  ];
 
   return (
     <div className="edition pb-16">
       {chip === "For you" && (
         <div className="mt-4">
           <Onboarding />
+          <PersonalBrief />
         </div>
       )}
-      {showHero && <Hero t={hero} change={changes[hero.slug]} follow={followed[hero.slug]} />}
+      {showHero && (
+        <Hero
+          t={hero}
+          change={changes[hero.slug]}
+          follow={followed[hero.slug]}
+        />
+      )}
+      {showHero && personal.some((x) => x.t.id !== hero.id) && (
+        <section className="personal" aria-label="Your morning brief">
+          <div className="flex justify-between items-center">
+            <b>Your morning brief</b>
+            <button
+              onClick={() => {
+                setChip("For you");
+                setShowAll(false);
+                window.scrollTo(0, 0);
+              }}
+            >
+              Tune picks →
+            </button>
+          </div>
+          <div className="brief-grid">
+            {personal
+              .filter((x) => x.t.id !== hero.id)
+              .slice(0, 3)
+              .map(({ t, reason }) => (
+                <Link prefetch={false} key={t.id} href={`/t/${t.slug}`}>
+                  <small>
+                    {changes[t.slug] ? "Updated · " : ""}
+                    {reason}
+                  </small>
+                  {t.name}
+                </Link>
+              ))}
+          </div>
+        </section>
+      )}
       <div className="index-bar">
-        <h2 className="index-title">{q ? "Search results" : showHero ? "Elsewhere today" : "Trend index"}</h2>
+        <h2 className="index-title">
+          {q
+            ? "Search results"
+            : showHero
+              ? "Elsewhere today"
+              : chip === "All"
+                ? "Trend index"
+                : chip === "Saved"
+                  ? "Reading list"
+                  : chip === "For you"
+                    ? "Your edition"
+                    : chip === "Changes"
+                      ? "Since last visit"
+                      : "Trend index"}
+        </h2>
         {showHero && lessons.length > 0 && <a href="#study">Morning study ↓</a>}
       </div>
       <div className="mt-4 flex items-center gap-3">
@@ -148,18 +255,49 @@ export function RadarView({
         <SinceStrip
           label={sinceLabel(diff.since, clientNow ?? diff.since)}
           summary={diffSummary(diff)}
-          onDismiss={() => setVisit((prev) => (prev ? { ...prev, baseline: null } : prev))}
+          onDismiss={() =>
+            setVisit((prev) => (prev ? { ...prev, baseline: null } : prev))
+          }
         />
       )}
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="min-w-0">
           {active.length === 0 && !showHero ? (
-            <Empty chip={chip} hasInterests={interests.length > 0} hydrated={hydrated} q={q} />
+            <Empty
+              chip={chip}
+              hasInterests={
+                !!(
+                  interests.length +
+                  companies.length +
+                  stack.length +
+                  recall.length +
+                  follows.length +
+                  saved.length
+                )
+              }
+              hydrated={hydrated}
+              q={q}
+            />
           ) : (
-            <ol className="flex flex-col gap-2.5" aria-label="Trends, most important first">
+            <ol
+              className="flex flex-col gap-2.5"
+              aria-label="Trends, most important first"
+            >
               {visible.map((t) => (
-                <TrendRow key={t.id} t={t} change={changes[t.slug]} follow={followed[t.slug]} />
+                <TrendRow
+                  reason={
+                    chip === "For you"
+                      ? reasons.get(t.slug)
+                      : chip === "Changes"
+                        ? changeText(changes[t.slug])
+                        : undefined
+                  }
+                  key={t.id}
+                  t={t}
+                  change={changes[t.slug]}
+                  follow={followed[t.slug]}
+                />
               ))}
             </ol>
           )}
@@ -182,30 +320,54 @@ export function RadarView({
   );
 }
 
-function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow?: FollowChange }) {
+function Hero({
+  t,
+  change,
+  follow,
+}: {
+  t: RankedTopic;
+  change?: Change[];
+  follow?: FollowChange;
+}) {
   return (
     <article className="front">
       <div className="lead-copy">
         <div className="sec">
-          01 &nbsp; / &nbsp; {t.must_know ? "Must know" : "Top story"} &nbsp; · &nbsp;{" "}
-          {t.category ?? "Technology"}
+          01 &nbsp; / &nbsp; {t.must_know ? "Must know" : "Top story"} &nbsp; ·
+          &nbsp; {t.category ?? "Technology"}
         </div>
         <h1>
           <Link href={`/t/${t.slug}`}>{t.name}</Link>
         </h1>
         {t.lead && <p>{t.lead.text}</p>}
-        {t.audience && <div className="audience"><b>For </b>{t.audience.text}</div>}
+        {t.audience && (
+          <div className="audience">
+            <b>For </b>
+            {t.audience.text}
+          </div>
+        )}
         <div className="byline" aria-label="Story sources">
           {t.references.map((s) => (
-            <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.kind === "primary" ? hostOf(s.url) :
-                s.kind === "origin" ? "Origin" :
-                s.kind === "discussion" ? "Discussion" : "Comment"} ↗
+            <a
+              key={s.id}
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {s.kind === "primary"
+                ? hostOf(s.url)
+                : s.kind === "origin"
+                  ? "Origin"
+                  : s.kind === "discussion"
+                    ? "Discussion"
+                    : "Comment"}{" "}
+              ↗
             </a>
           ))}
         </div>
         <div className="judgement">
-          <span>Evidence</span><VerdictBadge v={t.legit} />
+          <span>Evidence</span>
+          <VerdictBadge v={t.legit} />
           {change && <ChangeDot c={change} />}
           {t.affects && <AffectsYou />}
           {follow && <FollowChangeBadge c={follow} />}
@@ -215,6 +377,7 @@ function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow
             {t.action === "try" ? "See how to try it" : "Read the story"} →
           </Link>
           <FollowButton slug={t.slug} />
+          <Save slug={t.slug} />
         </div>
       </div>
       <div className="print" aria-hidden />
@@ -222,12 +385,25 @@ function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow
   );
 }
 
-function TrendRow({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow?: FollowChange }) {
+function TrendRow({
+  t,
+  change,
+  follow,
+  reason,
+}: {
+  reason?: string;
+  t: RankedTopic;
+  change?: Change[];
+  follow?: FollowChange;
+}) {
   return (
     <li className="entry">
       <span className="number">{String(t.rank).padStart(2, "0")}</span>
       <div className="min-w-0">
         <Link href={`/t/${t.slug}`}>
+          {reason && (
+            <div className="text-blue text-xs font-semibold mb-1">{reason}</div>
+          )}
           <h3>{t.name}</h3>
           <div className="flex flex-wrap items-center gap-2">
             {t.must_know && <strong className="text-orange">Must know</strong>}
@@ -241,7 +417,11 @@ function TrendRow({ t, change, follow }: { t: RankedTopic; change?: Change[]; fo
             {follow && <FollowChangeBadge c={follow} />}
           </div>
         </Link>
-        {t.lead && <p className="row-summary">{t.lead.text} <Link href={`/t/${t.slug}#sources`}>Sources ↗</Link></p>}
+        {t.lead && (
+          <p className="row-summary">
+            {t.lead.text} <Link href={`/t/${t.slug}#sources`}>Sources ↗</Link>
+          </p>
+        )}
         {t.why.length > 0 && (
           <details>
             <summary>Why it ranks here</summary>
@@ -249,7 +429,10 @@ function TrendRow({ t, change, follow }: { t: RankedTopic; change?: Change[]; fo
           </details>
         )}
       </div>
-      <FollowButton slug={t.slug} />
+      <div className="flex flex-col items-end">
+        <FollowButton slug={t.slug} />
+        <Save slug={t.slug} />
+      </div>
     </li>
   );
 }
@@ -265,16 +448,24 @@ function Empty({
   hydrated: boolean;
   q: string;
 }) {
-  let msg = "Nothing here yet. The radar fills up as the pipeline finds topics on two or more sources.";
+  let msg =
+    "Nothing here yet. The radar fills up as the pipeline finds topics on two or more sources.";
   if (q) msg = `No trends match “${q}”.`;
   else if (chip === "For you")
     msg =
       hydrated && !hasInterests
         ? "Pick a few interests (Interests) and matching trends show up here."
         : "No current trends match your interests. Check back after the next update.";
-  else if (chip === "Following") msg = "You aren't following any trends that are on the radar right now.";
-  else if (chip !== "All") msg = `No ${chip.toLowerCase()} trends on the radar right now.`;
-  return <div className="card px-6 py-12 text-center text-sm text-muted">{msg}</div>;
+  else if (chip === "Saved")
+    msg = "Save a story to read it here while it’s on the radar.";
+  else if (chip === "Changes") msg = "No changes since your last visit.";
+  else if (chip === "Following")
+    msg = "You aren't following any trends that are on the radar right now.";
+  else if (chip !== "All")
+    msg = `No ${chip.toLowerCase()} trends on the radar right now.`;
+  return (
+    <div className="card px-6 py-12 text-center text-sm text-muted">{msg}</div>
+  );
 }
 
 const NO_CHANGES: Record<string, Change[]> = {};

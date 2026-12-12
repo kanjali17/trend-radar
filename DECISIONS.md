@@ -132,3 +132,9 @@ Show one complete sentence from the first cited summary block, retain all its re
 A fresh reviewer saw only the revised phone capture and answered:
 
 > Trend Radar is a morning briefing for catching up on AI and technology news and following topics you care about. The lead story is GPT-6.3 Astra, which the page describes as OpenAI’s new flagship model for complex professional work.
+
+## 2026-12-12 · Keep the front page common and the shortlist private
+
+Keep the editorial lead and visit baseline in public rank order. Build up to three additional morning picks in the browser, with a visible reason for each. Save means read later while a story is in the feed. Follow retains its existing change tracking.
+
+Recall is optional. Use a local CLI helper to suggest labels from repeated browser matches. Each import requires explicit selection. The web client never needs a Recall token or database access. See the [personal briefing review](docs/reviews/2026-12-12-personal.md).
