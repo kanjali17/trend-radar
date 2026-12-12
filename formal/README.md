@@ -19,7 +19,10 @@ java -cp /tmp/tla2tools.jar tlc2.TLC -deadlock -config Budget_new.cfg Budget.tla
 - `Budget_old_bound.cfg`: the design before the ledger. TLC finds a 15-step trace where job 2 starts
   while job 1 is mid-run, both see $0 spent, and together they bill 18 against a limit of 10.
 - `Budget_old.cfg`: also checks `LedgerHonest`. A run killed by its timeout never writes its spend,
-  so job_runs under-reports and the next run spends it again. Repeated timeouts make the overspend unbounded.
-- `Budget_new.cfg`: costs are written per call and every check re-reads job_runs. TLC explores all
-  1.26M states (2 jobs, 4 runs each, crashes anywhere, calls costing more than their estimate) and
-  finds no violation of `truespend <= Limit + jobs * MaxCost` or of `LedgerHonest`.
+  so job_runs under-reports by the whole run and the next run spends it again. Repeated timeouts make
+  the overspend unbounded.
+- `Budget_new.cfg`: costs are written per call and every check re-reads job_runs. The provider bills
+  before `record()` runs, and a run can be killed in between. TLC explores all 11.4M states (2 jobs,
+  3 runs each, crashes anywhere, calls costing more than their estimate) and finds no violation of
+  `truespend <= Limit + (jobs + killed) * MaxCost` or of `LedgerHonest`: the overspend is at most one
+  call per running job plus the single in-flight call of each killed run, instead of its whole spend.

@@ -4,8 +4,9 @@ month-to-date spend passes MONTHLY_BUDGET_USD, and log every call's cost.
 With a ledger, every call's cost is written to job_runs as soon as it is recorded and every
 check re-reads month-to-date spend. Without one, a run that was killed (Actions timeout) never
 wrote its spend, and two jobs running at once each saw only the spend from before they started:
-formal/Budget.tla shows both let spend grow past the cap without bound. With the ledger the
-overspend is at most one call per job running at the same time (checked in TLC).
+formal/Budget.tla shows both let spend grow past the cap without bound. With the ledger, TLC finds
+spend passes the cap by at most one call per job running at the same time, plus one call per run
+killed between the provider billing it and record() (a cost no code can see).
 """
 from __future__ import annotations
 
@@ -70,15 +71,23 @@ class Budget:
     calls: list[tuple[str, float]] = field(default_factory=list)
     ledger: Ledger | None = None
     unwritten: float = 0.0                # recorded spend the ledger failed to store
+    _last_read: tuple[float, float] | None = None   # (month total from the db, self.spent at that read)
 
     def _month_total(self) -> float:
         """Month-to-date spend including this run's. Fresh from the database when there is a ledger."""
         if self.ledger is not None:
             try:
-                return self.ledger.month_to_date() + self.unwritten
+                total = self.ledger.month_to_date() + self.unwritten
+                self._last_read = (total, self.spent)
+                return total
             except Exception:
-                log.exception("could not read month-to-date spend; using the last known value")
-                return self.month_to_date + self.spent
+                # The last successful read plus what this run spent since. Other jobs' newer spend is
+                # unknown here, so this can be low by what they spent since that read.
+                log.exception("could not read month-to-date spend; using the last successful read")
+                if self._last_read is None:
+                    return self.month_to_date + self.spent
+                total, spent_then = self._last_read
+                return total + (self.spent - spent_then)
         return self.month_to_date + self.spent
 
     def can_spend(self, estimate: float = 0.0) -> bool:

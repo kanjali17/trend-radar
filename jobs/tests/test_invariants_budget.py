@@ -92,3 +92,14 @@ def test_no_call_starts_past_the_cap(mtd, limit, estimate):
     bud = Budget(mtd, limit)
     if bud.can_spend(estimate):
         assert mtd + estimate <= limit
+
+
+def test_db_read_failure_uses_last_successful_read_not_the_start_snapshot():
+    """Review counterexample: the fallback was the start-of-run snapshot, so other jobs' spend vanished."""
+    db = SharedDB()
+    db.costs[9] = 0.0
+    bud = Budget(0.0, 1.0, ledger=FakeLedger(db, 1))
+    db.costs[9] = 0.95                      # another job spends after this run started
+    assert not bud.can_spend(0.5)           # a successful read sees it
+    bud.ledger.month_to_date = lambda: (_ for _ in ()).throw(RuntimeError("db down"))
+    assert not bud.can_spend(0.5)           # still blocked from the last successful read

@@ -88,5 +88,5 @@ The owner asked that big-company tech news is never missed, Anthropic included. 
 autocommit connection, and `can_spend` re-reads month-to-date spend before every paid call.
 **Why:** a TLA+ model (formal/Budget.tla) showed the cap could be passed without bound: jobs in different
 concurrency groups each read spend once at start, and a run killed by its Actions timeout never wrote its spend.
-With the ledger, TLC finds no state where spend passes the cap by more than one call per running job.
+With the ledger, TLC finds no state where spend passes the cap by more than one call per running job, plus one call per run killed after the provider billed it but before `record()` ran (in the old design a killed run lost its whole spend).
 **Trade-off:** one extra database connection per job, and a small query before each paid call.
