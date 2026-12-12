@@ -56,6 +56,7 @@ class Store(Protocol):
     def apply(self, changes: ChangeSet) -> None: ...
     def start_job(self, job: str, now: datetime) -> int: ...
     def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None) -> None: ...
+    def rank_importance(self, now: datetime) -> dict: ...
 
 
 def _vec(value) -> np.ndarray | None:
@@ -142,6 +143,26 @@ class MemoryStore:
     def finish_job(self, run_id: int, ok: bool, items_fetched: int, error: str | None,
                    cost_usd: float = 0.0) -> None:
         self.job_runs[run_id - 1].update(ok=ok, items_fetched=items_fetched, error=error, cost_usd=cost_usd)
+
+    def rank_importance(self, now: datetime) -> dict:
+        """Same as rank.run, over memory (no Signal voices here)."""
+        from . import rank
+        since = now - timedelta(days=rank.LOOKBACK_DAYS)
+        members: dict[int, list[Item]] = {}
+        for tid, iid in self.topic_items:
+            members.setdefault(tid, []).append(self.items[iid])
+        topics = [{"id": t.id, "name": t.name, "one_liner": t.one_liner, "first_seen": t.first_seen, "heat": t.heat_score}
+                  for t in self.topics.values()
+                  if t.visible and not t.hidden and any(
+                      it.source not in ("github", "hf") and (it.posted_at or it.fetched_at or now) >= since
+                      for it in members.get(t.id, []))]
+        rows = rank.score(topics, members, {}, now)
+        scored = {r["id"]: r for r in rows}
+        for t in self.topics.values():
+            r = scored.get(t.id)
+            t.importance = r["importance"] if r else 0.0
+            t.must_know = bool(r and r["parts"].must_know)
+        return {"ranked": len(rows), "must_know": sum(r["parts"].must_know for r in rows)}
 
     def month_to_date_cost(self, since: datetime) -> float:
         return sum(r.get("cost_usd", 0.0) for r in self.job_runs if r["started_at"] >= since)
@@ -249,6 +270,10 @@ class PostgresStore:
                      t.source_count, t.centroid, now, t.interest_tags, t.id))
                 cur.execute("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
                             "on conflict do nothing", (t.id, now, t.heat_score))
+
+    def rank_importance(self, now: datetime) -> dict:
+        from . import rank
+        return rank.run(self.conn, now)
 
     def start_job(self, job: str, now: datetime) -> int:
         with self.conn.cursor() as cur:

@@ -71,11 +71,17 @@ def run_once(store: Store, settings: Settings, embedder, now: datetime | None = 
             store.save_embeddings(changes.embeddings)
         store.apply(changes)
         naming, cost = name_topics(store, llm, now)
+        try:
+            ranked = store.rank_importance(now)
+        except Exception:
+            log.exception("importance ranking failed; keeping the previous scores")
+            ranked = {"error": True}
         failed = [k for k, v in status.items() if v.startswith("FAILED")]
         store.finish_job(run_id, True, fetched, "; ".join(f"{k}: {status[k]}" for k in failed) or None,
                          cost_usd=cost)
         return {"status": status, "new_topics": len(changes.new_topics),
-                "updated_topics": len(changes.topic_updates), "fetched": fetched, "naming": naming}
+                "updated_topics": len(changes.topic_updates), "fetched": fetched, "naming": naming,
+                "importance": ranked}
     except Exception:
         store.finish_job(run_id, False, fetched, traceback.format_exc()[-2000:])
         raise

@@ -64,6 +64,9 @@ class Topic:
     llm_named: bool = False
     naming_tries: int = 0
     hidden: bool = False
+    # Importance (jobs/rank.py): what the Radar ranks by.
+    importance: float = 0.0
+    must_know: bool = False
 
     @property
     def visible(self) -> bool:
