@@ -44,7 +44,7 @@ export function AccountButton() {
     }
   }, [userId, account.status]);
 
-  // Close the sheet once sign-in completes in this tab (email code), and greet after a redirect.
+  // Close the sheet once sign-in completes in this tab (after an email link), and greet after a redirect.
   useEffect(() => {
     if (account.status !== "signed-in") return;
     let greeted = false;

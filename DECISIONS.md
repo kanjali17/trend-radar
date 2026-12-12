@@ -169,3 +169,9 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 
 **Question:** should Recall (the ReCall screen-history project) shape the feed, given every sentence must cite a source?
 **Answer:** yes, in its current form. Recall never adds content: the local helper turns history into allowlisted labels such as `python`, the reader accepts them by hand, and the labels only pick and order stories from the Radar, which already passed the two-source rule and the citation checks. A signed-in reader's accepted labels sync to their account; Recall history never leaves their Mac. If Recall ever suggested stories or wrote text of its own, it would need the same citation rule, and we would drop it instead.
+
+## 2026-12-12: Email sign-in links use the implicit flow
+
+**Choice:** the browser auth client uses Supabase's implicit flow instead of PKCE, and the sign-in sheet no longer offers a 6-digit code.
+**Why:** with PKCE an emailed link only works in the browser that asked for it. Opened from a phone's mail app or another browser, it landed with `?code=` and silently did nothing (reproduced on a local Supabase). With the implicit flow the session comes back in the URL fragment, which no server sees; `lib/account.ts` reads it and replaces the history entry (the client's own URL detection added a new entry and left the tokens one Back press away, found in review); the same link now works on any device. The code box is gone because Supabase's default template, the only one this project can use without a custom SMTP sender, has no code in it. An expired or reused link now says so in plain words.
+**Also:** the project's Site URL was still `http://localhost:3000`, so every email link pointed at localhost. It is now the live site, with the live, preview and local URLs allowed as redirects.
