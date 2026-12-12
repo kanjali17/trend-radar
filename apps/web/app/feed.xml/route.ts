@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     title: category ? `Trend Radar · ${category}` : "Trend Radar · Daily brief",
     link: `${origin}/brief`,
     selfLink: `${origin}/feed.xml${category ? `?category=${category}` : ""}`,
-    description: "What's heating up in AI, with every claim linked to its source.",
+    description: "What matters in AI and tech today, with every claim linked to its source.",
     items: buildFeedItems(trends, origin),
     buildDate: new Date(brief.generatedAt),
   });

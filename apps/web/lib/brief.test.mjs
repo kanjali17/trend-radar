@@ -7,7 +7,7 @@ import {
 
 const CATS = ["Models", "Tools", "Research", "Companies", "Drama"];
 const trend = (slug, category, over = {}) => ({
-  slug, name: slug.toUpperCase(), one_liner: "One liner.", category, heat: 50, updated_at: "2026-12-10T08:00:00Z",
+  slug, name: slug.toUpperCase(), one_liner: "One liner.", category, why: [], updated_at: "2026-12-10T08:00:00Z",
   verdict: "too_early", action: null, sentences: [{ text: "First sentence.", cites: [{ n: 1, url: "https://a.example/x" }] }], ...over,
 });
 

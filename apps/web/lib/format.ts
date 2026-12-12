@@ -22,10 +22,6 @@ export function fmtDate(iso: string | null | undefined): string {
   return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
-export function heatColor(h: number): string {
-  return h > 90 ? "#ff8a3d" : h > 80 ? "#ff9f5a" : h > 70 ? "#d9a0ff" : "#7fb0ff";
-}
-
 export function hostOf(url: string): string {
   try {
     return new URL(url).hostname.replace(/^www\./, "");

@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getRadar, getTopic } from "./data";
 import { presentExplainer, numberSources } from "./citations";
 import { briefSentences, type BriefTrend } from "./brief";
+import { whyOf } from "./radar";
 
 /** How many top topics we look at; the brief and the feed show the ones with a sourced summary. */
 const CANDIDATES = 20;
@@ -15,7 +16,7 @@ export interface BriefData {
 }
 
 /**
- * Hottest topics that have at least one cited summary sentence, in heat order. Reuses getRadar and
+ * Most important topics that have at least one cited summary sentence, in Radar order. Reuses getRadar and
  * getTopic, so the verdict, action and citations follow the same rule as the Radar and Trend page.
  */
 export async function getBrief(): Promise<BriefData> {
@@ -41,7 +42,7 @@ export async function getBrief(): Promise<BriefData> {
         name: d.topic.name,
         one_liner: d.topic.one_liner,
         category: d.topic.category,
-        heat: d.topic.heat_score,
+        why: whyOf(d.topic),
         updated_at: d.topic.updated_at,
         verdict: p.verdict,
         action: p.action,

@@ -149,10 +149,10 @@ export function followChanges(follows: string[], seen: SeenMap, topics: RadarEnt
   return out;
 }
 
-/** Short badge text: "Heat +18", "Verdict changed", or both. */
+/** Short badge text: "More important now", "Quieter now", "Verdict changed", or a mix. */
 export function followBadge(c: FollowChange): string {
   const parts: string[] = [];
-  if (Math.abs(c.heatDelta) > FOLLOW_HEAT_DELTA) parts.push(`Heat ${c.heatDelta > 0 ? "+" : "−"}${Math.abs(c.heatDelta)}`);
+  if (Math.abs(c.heatDelta) > FOLLOW_HEAT_DELTA) parts.push(c.heatDelta > 0 ? "More important now" : "Quieter now");
   if (c.verdict) parts.push("Verdict changed");
   return parts.join(" · ");
 }
