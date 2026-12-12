@@ -62,7 +62,7 @@ NEWS_FEEDS = [
     ("The Verge", "https://www.theverge.com/rss/index.xml"),
     ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
     ("Techmeme", "https://www.techmeme.com/feed.xml"),
-    ("Lobsters", "https://lobste.rs/hottest.rss"),
+    ("Lobsters", "https://lobste.rs/rss"),
 ]
 # Companies with no feed: read new pages from their sitemap. (site name, sitemap URL, news path prefix)
 SITEMAP_FEEDS = [
