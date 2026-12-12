@@ -125,6 +125,7 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
                      "context": {"text": "Small lab.", "source_ids": [1, 2]}})
     monkeypatch.setenv("SUPABASE_DB_URL", DSN)
     monkeypatch.setenv("X_API_BEARER_TOKEN", "test")
+    monkeypatch.setenv("X_BREAKOUTS", "1")
     monkeypatch.setattr(run_breakouts, "fetch_x", lambda bearer, now: (parse_x(payload), 0.015))
     monkeypatch.setattr(run_breakouts, "pick_llm", lambda: FakeXAI(cc))
     monkeypatch.setattr(run_breakouts, "fetch_hn_breakouts", lambda client, now: ([], {}))

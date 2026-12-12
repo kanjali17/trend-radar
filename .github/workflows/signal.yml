@@ -1,0 +1,47 @@
+name: signal
+
+# Daily. Reads what people say about the top trends, keeps credible voices, labels stance, stores
+# each trend's mood and a receipt of what the filter dropped (docs/signal-plan.md).
+# Free: HN comments and the Gemini key. Paid: X recent search, only if X_API_BEARER_TOKEN is set,
+# capped by MONTHLY_BUDGET_USD and SIGNAL_RUN_CAP_USD.
+on:
+  schedule:
+    - cron: "35 11 * * *"   # after the 09:15 trends run, before the US morning
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: signal
+  cancel-in-progress: false
+
+jobs:
+  signal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      X_API_BEARER_TOKEN: ${{ secrets.X_API_BEARER_TOKEN }}
+      MONTHLY_BUDGET_USD: ${{ vars.MONTHLY_BUDGET_USD || '85' }}
+      SIGNAL_TOPICS: ${{ vars.SIGNAL_TOPICS || '8' }}
+      SIGNAL_X_POSTS: ${{ vars.SIGNAL_X_POSTS || '25' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: jobs/requirements.txt
+      - run: pip install -r jobs/requirements.txt
+      - name: Migrate and run
+        run: |
+          set -o pipefail
+          python scripts/migrate.py 2>&1 | tee run.log
+          python -m jobs.run_signal 2>&1 | tee -a run.log
+      - name: Result as an annotation
+        if: always()
+        run: |
+          echo "::notice title=signal result::$(grep -E '^\{' run.log | tail -n 1 | cut -c1-900)"
+          grep -E 'WARNING|ERROR' run.log | tail -n 5 | cut -c1-300 | while read -r l; do echo "::warning::$l"; done || true

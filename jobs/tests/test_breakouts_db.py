@@ -25,7 +25,7 @@ def test_post_seen_before_utc_midnight_updates_instead_of_reinserting(store, mon
     class Counting(FakeXAI):
         def respond(self, prompt, **kw):
             calls.append(1); return super().respond(prompt, **kw)
-    monkeypatch.setenv("SUPABASE_DB_URL", DSN); monkeypatch.setenv("X_API_BEARER_TOKEN", "t")
+    monkeypatch.setenv("SUPABASE_DB_URL", DSN); monkeypatch.setenv("X_API_BEARER_TOKEN", "t"); monkeypatch.setenv("X_BREAKOUTS", "1")
     monkeypatch.setattr(run_breakouts, "fetch_x", lambda b, n: (parse_x(payload), 0.015))
     monkeypatch.setattr(run_breakouts, "pick_llm", lambda: Counting(cc))
     monkeypatch.setattr(run_breakouts, "fetch_hn_breakouts", lambda c, n: ([], {}))
