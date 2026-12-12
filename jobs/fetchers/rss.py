@@ -21,7 +21,7 @@ log = logging.getLogger(__name__)
 ATOM = "{http://www.w3.org/2005/Atom}"
 DC = "{http://purl.org/dc/elements/1.1/}"
 MAX_AGE = timedelta(hours=72)
-_HREF = re.compile(r'href="(https?://[^"]+)"')
+_HREF = re.compile(r'href=["\']?(https?://[^"\'\s>]+)', re.I)
 # Labs write "GPT‑6.3" with a non-breaking hyphen; HN titles use a plain one.
 _HYPHENS = str.maketrans({"‐": "-", "‑": "-", "­": ""})
 

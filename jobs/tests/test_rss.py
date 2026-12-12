@@ -178,3 +178,13 @@ def test_press_is_its_own_source_and_never_evidence(monkeypatch):
     rows = {r.url: r for r in build_sources([post, press])}
     assert rows[press.url].kind == "discussion" and rows[press.url].site == "TechCrunch"
     assert not rows[press.url].evidence and rows[post.url].evidence
+
+
+def test_aggregator_entry_keys_the_article_it_points_at():
+    xml = b"""<rss version="2.0"><channel><item><title>Discord drops Electron (The Verge)</title>
+<link>https://www.techmeme.com/261212/p5#a261212p5</link>
+<description>&lt;A HREF="https://www.techmeme.com/261212/p5#a261212p5"&gt;&lt;IMG SRC="x.jpg"&gt;&lt;/A&gt;
+&lt;A HREF="https://www.theverge.com/news/1/discord-rust"&gt;Discord drops Electron&lt;/A&gt;</description>
+<pubDate>Sat, 12 Dec 2026 06:00:00 -0500</pubDate></item></channel></rss>"""
+    [item] = rss.parse(xml, "Techmeme", "news")
+    assert "url:theverge.com/news/1/discord-rust" in keys_for(item)
