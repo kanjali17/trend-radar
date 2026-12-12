@@ -185,3 +185,10 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 - **Review fixes:** X and Bluesky posts are one "social" family, so posts on two networks still don't show a topic. A post gives a link key only when it links exactly one thing (a roundup would bridge unrelated topics), and subscribe or newsletter links never count. Social posts never set a topic's event type or category (their chatty titles read as evergreen) and never count toward the scorecard, which re-measures with free sources.
 - **Also:** the breakout job's "already searched X today" check now ignores creator posts, so the creator feed can't make it skip its daily search.
 - **Not chosen:** reading creators' home timelines or Lists with a user sign-in (needs an OAuth sign-in from anjali and isn't clearly cheaper), and any scraping.
+
+## 2026-12-12: Creators' own blogs and newsletters are read for free
+
+- **Why:** the creator feed on X costs money per post, and many of the same people publish a blog or newsletter with a free feed.
+- **What:** `CREATOR_FEEDS` in `jobs/config.py` (Simon Willison, Latent Space, Interconnects, One Useful Thing, Ahead of AI, Platformer, Stratechery, Big Technology) is read with the press feeds and stored as `news`, so posts show under Best discussions and are never evidence.
+- **Rule kept:** a creator's blog counts in the same "social" source family as X and Bluesky posts. An earlier dry run with Simon Willison's feed as a company blog made a visible topic out of his own Datasette posts; now a creator's blog plus their posts is still one source, and a topic needs HN, press, a company post or a primary source as well.
+- **Checked:** a dry run on live feeds (Actions run 49039203840) read all eight; Import AI and Marcus on AI were dropped because substack.com subdomains answer 403 to the job. No creator blog made a topic visible on its own (23 visible topics, none from creators alone).

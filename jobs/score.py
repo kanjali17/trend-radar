@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from . import links
+from .config import CREATOR_FEEDS
 from .models import Item
 
 BASELINE_FLOOR = 0.5          # min mean-daily engagement, avoids divide-by-zero
@@ -75,10 +76,14 @@ def source_family(item: Item) -> str:
     if item.source in ("x", "bsky"):
         return "social"            # posts on any network are one source: chatter alone never shows a topic
     if item.source == "news":
-        return f"news:{_outlet_host(item)}"
+        outlet = _outlet_host(item)   # a Techmeme entry counts as the outlet it links, creators included
+        return "social" if outlet in CREATOR_HOSTS else f"news:{outlet}"
     if item.source == "hn":
         return f"hn:{_hn_linked_host(item)}"
     return item.source
+
+
+CREATOR_HOSTS = {links.host(url) for _, url in CREATOR_FEEDS}   # creators' own blogs: commentary, like their posts
 
 
 def _hn_linked_host(item: Item) -> str:

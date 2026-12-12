@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from datetime import timedelta, timezone
 from email.utils import parsedate_to_datetime
 
-from ..config import NEWS_FEEDS, RSS_FEEDS, SITEMAP_FEEDS, Settings
+from ..config import CREATOR_FEEDS, NEWS_FEEDS, RSS_FEEDS, SITEMAP_FEEDS, Settings
 from ..models import Item
 from .base import get, make_client, parse_ts, strip_html, utcnow
 
@@ -145,7 +145,7 @@ def fetch_rss(settings: Settings) -> list[Item]:
     items: list[Item] = []
     failed = []
     with make_client() as client:
-        feeds = [(site, url, "rss") for site, url in RSS_FEEDS] + [(site, url, "news") for site, url in NEWS_FEEDS]
+        feeds = [(site, url, "rss") for site, url in RSS_FEEDS] + [(site, url, "news") for site, url in NEWS_FEEDS + CREATOR_FEEDS]
         for site, url, source in feeds:
             try:
                 resp = get(client, url, settings=settings, dump_name=f"{source}_{site}.xml")

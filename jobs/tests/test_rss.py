@@ -71,6 +71,7 @@ def test_link_blog_entry_joins_the_launch_it_links_to():
 def test_fetch_skips_dead_feeds_and_old_posts(monkeypatch):
     monkeypatch.setattr(rss, "RSS_FEEDS", [("OpenAI", "ok"), ("Dead", "dead")])
     monkeypatch.setattr(rss, "NEWS_FEEDS", [])
+    monkeypatch.setattr(rss, "CREATOR_FEEDS", [])
     monkeypatch.setattr(rss, "SITEMAP_FEEDS", [])
     monkeypatch.setattr(rss, "utcnow", lambda: NOW + timedelta(days=5, hours=18))   # Dec 14 12:00
 
@@ -129,6 +130,7 @@ def test_page_meta_tags_make_an_item():
 def test_sitemap_fetch_reads_only_recent_pages(monkeypatch):
     monkeypatch.setattr(rss, "RSS_FEEDS", [])
     monkeypatch.setattr(rss, "NEWS_FEEDS", [])
+    monkeypatch.setattr(rss, "CREATOR_FEEDS", [])
     monkeypatch.setattr(rss, "SITEMAP_FEEDS", [("Anthropic", "map", "https://www.anthropic.com/news/")])
     monkeypatch.setattr(rss, "utcnow", lambda: NOW + timedelta(days=3))       # Dec 11 18:00
     fetched = []
