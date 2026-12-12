@@ -93,6 +93,16 @@ class XSearch:
         self.client = client or httpx.Client(timeout=30)
         self.headers = {"Authorization": f"Bearer {bearer}"}
         self.spent = 0.0
+        self._recorded = 0.0
+
+    @property
+    def spent_unrecorded(self) -> float:
+        return self.spent - self._recorded
+
+    def take_unrecorded(self) -> float:
+        """Spend since the last call, for the caller's budget. Billed as soon as X answers."""
+        amount, self._recorded = self.spent - self._recorded, self.spent
+        return amount
 
     def _get(self, url: str, params: dict, retries: int = 3) -> dict:
         delay = 2.0
@@ -137,7 +147,7 @@ def to_posts(raw: list[dict], authors: dict[str, Author]) -> list[Post]:
         if not a:
             continue
         out.append(Post(source="x", external_id=r["id"], url=f"https://x.com/{a.handle}/status/{r['id']}",
-                        text=r["text"], author=a, likes=r["likes"], reposts=r["reposts"], replies=r["replies"],
+                        text=r["text"].replace("\x00", ""), author=a, likes=r["likes"], reposts=r["reposts"], replies=r["replies"],
                         links=r["links"], posted_at=r["posted_at"]))
     return out
 
