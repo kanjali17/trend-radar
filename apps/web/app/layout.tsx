@@ -5,7 +5,7 @@ import "@fontsource-variable/newsreader";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Trend Radar",
+  title: "Since",
   description: "What matters in AI and tech today, whether it's real, and whether you should care. Every claim linked to its source.",
 };
 

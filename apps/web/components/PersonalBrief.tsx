@@ -77,8 +77,8 @@ export function PersonalBrief() {
             : "Suggest topics from this Mac"}
         </summary>
         <p className="my-3">
-          Run <code>python3 scripts/recall_interests.py</code> in the Trend
-          Radar checkout on your Mac. It checks the past 14 days for repeated
+          Run <code>python3 scripts/recall_interests.py</code> in the Since
+          checkout on your Mac. It checks the past 14 days for repeated
           browser matches. Choose the resulting Recall-interests.json here.
         </p>
         <p>

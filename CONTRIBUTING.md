@@ -1,6 +1,6 @@
 # Contributing
 
-Trend Radar is built by kanjali17 with a team of AI agents. These rules keep every change small, reviewed and easy to trace. They follow the same system as the Recall project.
+Since is built by kanjali17 with a team of AI agents. These rules keep every change small, reviewed and easy to trace. They follow the same system as the Recall project.
 
 Read [CLAUDE.md](CLAUDE.md) (the spec) and [docs/ROADMAP.md](docs/ROADMAP.md) (where things stand) before you start.
 

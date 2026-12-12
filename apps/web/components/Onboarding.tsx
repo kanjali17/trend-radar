@@ -38,7 +38,7 @@ function Welcome({ picked, onDone }: { picked: number; onDone: () => void }) {
       onKeyDown={(e) => e.key === "Escape" && onDone()}>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 id="welcome-title" className="text-base font-bold">Welcome to Trend Radar</h2>
+          <h2 id="welcome-title" className="text-base font-bold">Welcome to Since</h2>
           <p className="mt-1 text-sm text-muted">
             Pick up to {MAX_PICKS} things you work on. Matching trends get “Affects you” and fill the For you tab.
           </p>

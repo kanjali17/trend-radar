@@ -82,7 +82,7 @@ export function TopBar({ lastUpdated }: { lastUpdated: string | null }) {
               timeZone: "UTC",
             })}
         </div>
-        <Link href="/">Trend Radar</Link>
+        <Link href="/">Since</Link>
         <div className="dateline">
           AI &amp; technology
           <br />

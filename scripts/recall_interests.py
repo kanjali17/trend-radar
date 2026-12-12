@@ -1,4 +1,4 @@
-"""Generate a private, reviewable Trend Radar profile using the local Recall CLI."""
+"""Generate a private, reviewable Since profile using the local Recall CLI."""
 import argparse
 import json
 import os
@@ -35,7 +35,7 @@ def evidence(rows):
             continue
         title = row.get("windowTitle", "").lower()
         url = row.get("url", "").lower()
-        if "trend radar" in title or "trend-radar" in url or "localhost" in url or "127.0.0.1" in url:
+        if title.strip() == "since" or title.strip().endswith(" · since") or "trend radar" in title or "trend-radar" in url or "localhost" in url or "127.0.0.1" in url:
             continue
         when = datetime.fromisoformat(row["time"].replace("Z", "+00:00"))
         hits.add(int(when.timestamp()))

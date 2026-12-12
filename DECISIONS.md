@@ -138,3 +138,7 @@ A fresh reviewer saw only the revised phone capture and answered:
 Keep the editorial lead and visit baseline in public rank order. Build up to three additional morning picks in the browser, with a visible reason for each. Save means read later while a story is in the feed. Follow retains its existing change tracking.
 
 Recall is optional. Use a local CLI helper to suggest labels from repeated browser matches. Each import requires explicit selection. The web client never needs a Recall token or database access. See the [personal briefing review](docs/reviews/2026-12-12-personal.md).
+
+## 2026-12-12 · Since
+
+Since is the product name. Radar remains the main view. Preserve existing links, RSS endpoints and local storage keys. Recall ignores the app’s titles while allowing other pages containing the word “since”.
