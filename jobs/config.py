@@ -34,3 +34,11 @@ SUBREDDITS = ["MachineLearning", "LocalLLaMA", "singularity"]
 ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV"]
 HN_MIN_POINTS = 10
 GITHUB_MIN_STARS = 40
+# Lab blogs and newsletters (jobs/fetchers/rss.py): (site name, feed URL).
+RSS_FEEDS = [
+    ("OpenAI", "https://openai.com/news/rss.xml"),
+    ("Google DeepMind", "https://deepmind.google/blog/rss.xml"),
+    ("Google AI", "https://blog.google/technology/ai/rss/"),
+    ("Hugging Face", "https://huggingface.co/blog/feed.xml"),
+    ("Simon Willison", "https://simonwillison.net/atom/everything/"),
+]

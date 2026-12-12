@@ -1,0 +1,22 @@
+<rss xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+<channel>
+<title><![CDATA[ OpenAI News ]]></title>
+<link>https://openai.com/news</link>
+<lastBuildDate>Sat, 12 Dec 2026 06:32:01 GMT</lastBuildDate>
+<item>
+<title><![CDATA[ Introducing GPT‑6.3 Astra ]]></title>
+<description><![CDATA[ We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work. ]]></description>
+<link>https://openai.com/index/introducing-gpt-6-3-astra</link>
+<guid isPermaLink="true">https://openai.com/index/introducing-gpt-6-3-astra</guid>
+<category><![CDATA[ Product ]]></category>
+<pubDate>Fri, 11 Dec 2026 19:00:00 GMT</pubDate>
+</item>
+<item>
+<title><![CDATA[ How Mozilla used GPT-6 Cyber to find 146 Firefox bugs ]]></title>
+<description><![CDATA[ Mozilla reported finding 146 Firefox bugs in about three weeks of testing with GPT-6 Cyber. ]]></description>
+<link>https://openai.com/business/customer-stories/mozilla-firefox-security</link>
+<guid isPermaLink="true">https://openai.com/business/customer-stories/mozilla-firefox-security</guid>
+<pubDate>Fri, 11 Dec 2026 00:00:00 GMT</pubDate>
+</item>
+</channel>
+</rss>

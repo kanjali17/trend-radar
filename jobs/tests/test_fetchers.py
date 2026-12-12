@@ -61,4 +61,4 @@ def test_arxiv():
 
 def test_replay_reads_every_fixture():
     kinds = {i.kind for i in load_raw(FIX)}
-    assert kinds == {"hn", "reddit", "github", "hf_model", "hf_paper", "arxiv"}
+    assert kinds == {"hn", "reddit", "github", "hf_model", "hf_paper", "arxiv", "rss"}

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-us">
+<title>Simon Willison's Weblog</title>
+<link href="https://simonwillison.net/" rel="alternate"/>
+<id>http://simonwillison.net/</id>
+<updated>2026-12-11T21:40:00+00:00</updated>
+<author><name>Simon Willison</name></author>
+<entry>
+<title>GPT-6.3 Astra</title>
+<link href="https://simonwillison.net/2026/Dec/11/gpt-6-3-astra/" rel="alternate"/>
+<published>2026-12-11T21:40:00+00:00</published>
+<updated>2026-12-11T21:40:00+00:00</updated>
+<id>https://simonwillison.net/2026/Dec/11/gpt-6-3-astra/</id>
+<summary type="html">&lt;p&gt;OpenAI released &lt;a href="https://openai.com/index/introducing-gpt-6-3-astra/"&gt;GPT-6.3 Astra&lt;/a&gt; today.&lt;/p&gt;</summary>
+<author><name>Simon Willison</name></author>
+</entry>
+</feed>

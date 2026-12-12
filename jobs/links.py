@@ -74,6 +74,35 @@ def _short_name(item: Item) -> str | None:
     return None
 
 
+# Repos, papers and models already get sharper keys (gh:, arxiv:, hf:).
+_OWN_KEY_HOSTS = {"github.com", "arxiv.org", "huggingface.co"}
+
+
+def url_key(url: str | None) -> str | None:
+    """The page an item is about, so a lab's blog post meets the HN story that links to it.
+
+    Scheme, `www.`, query, fragment and trailing slash are dropped. Bare home pages are not
+    keys: two stories linking to openai.com are not about the same thing.
+    """
+    m = re.match(r"https?://(?:www\.)?([^/?#\s]+)(/[^?#\s]*)?", (url or "").strip(), re.I)
+    if not m:
+        return None
+    host, path = m.group(1).lower(), (m.group(2) or "").rstrip("/")
+    if not path or host in _OWN_KEY_HOSTS:
+        return None
+    return f"url:{host}{path}"
+
+
+def _outbound_url(item: Item) -> str | None:
+    """RSS items are the page itself; HN and Reddit link posts carry it on the body's first line."""
+    if item.source == "rss":
+        return item.url
+    if item.source in ("hn", "reddit") and item.body:
+        first = item.body.split("\n", 1)[0].strip()
+        return first if first.startswith("http") else None
+    return None
+
+
 def keys_for(item: Item) -> set[str]:
     keys: set[str] = set()
     if item.source == "github":
@@ -84,6 +113,10 @@ def keys_for(item: Item) -> set[str]:
         keys.add(f"arxiv:{item.external_id.removeprefix('paper:')}")
     elif item.kind == "hf_model":
         keys.add(f"hf:{item.external_id.removeprefix('model:').lower()}")
+
+    uk = url_key(_outbound_url(item))
+    if uk:
+        keys.add(uk)
 
     nk = name_key(_short_name(item), _owner(item))
     if nk:

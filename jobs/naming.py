@@ -12,7 +12,7 @@ import re
 from .models import Item
 
 _PREFIX = re.compile(r"^\s*(show hn|launch hn|ask hn|tell hn)\s*:\s*|^\s*\[[a-z]{1,3}\]\s*", re.I)
-_KIND_PRIORITY = {"github": 0, "hf_model": 1, "hf_paper": 2, "arxiv": 3, "hn": 4, "reddit": 5}
+_KIND_PRIORITY = {"github": 0, "hf_model": 1, "hf_paper": 2, "arxiv": 3, "hn": 4, "reddit": 5, "rss": 6}
 
 _DRAMA = re.compile(r"\b(lawsuit|sues?|sued|fired|resign\w*|controvers\w*|leak\w*|banned|ban|scandal|"
                     r"drama|accus\w*|backlash|outrage|apolog\w*|copyright|layoffs?)\b", re.I)
