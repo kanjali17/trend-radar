@@ -72,13 +72,17 @@ MAX_COMMENTS = 10
 def build_sources(items: list[Item]) -> list[SourceRow]:
     """Sort a topic's items into origin / primary / discussion sources (spec step 1)."""
     def row(it: Item, kind: str) -> SourceRow:
-        return SourceRow(kind, it.title, SITE.get(it.kind, it.source), it.author, it.url, it.posted_at,
+        site = it.author if it.kind == "news" else SITE.get(it.kind, it.source)
+        return SourceRow(kind, it.title, site, it.author, it.url, it.posted_at,
                          engagement_label(it), text=f"{it.title or ''}\n{(it.body or '')[:1500]}",
                          evidence=it.kind in PRIMARY_KINDS)
 
     primaries = [it for it in items if it.kind in PRIMARY_KINDS]
     discussions = sorted((it for it in items if it.kind in ("hn", "reddit")),
                          key=lambda it: -(raw_engagement(it) or 0))[:4]
+    # Press coverage is discussion, never evidence for a verdict.
+    discussions += sorted((it for it in items if it.kind == "news"),
+                          key=lambda it: it.posted_at or datetime.max.replace(tzinfo=timezone.utc))[:2]
     dated = [it for it in primaries + discussions if it.posted_at]
     origin = min(dated, key=lambda it: it.posted_at) if dated else None
     rows: list[SourceRow] = []

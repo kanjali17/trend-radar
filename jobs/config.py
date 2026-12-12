@@ -34,7 +34,7 @@ SUBREDDITS = ["MachineLearning", "LocalLLaMA", "singularity"]
 ARXIV_CATEGORIES = ["cs.AI", "cs.LG", "cs.CL", "cs.CV"]
 HN_MIN_POINTS = 10
 GITHUB_MIN_STARS = 40
-# Official company blogs and newsrooms, then tech press (jobs/fetchers/rss.py): (site name, feed URL).
+# Official company blogs and newsrooms (jobs/fetchers/rss.py): (site name, feed URL).
 # A post on its own is one source; it shows once HN, GitHub, HF or another feed covers the same story.
 RSS_FEEDS = [
     ("OpenAI", "https://openai.com/news/rss.xml"),
@@ -50,9 +50,15 @@ RSS_FEEDS = [
     ("NVIDIA Developer", "https://developer.nvidia.com/blog/feed"),
     ("AWS Machine Learning", "https://aws.amazon.com/blogs/machine-learning/feed/"),
     ("AWS News", "https://aws.amazon.com/blogs/aws/feed/"),
+]
+# Tech press and aggregators: stored as source "news", a source of their own, so a story covered by
+# the press and by a company's own post counts as two sources. Never primary evidence for a verdict.
+NEWS_FEEDS = [
     ("TechCrunch", "https://techcrunch.com/feed/"),
     ("The Verge", "https://www.theverge.com/rss/index.xml"),
     ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index"),
+    ("Techmeme", "https://www.techmeme.com/feed.xml"),
+    ("Lobsters", "https://lobste.rs/hottest.rss"),
 ]
 # Companies with no feed: read new pages from their sitemap. (site name, sitemap URL, news path prefix)
 SITEMAP_FEEDS = [
