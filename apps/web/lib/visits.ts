@@ -30,8 +30,8 @@ export interface VisitState {
 export const VISIT_GAP_MS = 3600_000;
 /** Followed topics get a badge when heat moved by more than this since the user last looked. */
 export const FOLLOW_HEAT_DELTA = 15;
-/** Cap the snapshot so localStorage stays small. */
-const SNAPSHOT_MAX = 200;
+/** Cap the snapshot so localStorage stays small (about 60 bytes a topic). */
+export const SNAPSHOT_MAX = 1000;
 
 export interface RadarEntry {
   slug: string;
@@ -72,15 +72,19 @@ export interface VisitDiff {
   changes: Record<string, Change[]>;
 }
 
-/** Compare the current radar with a baseline. Topics without a rank only count for verdicts. */
+/**
+ * Compare the current radar with a baseline. Topics without a rank only count for verdicts. A topic
+ * missing from a full (capped) snapshot may just have been past the cap, so it is not called new.
+ */
 export function diffSince(base: Baseline, topics: RadarEntry[]): VisitDiff {
+  const full = Object.keys(base.topics).length >= SNAPSHOT_MAX;
   const changes: Record<string, Change[]> = {};
   let newCount = 0, upCount = 0, verdictCount = 0;
   const add = (slug: string, c: Change) => (changes[slug] ??= []).push(c);
   for (const t of topics) {
     const was = base.topics[t.slug];
     if (!was) {
-      if (t.rank != null) { add(t.slug, { kind: "new" }); newCount++; }
+      if (t.rank != null && !full) { add(t.slug, { kind: "new" }); newCount++; }
       continue;
     }
     if (t.rank != null && was.rank != null && t.rank < was.rank) { add(t.slug, { kind: "up", n: was.rank - t.rank }); upCount++; }
