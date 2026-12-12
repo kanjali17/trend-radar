@@ -29,13 +29,16 @@ jobs:
         run: cp scripts/qa/live_qa.mjs /tmp/pw/ && node /tmp/pw/live_qa.mjs "$BASE_URL" "$GITHUB_WORKSPACE/qa-out"
       - name: Convert the walkthrough to a GIF
         run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
           ffmpeg -loglevel error -i qa-out/demo.webm -vf "fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" qa-out/demo.gif
           ls -la qa-out
       - name: Print results to the log (tar.gz + base64, 8000-char lines)
+        if: always()
         run: |
           tar -czf qa.tgz -C qa-out --exclude=demo.webm .
           echo "QA_B64_BEGIN"; base64 -w 8000 qa.tgz; echo "QA_B64_END"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: live-qa
           path: qa-out
