@@ -64,7 +64,7 @@ export function Chips({ ids, num }: { ids: number[]; num: Record<number, number>
   return <>{ids.filter((id) => num[id]).map((id) => <CiteChip key={id} n={num[id]} sourceId={id} />)}</>;
 }
 
-export function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: string; topic: { slug: string; name: string }; area: string }) {
+export function Term({ g, label, topic, area, inline }: { inline?: boolean; g: GlossaryTerm; label?: string; topic: { slug: string; name: string }; area: string }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -101,7 +101,7 @@ export function Term({ g, label, topic, area }: { g: GlossaryTerm; label?: strin
         {label ?? g.term}
       </button>
       {open && (
-        <span role="tooltip" className="fade-in fixed inset-x-4 bottom-6 z-50 mx-auto block max-w-md rounded-lg border border-line2 bg-panel p-3 text-xs leading-relaxed text-ink2 shadow-xl">
+        <span role="tooltip" className={inline ? "block mt-3 text-sm leading-relaxed" : "fade-in fixed inset-x-4 bottom-6 z-50 mx-auto block max-w-md rounded-lg border border-line2 bg-panel p-3 text-xs leading-relaxed text-ink2 shadow-xl"}>
           <b className="text-ink">{g.term}</b>: {g.definition}
           <span className="mt-1 block text-[10.5px] text-green">Saved to My concepts</span>
         </span>

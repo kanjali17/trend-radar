@@ -60,6 +60,7 @@ export function RadarView({
   });
   // The top story leads; the list doesn't repeat it.
   const hero = ranked[0];
+  const lessons = ranked.filter((t) => t.lesson).slice(0, 3);
   const showHero = !!hero && !q && chip === "All";
   const active = filtered.filter((t) => !(showHero && t.id === hero.id));
   const visible = showAll ? active : active.slice(0, PAGE);
@@ -101,7 +102,10 @@ export function RadarView({
         </div>
       )}
       {showHero && <Hero t={hero} change={changes[hero.slug]} follow={followed[hero.slug]} />}
-      <h2 className="index-title">{q ? "Search results" : showHero ? "Elsewhere today" : "Trend index"}</h2>
+      <div className="index-bar">
+        <h2 className="index-title">{q ? "Search results" : showHero ? "Elsewhere today" : "Trend index"}</h2>
+        {showHero && lessons.length > 0 && <a href="#study">Morning study ↓</a>}
+      </div>
       <div className="mt-4 flex items-center gap-3">
         <div className="sections flex flex-wrap gap-2">
           {chips.map((c) => (
@@ -169,7 +173,7 @@ export function RadarView({
           )}
         </section>
         <aside className="min-w-0 space-y-6">
-          {showHero && <StudyDeck topics={ranked.filter(t=>t.lesson).slice(0,3)} />}
+          {showHero && <StudyDeck topics={lessons} />}
           {signal}
           <BreakoutRail breakouts={breakouts} />
         </aside>
@@ -181,7 +185,7 @@ export function RadarView({
 function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow?: FollowChange }) {
   return (
     <article className="front">
-      <div>
+      <div className="lead-copy">
         <div className="sec">
           01 &nbsp; / &nbsp; {t.must_know ? "Must know" : "Top story"} &nbsp; · &nbsp;{" "}
           {t.category ?? "Technology"}
@@ -190,24 +194,25 @@ function Hero({ t, change, follow }: { t: RankedTopic; change?: Change[]; follow
           <Link href={`/t/${t.slug}`}>{t.name}</Link>
         </h1>
         {t.lead && <p>{t.lead.text}</p>}
-        <div className="byline">
+        {t.audience && <div className="audience"><b>For </b>{t.audience.text}</div>}
+        <div className="byline" aria-label="Story sources">
           {t.references.map((s) => (
             <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer">
-              {s.kind === "primary" ? "Primary · " : ""}
-              {hostOf(s.url)} ↗
+              {s.kind === "primary" ? hostOf(s.url) :
+                s.kind === "origin" ? "Origin" :
+                s.kind === "discussion" ? "Discussion" : "Comment"} ↗
             </a>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">
-          <VerdictBadge v={t.legit} />
-          <ActionChip a={t.action} />
+        <div className="judgement">
+          <span>Evidence</span><VerdictBadge v={t.legit} />
           {change && <ChangeDot c={change} />}
           {t.affects && <AffectsYou />}
           {follow && <FollowChangeBadge c={follow} />}
         </div>
-        <div className="mt-5 flex items-center gap-4">
+        <div className="lead-actions">
           <Link className="read" href={`/t/${t.slug}`}>
-            Read the story →
+            {t.action === "try" ? "See how to try it" : "Read the story"} →
           </Link>
           <FollowButton slug={t.slug} />
         </div>
@@ -236,6 +241,7 @@ function TrendRow({ t, change, follow }: { t: RankedTopic; change?: Change[]; fo
             {follow && <FollowChangeBadge c={follow} />}
           </div>
         </Link>
+        {t.lead && <p className="row-summary">{t.lead.text} <Link href={`/t/${t.slug}#sources`}>Sources ↗</Link></p>}
         {t.why.length > 0 && (
           <details>
             <summary>Why it ranks here</summary>

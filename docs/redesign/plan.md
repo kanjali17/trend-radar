@@ -13,3 +13,9 @@
 Stack two review branches, first the edition and shared navigation, then reading, learning and QA. Batch pushes after local checks. Keep the database read-only, the two-source threshold, citation filters and existing storage keys. Show a missing-evidence state when no cited copy survives. Keep analysis separate from source material.
 
 For each branch check lint, type generation, TypeScript, tests and build. Capture all routes at 390 and 1440, check a fresh reader's first impression and run the live QA script on the Vercel preview. Report any unavailable checks. Notify the owner before production. No merge during review.
+
+## First-screen revision and benchmark hypothesis
+
+A morning reader needs the lead, the evidence behind it and a way to decide what to open next. Keep one complete cited sentence, distinguish primary material from commentary, and start the index before asking readers to configure anything. The full account and all citations stay in the reading panel. Surface a study term where it can be reached from a phone.
+
+Expected result before measuring: fewer CSS pixels to scroll to see the complete second headline at 390 × 844, while the primary link, verdict, story and follow controls remain visible. No speedup assumed. Compare the prior reading draft with this revision on identical production builds, Chrome, local replay and fresh storage, alternating five times per width. Measure navigation to rendered lead and click to rendered evidence separately. Reject runs with missing content, source mismatch, overflow or browser errors.

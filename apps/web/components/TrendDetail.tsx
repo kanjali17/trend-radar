@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ActionChip, VerdictBadge } from "./ui";
+import { VerdictBadge } from "./ui";
 import { Chips, GlossaryList, WhatIsIt } from "./Cite";
 import { AffectsBadge, FollowButton } from "./Follow";
 import { GROUPS, numberSources, sourced } from "@/lib/citations";
@@ -44,13 +44,13 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       )}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
-        <span>{topic.source_count} platforms{ordered.length > 0 && ` · ${ordered.length} sources`}</span>
+        <span>{topic.source_count} independent sources{ordered.length > 0 && ` · ${ordered.length} links`}</span>
         <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.importance || topic.heat_score} legit={verdict} /></span>
       </div>
 
       <div className="reading-key">
         <VerdictBadge v={verdict}/>
-        <ActionChip a={ex?.action ?? null}/>
+        {s.legit.length===0 && <span>No verified claims yet</span>}
         {ordered.filter(o=>o.kind==="primary").slice(0,1).map(o=>
           <a key={o.id} href={o.url} target="_blank" rel="noopener noreferrer">Primary · {hostOf(o.url)} ↗</a>)}
       </div>
@@ -66,7 +66,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         <Section title="Should I care?">
           {ex.affects && <p className="mb-3 text-sm text-ink2"><span className="text-muted">Matters to:</span> {ex.affects}<Chips ids={ex.affects_source_ids ?? []} num={num} /></p>}
           <div className="card flex flex-wrap items-center gap-4 p-4">
-            <ActionChip a={ex.action} />
+
             <div className="min-w-0 flex-1 text-sm">
               {ex.action === "skip" ? (
                 <span className="text-ink2">{ex.action_reason}<Chips ids={ex.action_source_ids ?? []} num={num} /></span>

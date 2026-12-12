@@ -1,7 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "./supabase";
 import {
-  normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
+  editionLead, normalizeExplainer, numberInOrder, numberSources, presentClaimCheck, presentExplainer,
 } from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 import type { MoodRow, SignalPost } from "./signal";
@@ -88,7 +88,7 @@ export async function getRadar(): Promise<RadarData> {
 
 /** Explainer columns the Radar needs to apply the same citation rule as the Trend page. */
 const RADAR_EXPLAINER_COLS =
-  "topic_id,summary,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
+  "topic_id,summary,affects,affects_source_ids,legit_verdict,legit_confidence,legit_rows,action,action_url,action_reason,action_source_ids,takes,glossary";
 
 async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
   // Topics the ranking job scored (importance > 0), plus any still hot that it hasn't scored yet.
@@ -117,15 +117,16 @@ async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<Rada
     // Same rule as the Trend page (lib/citations.ts presentExplainer), so badge/action/take match it.
     const { ordered, num } = numberSources(srcBy.get(t.id) ?? []);
     const p = presentExplainer(ex, num);
-    const lead = p.summary[0] ?? null;
+    const lead = editionLead(p.summary, num);
     return {
       ...t,
       lead,
+      audience: p.affects ? { text: p.affects, source_ids: p.affectsIds } : null,
       lesson: p.glossary.length ? {
         term: p.glossary[0],
         sources: ordered.filter(s => p.glossary[0].source_ids?.includes(s.id)),
       } : null,
-      references: ordered.filter((s) => lead?.source_ids.includes(s.id))
+      references: ordered.filter((s) => lead?.source_ids.includes(s.id) || p.affectsIds.includes(s.id))
         .sort((a,b) => Number(b.kind === "primary") - Number(a.kind === "primary")),
       legit: p.verdict,
       action: p.action,

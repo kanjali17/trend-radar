@@ -124,3 +124,11 @@ Radar uses the first cited summary and links its sources beside the headline. Ra
 ## 2026-12-12: Study cited terms and put evidence before reaction
 
 Use up to three ranked stories with a cited glossary term so each step has something to learn. Reuse the existing concept store. The evidence file puts primary sources first without renumbering citations. Signal puts builder comparisons before company posts. Breakout checks precede reach.
+
+## 2026-12-12: Make the next decision visible
+
+Show one complete sentence from the first cited summary block, retain all its references and include the separately cited audience when available. On phones, move the illustration beside the section label. The reading panel retains the full summary. The [alternating comparison](docs/reviews/2026-12-12-edition-benchmark.md) found less scrolling in the saved edition and no conclusive speed change.
+
+A fresh reviewer saw only the revised phone capture and answered:
+
+> Trend Radar is a morning briefing for catching up on AI and technology news and following topics you care about. The lead story is GPT-6.3 Astra, which the page describes as OpenAI’s new flagship model for complex professional work.
