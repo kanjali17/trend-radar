@@ -1,8 +1,42 @@
 "use client";
 import { useCallback, useSyncExternalStore } from "react";
 
-/** localStorage-backed state shared across components and tabs (no accounts in v1). */
+/**
+ * localStorage-backed state shared across components and tabs. For a signed-in reader, lib/sync.ts
+ * copies the synced keys to their account: it listens with onLocalWrite and writes with writeLocal.
+ */
 const listeners = new Set<() => void>();
+const writeHooks = new Set<(key: string) => void>();
+
+/** Run `fn` after every write made through useLocal (not after writeLocal). Returns an unsubscribe. */
+export function onLocalWrite(fn: (key: string) => void): () => void {
+  writeHooks.add(fn);
+  return () => writeHooks.delete(fn);
+}
+
+/** Read a stored value (undefined when absent or unreadable). Client only. */
+export function readLocal(key: string): unknown {
+  const raw = getRaw(key);
+  if (raw == null) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Write or remove (`undefined`) stored values and re-render every useLocal reader, without write hooks. */
+export function writeLocal(values: Record<string, unknown>): void {
+  for (const [key, v] of Object.entries(values)) {
+    try {
+      if (v === undefined) window.localStorage.removeItem(key);
+      else window.localStorage.setItem(key, JSON.stringify(v));
+    } catch {
+      // storage full or blocked: the account copy still holds it
+    }
+  }
+  listeners.forEach((l) => l());
+}
 const cache = new Map<string, { raw: string | null; value: unknown }>();
 
 function subscribe(cb: () => void) {
@@ -50,6 +84,7 @@ export function useLocal<T>(key: string, fallback: T): [T, (next: T | ((prev: T)
         return; // storage full or blocked: keep the old value rather than crash
       }
       listeners.forEach((l) => l());
+      writeHooks.forEach((h) => h(key));
     },
     [key, fallback],
   );

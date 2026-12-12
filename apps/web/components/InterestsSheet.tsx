@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import { INTERESTS } from "@/lib/types";
 import { EMPTY, KEYS, useLocal } from "@/lib/local";
+import { SavedWhere } from "./Account";
 
 const LABELS: Record<string, string> = {
   python: "Python", "llm-apps": "LLM apps", "computer-vision": "Computer vision", robotics: "Robotics",
@@ -52,7 +53,7 @@ export function InterestsSheet({ onClose }: { onClose: () => void }) {
         <p className="mt-1 text-sm text-muted">Pick what you work on. Matching trends get “Affects you” and show up under For you.</p>
         <div className="mt-5"><InterestChips /></div>
         <button ref={done} onClick={onClose} className="mt-6 h-10 w-full rounded-lg bg-blue text-sm font-semibold text-white">Done</button>
-        <p className="mt-3 text-center text-[11px] text-faint">Saved in this browser only.</p>
+        <p className="mt-3 text-center text-[11px] text-faint"><SavedWhere /></p>
       </div>
     </div>
   );

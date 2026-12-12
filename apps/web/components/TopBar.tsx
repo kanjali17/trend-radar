@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { STALE_MS, timeAgo } from "@/lib/format";
 import { InterestsSheet } from "./InterestsSheet";
+import { AccountButton } from "./Account";
 import { useNow } from "@/lib/local";
 
 const NAV = [
@@ -121,6 +122,7 @@ export function TopBar({ lastUpdated }: { lastUpdated: string | null }) {
         </form>
         <button onClick={() => setOpen(true)}>Interests</button>
         <RssLink />
+        <AccountButton />
       </div>
       {open && createPortal(<InterestsSheet onClose={() => setOpen(false)} />, document.body)}
     </header>
