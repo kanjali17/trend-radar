@@ -1,0 +1,6 @@
+{"data":[
+ {"id":"1867000000000000001","author_id":"101","text":"We measured the new 8B model on our internal evals: 71% vs 64% last release, but p99 latency doubled. Writeup and code: https://t.co/a","created_at":"2026-12-11T14:02:00.000Z","public_metrics":{"like_count":812,"retweet_count":90,"quote_count":12,"reply_count":40,"impression_count":120000},"entities":{"urls":[{"url":"https://t.co/a","expanded_url":"https://github.com/acme/evals"}]}},
+ {"id":"1867000000000000002","author_id":"102","text":"Like + follow for more AI tips! This model is a game changer 🚀🚀","created_at":"2026-12-11T15:00:00.000Z","public_metrics":{"like_count":3000,"retweet_count":900,"quote_count":0,"reply_count":700}},
+ {"id":"1867000000000000003","author_id":"103","text":"Quoting the paper: the 8B model was trained on 15T tokens. https://t.co/b https://t.co/c","created_at":"2026-12-11T16:00:00.000Z","public_metrics":{"like_count":200,"retweet_count":10,"quote_count":1,"reply_count":5},"entities":{"urls":[{"url":"https://t.co/b","expanded_url":"https://arxiv.org/abs/2612.01234"},{"url":"https://t.co/c","expanded_url":"https://x.com/someone/status/1"}]}},
+ {"id":"1867000000000000004","author_id":"999","text":"Post whose author lookup failed","created_at":"2026-12-11T16:00:00.000Z","public_metrics":{}}
+],"meta":{"result_count":4}}
