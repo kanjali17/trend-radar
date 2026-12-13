@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Lobsters</title>
+    <link>https://lobste.rs/</link>
+    <atom:link href="https://lobste.rs/rss/" rel="self"/>
+    <description></description>
+    <pubDate>Sat, 12 Dec 2026 13:18:59 -0600</pubDate>
+    <ttl>120</ttl>
+<item>
+  <title>We can do better than realloc</title>
+  <link>https://belkadan.com/blog/2026/12/realloc/</link>
+  <guid>https://lobste.rs/s/6cvngk</guid>
+  <author>belkadan.com via carlana</author>
+  <pubDate>Sat, 12 Dec 2026 13:18:59 -0600</pubDate>
+  <comments>https://lobste.rs/s/6cvngk/we_can_do_better_than_realloc</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/6cvngk/we_can_do_better_than_realloc"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>rust</category>
+</item>
+<item>
+  <title>Skyrocketing hardware costs: What this means for the Wikimedia communities in 2027 and beyond</title>
+  <link>https://diff.wikimedia.org/2026/12/11/skyrocketing-hardware-costs-what-this-means-for-the-wikimedia-communities-in-2027-and-beyond/</link>
+  <guid>https://lobste.rs/s/z9qzw8</guid>
+  <author>diff.wikimedia.org via nemoralis</author>
+  <pubDate>Sat, 12 Dec 2026 03:20:25 -0600</pubDate>
+  <comments>https://lobste.rs/s/z9qzw8/skyrocketing_hardware_costs_what_this</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/z9qzw8/skyrocketing_hardware_costs_what_this"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>hardware</category>
+  <category>web</category>
+</item>
+<item>
+  <title>jank is being renamed to ClojureNative</title>
+  <link>https://jank-lang.org/blog/2026-12-11-clojurenative/</link>
+  <guid>https://lobste.rs/s/dghvwf</guid>
+  <author>jank-lang.org by jeaye</author>
+  <pubDate>Fri, 11 Dec 2026 12:09:58 -0600</pubDate>
+  <comments>https://lobste.rs/s/dghvwf/jank_is_being_renamed_clojurenative</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/dghvwf/jank_is_being_renamed_clojurenative"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>lisp</category>
+  <category>compilers</category>
+  <category>c++</category>
+  <category>clojure</category>
+  <category>plt</category>
+</item>
+<item>
+  <title>Miser: an economical Common Lisp</title>
+  <link>https://www.stylewarning.com/posts/miser/</link>
+  <guid>https://lobste.rs/s/ya5mq2</guid>
+  <author>stylewarning.com via manuel</author>
+  <pubDate>Sat, 12 Dec 2026 11:16:35 -0600</pubDate>
+  <comments>https://lobste.rs/s/ya5mq2/miser_economical_common_lisp</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/ya5mq2/miser_economical_common_lisp"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>lisp</category>
+</item>
+<item>
+  <title>Hundreds of papers report randomly generated numbers as data</title>
+  <link>https://blacklight.science/posts/papers-report-rng-data</link>
+  <guid>https://lobste.rs/s/jcvm3y</guid>
+  <author>blacklight.science via evmar</author>
+  <pubDate>Fri, 11 Dec 2026 17:37:49 -0600</pubDate>
+  <comments>https://lobste.rs/s/jcvm3y/hundreds_papers_report_randomly</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/jcvm3y/hundreds_papers_report_randomly"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>science</category>
+</item>
+<item>
+  <title>An offline computer fed through a webcam data diode</title>
+  <link>https://dataswamp.org/~solene/2026-12-09-offline-computer-data-diode.html</link>
+  <guid>https://lobste.rs/s/3uabp6</guid>
+  <author>dataswamp.org via robalex</author>
+  <pubDate>Sat, 12 Dec 2026 11:39:19 -0600</pubDate>
+  <comments>https://lobste.rs/s/3uabp6/offline_computer_fed_through_webcam_data</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/3uabp6/offline_computer_fed_through_webcam_data"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>networking</category>
+</item>
+<item>
+  <title>EmacsConf 2026</title>
+  <link>https://www.emacsconf.org/2026/</link>
+  <guid>https://lobste.rs/s/ocmtxq</guid>
+  <author>emacsconf.org via Shorden</author>
+  <pubDate>Sat, 12 Dec 2026 12:35:58 -0600</pubDate>
+  <comments>https://lobste.rs/s/ocmtxq/emacsconf_2026</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/ocmtxq/emacsconf_2026"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>event</category>
+  <category>emacs</category>
+</item>
+<item>
+  <title>JXL Art Gallery – JPEG XL</title>
+  <link>https://jpegxl.info/art/</link>
+  <guid>https://lobste.rs/s/sc7ltz</guid>
+  <author>jpegxl.info via jrwren</author>
+  <pubDate>Sat, 12 Dec 2026 15:08:58 -0600</pubDate>
+  <comments>https://lobste.rs/s/sc7ltz/jxl_art_gallery_jpeg_xl</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/sc7ltz/jxl_art_gallery_jpeg_xl"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>art</category>
+</item>
+<item>
+  <title>Common Lisp data structures</title>
+  <link>https://scotto.me/blog/2026-12-12-common-lisp-data-structures-v2/</link>
+  <guid>https://lobste.rs/s/3pawso</guid>
+  <author>scotto.me by silcoon</author>
+  <pubDate>Sat, 12 Dec 2026 07:26:46 -0600</pubDate>
+  <comments>https://lobste.rs/s/3pawso/common_lisp_data_structures</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/3pawso/common_lisp_data_structures"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>lisp</category>
+</item>
+<item>
+  <title>Zellij: Our position on Rex and Superlogical</title>
+  <link>https://zellij.dev/news/rex-closed-source</link>
+  <guid>https://lobste.rs/s/bmza6p</guid>
+  <author>zellij.dev via patrik</author>
+  <pubDate>Fri, 11 Dec 2026 20:55:44 -0600</pubDate>
+  <comments>https://lobste.rs/s/bmza6p/zellij_our_position_on_rex_superlogical</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/bmza6p/zellij_our_position_on_rex_superlogical"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>culture</category>
+</item>
+<item>
+  <title>Advent of NT 4</title>
+  <link>https://movq.de/blog/postings/2026-12-12/0/POSTING-en.html</link>
+  <guid>https://lobste.rs/s/rqretg</guid>
+  <author>movq.de via indigo</author>
+  <pubDate>Sat, 12 Dec 2026 13:49:52 -0600</pubDate>
+  <comments>https://lobste.rs/s/rqretg/advent_nt_4</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/rqretg/advent_nt_4"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>programming</category>
+</item>
+<item>
+  <title>How I compute: an opinionated nerd post for computer nerds</title>
+  <link>https://carette.xyz/posts/how_do_i_compute/</link>
+  <guid>https://lobste.rs/s/gfldx6</guid>
+  <author>carette.xyz by LucidLynx</author>
+  <pubDate>Sat, 12 Dec 2026 12:42:51 -0600</pubDate>
+  <comments>https://lobste.rs/s/gfldx6/how_i_compute_opinionated_nerd_post_for</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/gfldx6/how_i_compute_opinionated_nerd_post_for"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>linux</category>
+  <category>culture</category>
+</item>
+<item>
+  <title>There are two kinds of theorems</title>
+  <link>https://blog.plover.com/math/two-kinds-of-theorems.html</link>
+  <guid>https://lobste.rs/s/lzmmd7</guid>
+  <author>blog.plover.com via hwayne</author>
+  <pubDate>Sat, 12 Dec 2026 12:36:46 -0600</pubDate>
+  <comments>https://lobste.rs/s/lzmmd7/there_are_two_kinds_theorems</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/lzmmd7/there_are_two_kinds_theorems"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>math</category>
+</item>
+<item>
+  <title>Reminder: London meetup tomorrow at 1pm</title>
+  <link>https://lobste.rs/s/yopuze/reminder_london_meetup_tomorrow_at_1pm</link>
+  <guid>https://lobste.rs/s/yopuze</guid>
+  <author> by prole</author>
+  <pubDate>Sat, 12 Dec 2026 06:15:52 -0600</pubDate>
+  <comments>https://lobste.rs/s/yopuze/reminder_london_meetup_tomorrow_at_1pm</comments>
+  <description>&lt;p&gt;Link: &lt;a href="https://lobste.rs/s/l8cjcz/london_meetup_13th_december_2026" rel="ugc"&gt;https://lobste.rs/s/l8cjcz/london_meetup_13th_december_2026&lt;/a&gt;&lt;/p&gt;
+</description>
+  <category>event</category>
+</item>
+<item>
+  <title>L4 In Small Pieces</title>
+  <link>https://tk.inc/blog/l4-in-small-pieces/</link>
+  <guid>https://lobste.rs/s/nfy9ny</guid>
+  <author>tk.inc via GrayGnome</author>
+  <pubDate>Fri, 11 Dec 2026 20:02:12 -0600</pubDate>
+  <comments>https://lobste.rs/s/nfy9ny/l4_small_pieces</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/nfy9ny/l4_small_pieces"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>osdev</category>
+</item>
+<item>
+  <title>Software archaeology: a hard-coded check for Hyperterminal in WinExec</title>
+  <link>http://joxeankoret.com/posts/the-winexec-hyperterminal-mystery/</link>
+  <guid>https://lobste.rs/s/afw8j0</guid>
+  <author>joxeankoret.com via calvin</author>
+  <pubDate>Sat, 12 Dec 2026 08:54:26 -0600</pubDate>
+  <comments>https://lobste.rs/s/afw8j0/software_archaeology_hard_coded_check</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/afw8j0/software_archaeology_hard_coded_check"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>reversing</category>
+  <category>windows</category>
+</item>
+<item>
+  <title>Sony's Camera BootROM Backdoor</title>
+  <link>https://www.da.vidbuchanan.co.uk/blog/sony-backdoor.html</link>
+  <guid>https://lobste.rs/s/ziszxd</guid>
+  <author>da.vidbuchanan.co.uk by retr0id</author>
+  <pubDate>Fri, 11 Dec 2026 10:46:39 -0600</pubDate>
+  <comments>https://lobste.rs/s/ziszxd/sony_s_camera_bootrom_backdoor</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/ziszxd/sony_s_camera_bootrom_backdoor"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>security</category>
+  <category>reversing</category>
+</item>
+<item>
+  <title>WTF Is NS_ERROR_INVALID_CONTENT_ENCODING?</title>
+  <link>https://joshua.hu/chatgpt-fail-loading-firefox</link>
+  <guid>https://lobste.rs/s/cbgc4k</guid>
+  <author>joshua.hu via robalex</author>
+  <pubDate>Sat, 12 Dec 2026 05:35:03 -0600</pubDate>
+  <comments>https://lobste.rs/s/cbgc4k/wtf_is_ns_error_invalid_content_encoding</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/cbgc4k/wtf_is_ns_error_invalid_content_encoding"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>browsers</category>
+</item>
+<item>
+  <title>1.111B Class .xyz domains</title>
+  <link>https://gowtham.dev/blog/1-111-class.html</link>
+  <guid>https://lobste.rs/s/w2b0wx</guid>
+  <author>gowtham.dev by gowthamgts</author>
+  <pubDate>Fri, 11 Dec 2026 02:36:33 -0600</pubDate>
+  <comments>https://lobste.rs/s/w2b0wx/1_111b_class_xyz_domains</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/w2b0wx/1_111b_class_xyz_domains"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>networking</category>
+  <category>web</category>
+</item>
+<item>
+  <title>microecta: A lightweight library for enumerative program synthesis</title>
+  <link>https://www.linkedin.com/posts/tritlo_haskell-programsynthesis-functionalprogramming-share-7470176258899841025-FBz1/</link>
+  <guid>https://lobste.rs/s/kyod9r</guid>
+  <author>linkedin.com via jkoppel</author>
+  <pubDate>Sat, 12 Dec 2026 15:53:13 -0600</pubDate>
+  <comments>https://lobste.rs/s/kyod9r/microecta_lightweight_library_for</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/kyod9r/microecta_lightweight_library_for"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>haskell</category>
+  <category>plt</category>
+</item>
+<item>
+  <title>A Statement from Cryptography Researchers</title>
+  <link>https://cryptography-letter.ai/</link>
+  <guid>https://lobste.rs/s/qtl2h5</guid>
+  <author>cryptography-letter.ai via connorboyle</author>
+  <pubDate>Fri, 11 Dec 2026 11:05:35 -0600</pubDate>
+  <comments>https://lobste.rs/s/qtl2h5/statement_from_cryptography</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/qtl2h5/statement_from_cryptography"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>cryptography</category>
+  <category>ai</category>
+</item>
+<item>
+  <title>Servo 0.9.0 (or November in Servo)</title>
+  <link>https://servo.org/blog/2026/12/11/servo-0.9.0-release/</link>
+  <guid>https://lobste.rs/s/9jz5ix</guid>
+  <author>servo.org via joshsharp</author>
+  <pubDate>Fri, 11 Dec 2026 05:58:35 -0600</pubDate>
+  <comments>https://lobste.rs/s/9jz5ix/servo_0_9_0_november_servo</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/9jz5ix/servo_0_9_0_november_servo"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>browsers</category>
+  <category>release</category>
+  <category>rust</category>
+</item>
+<item>
+  <title>A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm</title>
+  <link>https://eprint.iacr.org/2026/3187</link>
+  <guid>https://lobste.rs/s/yatl0h</guid>
+  <author>eprint.iacr.org via ndr</author>
+  <pubDate>Fri, 11 Dec 2026 18:24:54 -0600</pubDate>
+  <comments>https://lobste.rs/s/yatl0h/subexponential_time_algorithm_for</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/yatl0h/subexponential_time_algorithm_for"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>cryptography</category>
+</item>
+<item>
+  <title>SAEnguine: Wifi Auth Bypass (and more) on Mediatek Routers</title>
+  <link>https://subjective.work/blog/saenguine/en.html</link>
+  <guid>https://lobste.rs/s/enevyf</guid>
+  <author>subjective.work via refi64</author>
+  <pubDate>Sat, 12 Dec 2026 17:29:40 -0600</pubDate>
+  <comments>https://lobste.rs/s/enevyf/saenguine_wifi_auth_bypass_more_on</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/enevyf/saenguine_wifi_auth_bypass_more_on"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>security</category>
+  <category>networking</category>
+</item>
+<item>
+  <title>A Proof Annotation Language for C#</title>
+  <link>https://risemsr.github.io/blog/2026-12-12-palcs/</link>
+  <guid>https://lobste.rs/s/qaesxs</guid>
+  <author>risemsr.github.io via azhenley</author>
+  <pubDate>Sat, 12 Dec 2026 17:11:01 -0600</pubDate>
+  <comments>https://lobste.rs/s/qaesxs/proof_annotation_language_for_c</comments>
+  <description>&lt;p&gt;&lt;a href="https://lobste.rs/s/qaesxs/proof_annotation_language_for_c"&gt;Comments&lt;/a&gt;&lt;/p&gt;</description>
+  <category>dotnet</category>
+  <category>formalmethods</category>
+</item>
+  </channel>
+</rss>

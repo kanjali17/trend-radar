@@ -1,0 +1,634 @@
+<?xml version="1.0" encoding="UTF-8"?><feed
+	xmlns="http://www.w3.org/2005/Atom"
+	xmlns:thr="http://purl.org/syndication/thread/1.0"
+	xml:lang="en-US"
+	>
+	<title type="text">The Verge</title>
+	<subtitle type="text">The Verge is about technology and how it makes us feel. Founded in 2011, we offer our audience everything from breaking news to reviews to award-winning features and investigations, on our site, in video, and in podcasts.</subtitle>
+
+	<updated>2026-12-12T19:13:34+00:00</updated>
+
+	<link rel="alternate" type="text/html" href="https://www.theverge.com" />
+	<id>https://www.theverge.com/rss/index.xml</id>
+	<link rel="self" type="application/atom+xml" href="https://www.theverge.com/rss/index.xml" />
+
+	<icon>https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/verge-rss-large_80b47e.png?w=150&amp;h=150&amp;crop=1</icon>
+		<entry>
+			
+			<author>
+				<name>Terrence O’Brien</name>
+			</author>
+			
+			<title type="html"><![CDATA[Researchers derailed AI cyberattacks with video games]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games" />
+			<id>https://www.theverge.com/?p=1055420</id>
+			<updated>2026-12-12T14:13:34-05:00</updated>
+			<published>2026-12-12T14:13:02-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Security" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Security firm Tracebit demonstrated that, in some cases, video games could distract AI agents tasked with executing cyberattacks. In an experimental setting, researchers asked several agents to perform a security assessment of a vulnerable AWS environment. But the researchers left roadblocks in their way, in the form of games modeled on Tetris, Space Invaders, Breakout, [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="Illustration of a robot playing video games." data-caption="" data-portal-copyright="Image: Tracebit" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/AI-games-tracebit.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Security firm <a href="https://tracebit.com/blog/agents-play-games">Tracebit</a> demonstrated that, in some cases, <a href="https://agentic.tracebit.com/agents-play-games/">video games could distract AI agents</a> tasked with executing cyberattacks. In an experimental setting, researchers asked several agents to perform a security assessment of a vulnerable AWS environment. But the researchers left roadblocks in their way, in the form of games modeled on Tetris, Space Invaders, Breakout, Pong, NetHack, and Frogger. They found that some agents could be easily distracted and, in the case of Qwen 3.8 Max, which spent 104 of its 120 minutes playing NetHack, could be made to forget its task completely.</p>
+<p class="wp-block-paragraph">While some of the more advanced models seemed able to quickly …</p>
+<p><a href="https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Cameron Faulkner</name>
+			</author>
+			
+			<title type="html"><![CDATA[I tested a bunch of Switch 2 screen protectors, and these are the best]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/reviews/694948/best-switch-2-glass-screen-protector-glossy-matte" />
+			<id>https://www.theverge.com/?p=694948</id>
+			<updated>2026-12-12T13:01:14-05:00</updated>
+			<published>2026-12-12T13:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="Buying Guides" /><category scheme="https://www.theverge.com" term="Entertainment" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="Gaming" /><category scheme="https://www.theverge.com" term="Nintendo" /><category scheme="https://www.theverge.com" term="Tech" /><category scheme="https://www.theverge.com" term="Verge Shopping" />
+							<summary type="html"><![CDATA[A glass screen protector is one of the few essentials that I strongly recommend to every Nintendo Switch 2 owner. In fact, it should be a priority to stick one onto the console’s screen as soon as possible to avoid accidental scratches. To test the candidates below, I installed and removed Switch 2 screen protectors [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="An image focusing on the Nintendo Switch 2, specifically where the right Joy-Con 2 meets the console. " data-caption="This is what a Switch 2 looks like with a glossy glass protector attached to its screen. | Image: Cameron Faulkner / The Verge" data-portal-copyright="Image: Cameron Faulkner / The Verge" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/glossyRAWshowcase.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+	This is what a Switch 2 looks like with a glossy glass protector attached to its screen. | Image: Cameron Faulkner / The Verge	</figcaption>
+</figure>
+<p class="has-text-align-none wp-block-paragraph">A glass screen protector is one of the few essentials that I strongly recommend to every Nintendo Switch 2 owner. In fact, it should be a priority to stick one onto the console’s screen as soon as possible to avoid accidental scratches.</p>
+
+<p class="has-text-align-none wp-block-paragraph">To test the candidates below, I installed and removed Switch 2 screen protectors on my console at an alarming rate, more than any sane person should, and here are the most important takeaways:</p>
+
+<ul class="wp-block-list">
+<li>Do not buy a flimsy plastic screen protector. They are a waste of money and won’t protect your console.</li>
+
+
+
+<li>It’s impossible to tell different brands’ protectors apart once they’re on your screen; product packaging and the installation process are the biggest differences (and key factors that increase cost).</li>
+
+
+
+<li>Some protectors are glossy and some anti-reflective, each with its own trade-offs. For my money, glossy is the way to go. The matte finish looks good, but it reduces the screen&#8217;s vividness and viewing angles.</li>
+</ul>
+
+
+
+
+
+
+
+<p class="has-text-align-none wp-block-paragraph">Of the options below, I recommend <strong>amFilm’s three-pack of glossy screen protectors</strong>. Not only is the pack affordable (it’s currently listed at $9.99 on <a href="https://www.amazon.com/Compatible-Installation-Transparent-Accessories-Anti-Scratch-SWTCH2-7-9/dp/B0DS73N83B/ref=sr_1_1?crid=231EBG3UY5Q1Y&amp;dib=eyJ2IjoiMSJ9.JMr6OSZhN-me8fKx8Im9R7U5j4AtUW8FmAj8fOrmMVp_kd7IaANV23xirhpm-Nu3u-IW9iIW7MNKWLynDfeCvTM2LeTAqiwbCro0UMaMS5CO4mvnbSCGtxMxuaMqvAZXGtL2vxQlcWcs5Fkgaa1I2ZKVRowy8OLW-Wax7noSoOMqPYLkUO3_7nsVKhEqEfF6M9s17fsV_zGG7C56ySqBsYVn15FHF4z6XBZwn9q2mf4ZfMiNLS2t3-hVQAqp9kyDNUcMHg7duxH_HIS8GqbcYDIlf69VsTAA2fMFoFGokFQ.yZ4lHneAbW6omJP3ynK2hf1RHRN3D5G-yXRBUxDOPHg&amp;dib_tag=se&amp;keywords=amfilm%2Bswitch%2B2&amp;qid=1751290880&amp;s=electronics&amp;sprefix=amfilm%2Bswitch%2B2%2Celectronics%2C78&amp;sr=1-1&amp;th=1">Amazon</a>), but the included tray also helps align the glass protector for easy, bubble-free installation. I’ve used this company’s screen protectors on various gadgets for years, and I prefer the glossy option over the matte finish because it lets the Switch 2’s screen shine through.</p>
+
+<div class="image-slider">
+	<div class="image-slider">
+		
+<img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/glossypikmin4mainRAW.jpg?quality=90&amp;strip=all&amp;crop=0,0.010773540185305,100,99.978452919629" alt="" title="" data-has-syndication-rights="1" data-caption="&lt;em&gt;Here’s what the Switch 2 looks like with a glossy screen protector.&lt;/em&gt; | Photo: Cameron Faulkner / The Verge" data-portal-copyright="Photo: Cameron Faulkner / The Verge" />
+
+<img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/pikmin4matteRAW.jpg?quality=90&amp;strip=all&amp;crop=0,5.4531490015361,100,89.093701996928" alt="" title="" data-has-syndication-rights="1" data-caption="&lt;em&gt;Here’s what the Switch 2 looks like with a matte screen protector.&lt;/em&gt; | Photo: Cameron Faulkner / The Verge" data-portal-copyright="Photo: Cameron Faulkner / The Verge" />
+
+<img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/glossypikminsideRAW.jpg?quality=90&amp;strip=all&amp;crop=0,5.4531490015361,100,89.093701996928" alt="" title="" data-has-syndication-rights="1" data-caption="&lt;em&gt;Back to a glossy screen protector for a different view.&lt;/em&gt; | Photo: Cameron Faulkner / The Verge" data-portal-copyright="Photo: Cameron Faulkner / The Verge" />
+
+<img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/pikmin4sidematteRAW.jpg?quality=90&amp;strip=all&amp;crop=0,0,100,100" alt="" title="" data-has-syndication-rights="1" data-caption="&lt;em&gt;The matte screen protector neutralizes the glare, at the cost of contrast.&lt;/em&gt; | Photo: Cameron Faulkner / The Verge" data-portal-copyright="Photo: Cameron Faulkner / The Verge" />
+
+<img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/glossyRAWshowcase.jpg?quality=90&amp;strip=all&amp;crop=0,0.010773540185305,100,99.978452919629" alt="" title="" data-has-syndication-rights="1" data-caption="&lt;em&gt;The glossy screen protector makes the Switch 2 a fingerprint magnet.&lt;/em&gt; | Photo: Cameron Faulkner / The Verge" data-portal-copyright="Photo: Cameron Faulkner / The Verge" />
+
+<img src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/screenmatteRAW.jpg?quality=90&amp;strip=all&amp;crop=0,0.0060146758089701,100,99.987970648382" alt="" title="" data-has-syndication-rights="1" data-caption="&lt;em&gt;The matte protector still picks up smudges, but fewer of them&lt;/em&gt; | Photo: Cameron Faulkner / The Verge" data-portal-copyright="Photo: Cameron Faulkner / The Verge" />
+	</div>
+</div>
+
+<div class="product-block"><h3>amFilm Tempered Glass Screen Protector (three-pack)</h3>
+<div class="product-description">My go-to screen protector brand for years has been amFilm. Three glossy tempered glass sheets come in the box, and the tools make installation fairly simple. <a href="https://amzn.to/3ZS0lty" target="_blank">JSAUX’s model</a> is just as good based on my testing, and just as affordable.</div>
+<figure class="product-image"><img width="300" height="200" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/amfilmbasic.jpg?w=300" class="attachment-medium size-medium" alt="" /></figure>
+<h3>Where to Buy:</h3><ul><li><a href="https://www.amazon.com/Compatible-Installation-Transparent-Accessories-Anti-Scratch-SWTCH2-7-9/dp/B0DS73N83B/ref=sr_1_1?crid=231EBG3UY5Q1Y&amp;dib=eyJ2IjoiMSJ9.JMr6OSZhN-me8fKx8Im9R7U5j4AtUW8FmAj8fOrmMVp_kd7IaANV23xirhpm-Nu3u-IW9iIW7MNKWLynDfeCvTM2LeTAqiwbCro0UMaMS5CO4mvnbSCGtxMxuaMqvAZXGtL2vxQlcWcs5Fkgaa1I2ZKVRowy8OLW-Wax7noSoOMqPYLkUO3_7nsVKhEqEfF6M9s17fsV_zGG7C56ySqBsYVn15FHF4z6XBZwn9q2mf4ZfMiNLS2t3-hVQAqp9kyDNUcMHg7duxH_HIS8GqbcYDIlf69VsTAA2fMFoFGokFQ.yZ4lHneAbW6omJP3ynK2hf1RHRN3D5G-yXRBUxDOPHg&amp;dib_tag=se&amp;keywords=amfilm%2Bswitch%2B2&amp;qid=1751290880&amp;s=electronics&amp;sprefix=amfilm%2Bswitch%2B2%2Celectronics%2C78&amp;sr=1-1&amp;th=1"> $9.99 at <strong>Amazon</strong></a></li></ul></div>
+
+<div class="product-block"><h3>amFilm OneTouch Glossy Screen Protector (two-pack)</h3>
+<div class="product-description">In keeping up with some brands that offer faster installations, amFilm offers a two-pack of glossy protectors that includes a “OneTouch” tray. Remove the protector’s bottom film, attach the tray to your device, and then press gently on the protector until it’s fully applied.</div>
+<figure class="product-image"><img width="300" height="200" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/amfilmOneTouchglossy.jpg?w=300" class="attachment-medium size-medium" alt="" /></figure>
+<h3>Where to Buy:</h3><ul><li><a href="https://www.amazon.com/Auto-Alignment-Protector-Accessories-Installation-Anti-Scratch-Ultra-Clear/dp/B0DRCKDWD1"> $8.99 at <strong>Amazon</strong></a></li></ul></div>
+
+<div class="product-block"><h3>Dbrand Prism 2.0 Screen Protector (two-pack)</h3>
+<div class="product-description">Dbrand’s Prism 2.0 includes two glass protectors for the Switch 2, each nestled into plastic cases that fit perfectly around the edges of the console (with the Joy-Con 2 removed). $34.99 is expensive for two protectors, but if simplicity and elegant packaging trump value, then this is a good option.</div>
+<figure class="product-image"><img width="300" height="200" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/dbrandprism.jpg?w=300" class="attachment-medium size-medium" alt="" /></figure>
+<h3>Where to Buy:</h3><ul><li><a href="https://www.bestbuy.com/product/dbrand-prism-2-0-screen-protector-for-nintendo-switch-2-clear/J89GJY737Q/sku/6643494"> $34.95 at <strong>Best Buy</strong></a></li><li><a href="https://dbrand.com/shop/prism/nintendo-switch-2-tempered-glass-screen-protectors"> <strike>$34.95</strike> $19.95 at <strong>Dbrand</strong></a></li></ul></div>
+
+<div class="product-block"><h3>Genki Aegis Shield Tempered Glass Screen Protector (two-pack)</h3>
+<div class="product-description">Genki offers a cheaper alternative to Dbrand with the Aegis Shield. It includes two protectors, and the installation process is nearly identical: just align the plastic frame with the console, pull the tab, and run your finger across the exposed section of the frame.</div>
+<figure class="product-image"><img loading="lazy" width="300" height="200" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/aegisshield.jpg?w=300" class="attachment-medium size-medium" alt="" /></figure>
+<h3>Where to Buy:</h3><ul><li><a href="https://www.amazon.com/GENKI-Aegis-Shield-Nintendo-Switch/dp/B0F9DVXWFJ/"> <strike>$15.99</strike> $14.24 at <strong>Amazon</strong></a></li><li><a href="https://www.genkithings.com/products/aegis-shield"> $20 at <strong>Genki</strong></a></li></ul></div>
+
+<div class="product-block"><h3>amFilm Matte Tempered Glass Screen Protector (two-pack)</h3>
+<div class="product-description">This is one of the most affordable options if you want to go the matte-textured route. AmFilm’s two-pack includes a plastic frame that serves as a guide to align the protector just right. <a href="https://amzn.to/3G1DtBa" target="_blank">JSAUX</a> makes a similar product that’s roughly the same price.</div>
+<figure class="product-image"><img loading="lazy" width="300" height="200" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/amfilmbasicmatte.jpg?w=300" class="attachment-medium size-medium" alt="" /></figure>
+<h3>Where to Buy:</h3><ul><li><a href="https://www.amazon.com/amFilm-Tempered-Screen-Protector-Nintendo-Switch/dp/B0DS5JLYF1"> $9.99 at <strong>Amazon</strong></a></li></ul></div>
+
+<div class="product-block"><h3>amFilm OneTouch Matte Screen Protector (two-pack)</h3>
+<div class="product-description">AmFilm also sells a two-pack with a OneTouch frame for easier installation. Again, keep in mind that opting for matte over glossy will reduce glare, but at the cost of viewing angles as well as the full vivid quality of the Switch 2’s screen. That’ll be an acceptable tradeoff for some, but not all people.</div>
+<figure class="product-image"><img loading="lazy" width="300" height="200" src="https://platform.theverge.com/wp-content/uploads/sites/2/2025/06/amfilmonetouchmatte.jpg?w=300" class="attachment-medium size-medium" alt="" /></figure>
+<h3>Where to Buy:</h3><ul><li><a href="https://www.amazon.com/Auto-Alignment-OneTouch-Protector-Installation-Sensitive-Fingerprint/dp/B0DRY2VVHP/?th=1"> $12.99 at <strong>Amazon</strong></a></li></ul></div>
+
+<p class="has-text-align-none wp-block-paragraph"><em><strong>Update, December 12th</strong>: Adjusted to reflect current pricing and availability.</em></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Justine Calma</name>
+			</author>
+			
+			<title type="html"><![CDATA[OpenAI’s new water and power numbers are missing the big picture]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures" />
+			<id>https://www.theverge.com/?p=1055225</id>
+			<updated>2026-12-12T12:24:57-05:00</updated>
+			<published>2026-12-12T12:24:57-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Analysis" /><category scheme="https://www.theverge.com" term="Energy" /><category scheme="https://www.theverge.com" term="Environment" /><category scheme="https://www.theverge.com" term="OpenAI" /><category scheme="https://www.theverge.com" term="Report" /><category scheme="https://www.theverge.com" term="Science" />
+							<summary type="html"><![CDATA[OpenAI is measuring its environmental impact in sesame seeds and seconds of TV watched, not the toll data centers actually take in communities. In a new technical report and blog post published this week, OpenAI revealed that a single ChatGPT query uses a median 0.33 watt-hours of energy - or roughly 15 seconds of television [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="Photo collage of a data center." data-caption="" data-portal-copyright="Image: Cath Virginia / The Verge, Getty Images" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/04/STKS528_DATA_CENTERS_D.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">OpenAI is measuring its environmental impact in sesame seeds and seconds of TV watched, not the toll data centers actually take in communities.</p>
+<p class="wp-block-paragraph">In a new <a href="https://cdn.openai.com/pdf/inference-energy-and-water-use.pdf">technical report</a> and <a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/">blog post</a> published this week, OpenAI revealed that a single ChatGPT query uses a median 0.33 watt-hours of energy - or roughly 15 seconds of television - and 0.002 milliliters of water, a drop the size of a sesame seed.</p>
+<p class="wp-block-paragraph">But buried in the disclosures is a crucial caveat: OpenAI is measuring individual queries, not the massive data centers running them - and certainly not the impact on the communities living in their shadows.</p>
+<figure class="wp-block-pullquote"><blockquote><p>"It measures queries, not communities."</p></blockquote></figure>
+<p class="wp-block-paragraph">Gi …</p>
+<p><a href="https://www.theverge.com/report/1055225/openai-chatgpt-water-electricity-disclosures">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Terrence O’Brien</name>
+			</author>
+			
+			<title type="html"><![CDATA[Ledger tells Taproot users to move funds]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1055404/ledger-tells-taproot-users-to-move-funds" />
+			<id>https://www.theverge.com/?p=1055404</id>
+			<updated>2026-12-12T12:20:14-05:00</updated>
+			<published>2026-12-12T12:20:14-05:00</published>
+			<category scheme="https://www.theverge.com" term="Crypto" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Security" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Crypto wallet maker Ledger has confirmed a flaw in older versions of its Bitcoin app that left users with Taproot addresses vulnerable. In a post on X, the company said: If you use Bitcoin Taproot (bc1p) and have sent bitcoin from an address using a Ledger Bitcoin app older than 2.6.0, treat the whole account [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="An illustration showing coins with the Ethereum logo on it" data-caption="" data-portal-copyright="Image: Cath Virginia / The Verge" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/01/STK428_CRYPTO_3_D.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Crypto wallet maker <a href="https://x.com/Ledger/status/2131354207596744812?s=19">Ledger</a> has <a href="https://www.theblock.co/news/business/2026-12-11-ledger-confirms-flaw-in-older-bitcoin-app-versions-urges-affected-taproot-users-to-move-funds-today-454711">confirmed a flaw</a> in older versions of its Bitcoin app that left users with Taproot addresses vulnerable. In a <a href="https://x.com/Ledger/status/2131323321278943706">post on X</a>, the company said:</p>
+<blockquote class="wp-block-quote is-layout-flow wp-block-quote-is-layout-flow">
+<p class="wp-block-paragraph">If you use Bitcoin Taproot (bc1p) and have sent bitcoin from an address using a Ledger Bitcoin app older than 2.6.0, treat the whole account as potentially at risk and move your funds today.</p>
+<p class="wp-block-paragraph">Your secret recovery phrase is not affected.</p>
+</blockquote>
+<p class="wp-block-paragraph"><a href="https://x.com/glxyresearch/status/2131256199534280881">Galaxy Research</a> identified the flaw and estimated that around 1,200 BTC was potentially left vulnerable. This followed users reporting online that their accounts had been drained. Galaxy said that it had identified <a href="https://x.com/glxyresearch/status/2131256214767984912">22 Taproot addresses</a>  …</p>
+<p><a href="https://www.theverge.com/tech/1055404/ledger-tells-taproot-users-to-move-funds">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Terrence O’Brien</name>
+			</author>
+			
+			<title type="html"><![CDATA[Boys Noize on his tech obsessions and investing in yourself]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/entertainment/1053338/alex-ridha-boys-noize-interview-questionnaire" />
+			<id>https://www.theverge.com/?p=1053338</id>
+			<updated>2026-12-09T16:16:41-05:00</updated>
+			<published>2026-12-12T11:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="Entertainment" /><category scheme="https://www.theverge.com" term="Interview" /><category scheme="https://www.theverge.com" term="Music" /><category scheme="https://www.theverge.com" term="Report" />
+							<summary type="html"><![CDATA[Alex Ridha, better known as Boys Noize, has had a busy year, touring with Nine Inch Nails, releasing a collaborative album with the band called Nine Inch Noize, and dropping his sixth solo studio record, 7llvsion. Now he's out on the road, touring the world, and hitting the festival circuit. We wanted to know where [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="Boys Noize standing in a chainlink covered walkway." data-caption="" data-portal-copyright="Photo: Ian Buosi" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/Boys-Noize-pls-cr-Ian-Buosi.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Alex Ridha, better known as <a href="https://www.theverge.com/entertainment/1038444/boys-noize-7llvsion-interview">Boys Noize</a>, has had a busy year, touring with Nine Inch Nails, releasing a collaborative album with the band called Nine Inch Noize, and dropping his sixth solo studio record, <em>7llvsion</em>. Now he's out on the road, touring the world, and hitting the festival circuit. We wanted to know where Alex retreats to online when he needs to unwind, what tool he can't live without, and what he thinks is worth spending money on.</p>
+<p class="wp-block-paragraph">Alex gave a number of surprising and thoughtful answers. He also took us on a little trip down memory lane and talked about <a href="https://youtu.be/5IsghOIgdLY">CamelPhat</a>, a beloved effect plug-in discontinued in 2015 after the company Cam …</p>
+<p><a href="https://www.theverge.com/entertainment/1053338/alex-ridha-boys-noize-interview-questionnaire">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Nilay Patel</name>
+			</author>
+			
+			<title type="html"><![CDATA[Why the SpaceX-Tesla merger fell apart]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/podcast/1049445/why-the-spacex-tesla-merger-fell-apart" />
+			<id>https://www.theverge.com/?p=1049445</id>
+			<updated>2026-12-12T09:24:50-05:00</updated>
+			<published>2026-12-12T10:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="Decoder" /><category scheme="https://www.theverge.com" term="Electric Cars" /><category scheme="https://www.theverge.com" term="Podcasts" /><category scheme="https://www.theverge.com" term="Science" /><category scheme="https://www.theverge.com" term="Space" /><category scheme="https://www.theverge.com" term="SpaceX" /><category scheme="https://www.theverge.com" term="Tech" /><category scheme="https://www.theverge.com" term="Tesla" /><category scheme="https://www.theverge.com" term="Transportation" />
+							<summary type="html"><![CDATA[Today, I&#8217;m talking with former superstar Verge reporter Sean O&#8217;Kane, who just joined The Wall Street Journal to cover Tesla. He&#8217;s here to talk about one of the biggest surprises in Elon Musk&#8217;s world in a while: the proposed merger between SpaceX and Tesla, which was abruptly called off just as people thought a deal [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="A photo illustration of Elon Musk, the Tesla logo, and a SpaceX rocket." data-caption="" data-portal-copyright="The Verge, Getty Images﻿" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/268913_Tesla_Reporter_Sean_OKane_CVirginia.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="has-drop-cap wp-block-paragraph">Today, I&#8217;m talking with former superstar Verge reporter Sean O&#8217;Kane, who just joined The Wall Street Journal to cover Tesla. He&#8217;s here to talk about one of the biggest surprises in Elon Musk&#8217;s world in a while: the proposed merger between SpaceX and Tesla, which was abruptly called off just as people thought a deal might be announced.</p>
+
+<p class="wp-block-paragraph">Sean and I got into why the deal fell apart, which mostly comes down to the numbers, and then the much bigger question of what happens to Tesla now. The car business that used to fund everything is struggling, and Tesla is basically eating itself from the inside out to build robotaxis and Optimus robots, all while trying to figure out how to pay for some very expensive AI ambitions. And of course, we had to talk a little about Elon himself, who has been strangely quiet about all of this.</p>
+
+<p class="wp-block-paragraph">Before we get going, a quick heads up: on January 7, we&#8217;re taking over the Brooklyn Bowl in Las Vegas for a live Decoder at CES with Billboard&#8217;s Kristin Robinson, digging into the future of tech and entertainment. Then stick around, because The Vergecast is taking the stage right after. It&#8217;s free, but you&#8217;ll need to RSVP at <a href="https://theverge.com/decoderlive" data-type="link" data-id="theverge.com/decoderlive">theverge.com/decoderlive</a>. There&#8217;ll be bowling, drinks, and food, which is honestly the best deal you&#8217;ll find on the Strip all week.</p>
+
+<p class="wp-block-paragraph">And of course, don&#8217;t forget to subscribe to Decoder on YouTube, where we put out new episodes every Monday and Thursday.</p>
+
+<p class="wp-block-paragraph">Okay: Wall Street Journal Tesla reporter Sean O&#8217;Kane. Here we go.</p>
+<div class="megaphone-embed"><a href="https://playlist.megaphone.fm/?e=VMP4432531841" target="_blank" rel="noopener noreferrer">View Link</a></div>
+<p class="wp-block-paragraph"><strong>Sean O&#8217;Kane, you&#8217;re the Tesla reporter at the Wall Street Journal. Welcome to</strong> <strong><em>Decoder</em></strong><strong>.</strong></p>
+
+<p class="wp-block-paragraph">Thanks for having me.</p>
+
+<p class="wp-block-paragraph"><strong>It&#8217;s just funny to say that because you were also a former</strong> <strong><em>Verge</em></strong> <strong>reporter.</strong></p>
+
+<p class="wp-block-paragraph">Yes.</p>
+
+<p class="wp-block-paragraph"><strong>And as you know, you can check out, but you can never leave.</strong></p>
+
+<p class="wp-block-paragraph">Yes. I feel the force of gravity pulling me back in.</p>
+
+<p class="wp-block-paragraph"><strong>Star reporter Sean O&#8217;Kane is back at</strong> <strong><em>The Verge</em></strong><strong>, everybody. But no, you&#8217;re at the Journal now. You&#8217;ve done excellent work there. You just got there; you&#8217;re the Tesla reporter there. And immediately, you landed a front-page story because Tesla was supposed to kind of go away and instead, it will soldier on. What&#8217;s going on?</strong></p>
+
+<p class="wp-block-paragraph">Yeah. Yeah. Fun moment too, because I was making breakfast for my kid when I got the alert that the Form 8-K had been filed and I was like, &#8220;Sorry, bud. Keep playing on your Switch. You&#8217;re going to eat in like 20 minutes.&#8221; Yeah. I mean, I think this was a surprise to a lot of people, to the point that I think they weren&#8217;t even sure that there was a contingency plan in place. When I saw that alert come through, I was kind of like, &#8220;There&#8217;s no way they just announced it this soon.&#8221; A lot of the reporting, our reporting too, had been that this was probably at least another week or two out. And so the idea that it was maybe going to happen Monday morning, it was like, “No, this can&#8217;t be right.” And then I opened it up, and it was like, “Oh no, we should have expected that there was a chance that this is off, and here it is.”</p>
+
+<p class="wp-block-paragraph">And I think the biggest sticking point that any of us can come across from our reporting and seeing other reporting is that it really just was not right on the numbers. We put a chart up the other day that shows from the moment that this was announced in October to the moment right before it was called off, and the market caps, and both these companies just converged in a way that I think was pretty obvious to see. And you have a company like SpaceX that&#8217;s going to almost certainly absorb Tesla. For them to be equally valued in the public markets just makes it… the math does not really work. So I think the Tesla board and the special committee that was negotiating it were trying to get as much as they could for their shareholders in this deal, in large part because SpaceX shareholders don&#8217;t have a lot of power.</p>
+
+<p class="wp-block-paragraph">When that company went public earlier this year, the way that the IPO is structured and the way that they have reincorporated in Texas put the shareholders in a position where they basically can&#8217;t sue the company. They have no say in what happens at the top because Elon Musk owns something like 80 percent of the voting power. Tesla&#8217;s not that case. Tesla, he only owns about 20 percent and the shareholders, while they&#8217;re overwhelmingly supportive of the company, still have the option at some point to band together and take a stand on things. And everything that we&#8217;ve heard is that the special committee was trying to get them something for that because they&#8217;re trading that in this merger, and they apparently were able to stand their ground enough that they wanted to walk away from it. So I think there&#8217;s still a chance we might see this again down the road, but right now, we&#8217;re done.</p>
+
+<p class="wp-block-paragraph"><strong>I have several thoughts about the idea that the valuations of these two companies have converged. One is that convergence implies two directions. SpaceX has come down, and Tesla shot up. I think I know why Tesla shot up. There&#8217;s going to be some transaction. A lot of people came into the stock to try to get some value out of whatever premium. That sort of makes sense to me. And I want to come back and talk about Tesla&#8217;s valuation outside of that, but it makes sense to me that Tesla stock would go up. There&#8217;s going to be an acquisition; you usually see that happen.</strong></p>
+
+<p class="wp-block-paragraph"><strong>SpaceX has been coming down from its highs, and it seems unusual to me that an Elon Musk company has a valuation come down. These are meme stocks. At the end of the day, these are kind of meme stocks, and understanding why SpaceX drifted down towards Tesla is a little opaque to me. Do you know why that&#8217;s happening? Is it just the market being rational? Is it just that the AI trade might blow up? What&#8217;s going on there?</strong></p>
+
+<p class="wp-block-paragraph">I mean, I think it&#8217;s a mix of those things, unsurprisingly. I think what would be instructive to understand a little bit more about the “why” there is: SpaceX has rebounded in the few days since the merger was called off, kind of understandably, but how durable is that rebound? If it starts to peak off like a roller coaster and it starts trending downward again, then I think you&#8217;re looking at a market that is saying, “Maybe we should pump the brakes on what we&#8217;re thinking about this company.” That’s especially with respect to where it IPO&#8217;d at, what it&#8217;s done since, and in the wake of the Nvidia scandal and what that&#8217;s doing to all these things. There are so many other signals in the space, like Nscale having some trouble, CoreWeave debt, and Oracle debt. All these things are sort of putting pressure on some of these players.</p>
+
+<p class="wp-block-paragraph">The thing that seems to have been supporting SpaceX, more than anything, is that pivot that they made to renting out their compute, which just gave them this bucket of revenue — for the foreseeable future — that they could keep pulling on. And so that was what really, I think, inflated it in the first place. Now you&#8217;re seeing public retail shareholders, investors, and analysts trying to grapple with: Okay, that seems like a durable piece of the business, but what else is there and how fast is the rest going to go? How fast is Starlink going to keep growing and all those things? So I&#8217;m looking for how much of a little honeymoon SpaceX enjoys, post this merger being called off, and whether it keeps rebounding. And if it doesn&#8217;t, then I think there are more questions to be asked.</p>
+
+<p class="wp-block-paragraph"><strong>Yeah. One thesis we keep coming back to on</strong> <strong><em>Decoder</em></strong> <strong>when it comes to Elon&#8217;s companies is they&#8217;re often valued as anything other than what they really are.</strong></p>
+
+<p class="wp-block-paragraph">Sure.</p>
+
+<p class="wp-block-paragraph"><strong>So SpaceX is a rocket launch company; that&#8217;s its business, that&#8217;s a thing it does, but that&#8217;s not where its revenue comes from or even where its valuation comes from. The revenue comes from Starlink, which should be valued like any other telecom company, which is not the multiples you want. You don&#8217;t want AT&amp;T and Verizon&#8217;s balance sheet and multiple in the market. It might be valued as an AI company and have a total addressable market of everyone in the galaxy, or whatever was in their S1, but that has to come into focus.</strong></p>
+
+<p class="wp-block-paragraph"><strong>You probably don&#8217;t want to be valued as a hyperscaler or a neocloud right now because we don&#8217;t know what&#8217;s going to happen with the AI trade. So you have the company that everyone thinks it is, which is the rocket launch company, and then all these other businesses that might support it.</strong></p>
+
+<p class="wp-block-paragraph"><strong>Tesla has been that case for ages. This company has never been valued as a car company. It has always been valued as something else, whether it&#8217;s, I don&#8217;t know, SolarCity, Optimus, AI, or Robotaxis. What happens to Tesla now?</strong></p>
+
+<p class="wp-block-paragraph">I mean, that&#8217;s a really good question. Certainly, people that I&#8217;ve talked to in the company leading up to this moment where the merger fell apart, the employees were kind of like, &#8220;We&#8217;re heads down.” This stayed at the top level. No one was making plans or changing what these people were supposed to be doing. And so I think the current state of the company continues forward, which is frankly a little bit of a boring answer, but it&#8217;s where they&#8217;re going to keep placing all these major bets.</p>
+
+<p class="wp-block-paragraph">They&#8217;re going to keep pushing into expanding Cybercab. As we&#8217;re talking, recording today, they&#8217;re launching Cybercab in Miami. And they&#8217;re going to keep doing those things and focusing on that while also not necessarily retracting the automotive business. They&#8217;re still trying to sell the models that they have, but they certainly have canceled other models. They&#8217;ve stopped production of the Model S and X. They are winding down production of the Cybertruck next year in the face of some very vocal minority of people.</p>
+
+<p class="wp-block-paragraph"><strong>Look, that wiper was a work of art, Sean.</strong></p>
+
+<p class="wp-block-paragraph">Yeah. What&#8217;s the butterfly effect of a Cybertruck wiper wiping and causing a storm around the world?</p>
+
+<p class="wp-block-paragraph">I think one of the interesting things about where Tesla stands now is they have their own sort of AI play, in the sense that they&#8217;re developing AI to power full self-driving (FSD) for the cars, and also apparently for Optimus, the humanoid robot that shares a lot. But there are questions about that side of it because, earlier this year, they were kind of trying to stand shoulder to shoulder with the big tech giants and saying, &#8220;Hey, we want to spend a bunch of money this year too. Our CapEx is going to be X, Y, Z.&#8221; And then we get to the back half of the year, and they weren&#8217;t hitting those targets. They&#8217;re actually coming in under where they were projecting for the CapEx spend this year.</p>
+
+<p class="wp-block-paragraph">That just puts them in kind of a weird spot because people were expecting a lot more of that. Were they pulling some of that back in anticipation of a merger? They didn&#8217;t want to get ahead of themselves? I don&#8217;t really know. But all that is to say: they have a lot that they need to do to reach these big goals that Musk seems to be dragging them towards. And I think the question with Tesla is: what else will they keep cutting?</p>
+
+<p class="wp-block-paragraph">I had a report last week that was about how, inside the Cybercab operation, they&#8217;re starting to take existing parts of the business and infrastructure and repurpose them for the Robotaxi build-out — whether that&#8217;s service and delivery centers or charging stations, things like that. And so you also look at the Cybertruck being canceled, allegedly in favor of building more Cybercabs in that space in Gigafactory Texas, and you just start to see this company that&#8217;s kind of eating itself from the inside out to meet the goals that Elon has set for himself and for the company. I just think that&#8217;s a really interesting moment because we&#8217;ve heard for years that this company was not an automaker anymore. They really view themselves as an AI robotics company, but that has been mostly talk up until this moment where it does look like they&#8217;re trying to make that more of the reality inside the company.</p>
+
+<p class="wp-block-paragraph"><strong>So if you were running a normal company, you would run the auto business red-hot, try to find as much margin in that business as you could to fund the next thing. And if you just rewind, I don&#8217;t know, five or six years, Tesla as an auto business basically confused the entire auto industry. Right?</strong></p>
+
+<p class="wp-block-paragraph">Yeah.</p>
+
+<p class="wp-block-paragraph"><strong>There was infinite demand for the Tesla Model 3 through the heart of the pandemic. And every car maker was like, &#8220;Well, people want Tesla Model 3s. We will make some copy of the Tesla Model 3, and you will love the Volkswagen ID.4.&#8221;</strong></p>
+
+<p class="wp-block-paragraph">Yeah.</p>
+
+<p class="wp-block-paragraph"><strong>And that was not the thing. It just did not work for the rest of the industry because people didn&#8217;t want a car in the shape of a Model 3; they wanted Tesla&#8217;s software and charging infrastructure. That seemed like an enormous advantage for the company. And yet, Elon seems to be utterly bored with all of that, and not actually trying to increase revenue or margin in that business to fund these other ambitions. From your account, he&#8217;s slowly tearing it down.</strong></p>
+
+<p class="wp-block-paragraph">I think you raised a really important point that a lot of people haven&#8217;t thought about when they consider where the car business goes from here, which is that margin. You think about a couple of years ago, Tesla had unheard-of margins in the automotive business. We&#8217;re talking like 19, 20 percent. That is crazy.</p>
+
+<p class="wp-block-paragraph">The big automakers in the US, at least, they&#8217;re lucky if they get high single digits. They are a volume business because they need that volume in order to turn a profit at all. And Tesla, for a while, when it was kind of on that upswing, especially on the back of the Model Y, was just blowing them out of the water. If they had remained on that trajectory, they could do what you suggested and use that money from the business to fund these new bets.</p>
+
+<p class="wp-block-paragraph">But a lot changed a few years ago, 2024-ish, when you started to see competition come out, and you started to see Tesla eat into that margin in order to compete. They just started slashing prices because they were seeing sales fall. And even as they slashed prices, they kept seeing sales fall. So they were running out of margin to cut. They&#8217;ve gotten to the point where they started selling very stripped-down versions of the Model 3 and Model Y. Even that doesn&#8217;t seem to be helping, at least in the US.</p>
+
+<p class="wp-block-paragraph">Globally, they&#8217;ve been chasing new markets. They&#8217;re bragging about, &#8220;We hit record sales this last quarter in part because we went into Lithuania.&#8221; And it&#8217;s like, how many more Lithuanias are there for them to explore? So you&#8217;re just really seeing this saturation, I think, of the automotive business for them, especially because they now only have two models and there&#8217;s not something new for people to really latch onto.</p>
+
+<p class="wp-block-paragraph">Without that margin, they can&#8217;t run that playbook as you said. Then it becomes a question of: will they continue the automotive business without that margin? And I think that&#8217;s just a calculus I haven&#8217;t seen a lot of people try to make and try to understand.</p>
+
+<p class="wp-block-paragraph"><strong>Yeah. Right next to that is: well, what if we don&#8217;t sell cars to end customers at all, we just put Cybercabs everywhere, and we leverage FSD to run Robotaxi? And again, I just keep making comps to other businesses. Well, now you run Uber, but you run Uber maybe at a more favorable cost structure because you don’t have drivers. But you won&#8217;t have the market size of Uber because the cars don&#8217;t work everywhere yet.</strong></p>
+
+<p class="wp-block-paragraph">Yeah.</p>
+
+<p class="wp-block-paragraph"><strong>Is that just the end state of the car business? Some more efficient version of Uber?</strong></p>
+
+<p class="wp-block-paragraph">I mean, I don&#8217;t think so. I think the interesting thing about that is now we&#8217;re seeing companies like Rivian try to emulate Tesla in a lot of ways. I&#8217;m sure that they wouldn&#8217;t like to hear me say that, but very broadly speaking, I think that&#8217;s partially the case.</p>
+
+<p class="wp-block-paragraph"><strong>I mean, as we&#8217;re speaking this week, Rivian CEO RJ Scaringe introduced an R2 that&#8217;s literally made for Uber with self-driving capabilities.</strong></p>
+
+<p class="wp-block-paragraph">Yes, at their AI and Autonomy Day, which is an event that they started doing after Tesla started doing an AI Day. That&#8217;s a whole other conversation, but I bring them up because they have taken the shape of Tesla in a lot of ways up until now. And when you talk about what the future looks like, is the end state of the automotive business Uber? Musk clearly thinks a version of that is true.</p>
+
+<p class="wp-block-paragraph">I want to come back to that in a second, but Rivian&#8217;s really establishing itself while it&#8217;s doing this deal with Uber, and it wants to build robotaxis. RJ Scaringe just talked about how 80, 90, 95 percent of maybe all car trips will remain personally owned vehicles. So there is this ideological split that&#8217;s starting to happen among some of these companies that are the remaining EV players here in the US. Sorry, legacy OEMs, maybe they&#8217;ll come back; some of them are going to try more than others.</p>
+
+<p class="wp-block-paragraph">But I think that&#8217;s just a really fun thing to think about going forward from now. With respect to Elon&#8217;s comments, I feel like we got one of the most pure Elon things that repeats every once in a while. Recently, at their shareholder meeting, he was like, &#8220;Robotaxis are hard. Taxi business is hard.&#8221; His MO for all this time has been, &#8220;I&#8217;m going to do something new, and I&#8217;m going to do it the way I think is going to work better than anybody else ever thought to do it.&#8221; All these people who are experts in the field will say, &#8220;We didn&#8217;t do it that way because of X, Y, Z.&#8221; And he&#8217;s like, &#8220;You&#8217;re stupid. I&#8217;m not going to listen to you.&#8221;</p>
+
+<p class="wp-block-paragraph">And then eventually he gets to the point where he&#8217;s like… He never gives people credit for telling them that this particular thing was going to be hard. But he gets to the point where he&#8217;s like, &#8220;I have realized that this part of the business is hard.&#8221; And here he was standing on the stage at Gigafactory Texas talking about how people leave bodily fluids in the Cybercabs. And it&#8217;s like, &#8220;Yeah, man, did you ever take a taxi?&#8221;</p>
+
+<p class="wp-block-paragraph"><strong>No.</strong></p>
+
+<p class="wp-block-paragraph">I mean, “No” is-</p>
+
+<p class="wp-block-paragraph"><strong>The answer is no.</strong></p>
+
+<p class="wp-block-paragraph">Clearly the answer is no. And so that&#8217;s very funny to me. I don&#8217;t think enough people have really sat down and tried to think about the size of the fleet that Elon and Tesla want to build, whether the demand will ever meet that size, what that does to modern cities, congestion, and all of that, and then whether or not that&#8217;s a business really worth putting this much money into.</p>
+
+<p class="wp-block-paragraph">That&#8217;s one of the reasons why I&#8217;m really interested to see what Rivian does. Because they have this philosophical difference at the highest level, I think that probably puts a natural cap on their robotaxi ambitions, to some extent, if they want to stay weighted on personal vehicles that become more autonomous over time. And I just think that&#8217;s a really interesting thing to watch over the next few years.</p>
+
+<p class="wp-block-paragraph"><strong>Just a dumb car guy thing to say about Rivian is that they sell a three-row SUV that looks like a three-row SUV.</strong></p>
+
+<p class="wp-block-paragraph">Yeah.</p>
+
+<p class="wp-block-paragraph"><strong>That&#8217;s a thing people in America would like to buy. And I&#8217;m aware that the Tesla Y L exists and can be thought of as a three-row SUV, but just sell something to compete with the Chevy Tahoe, man.</strong></p>
+
+<p class="wp-block-paragraph">I mean, this is another really good example of what I was just talking about where it&#8217;s like, by billions of dollars and stubborn experience, Elon Musk has come to realize that people want a three-row SUV. I think it was during their earnings call, but if not, it was recently when he was talking like, &#8220;Oh, our best-selling trim right now is the Model Y L.&#8221;</p>
+
+<p class="wp-block-paragraph"><strong>He said that in DealBook to Andrew Ross Sorkin.</strong></p>
+
+<p class="wp-block-paragraph">Yeah. And you can just hear the legions of people screaming like, &#8220;Yeah, man, we&#8217;ve been telling you this for years.&#8221; I&#8217;ll never forget being at the Model Y unveil, or the launch event for it, I think in 2019, where at that point in time they were talking about having a version of the original Model Y with a third row with two seats in the back. And it was just the most farcical thing you&#8217;ve ever seen. It would have these two little jump seats that a seven-year-old could fit in, but certainly not a seven-year-old that sprouted early.</p>
+
+<p class="wp-block-paragraph">So it was clear that there are some times within Tesla where you see the employees have been told no, some of the other executives have been told no by Elon, and yet they still try and find ways to do the thing that they think is right. We saw this with what was originally the Cybercab. Elon and the company announced in 2020 that they were going to build a $25,000 EV. Then, there&#8217;s all this reporting in Walter Isaacson&#8217;s book, and some other places, about all this back and forth that happened for years between Franz, the chief designer, and Lars, the VP of engineering. They were championing that idea while Musk just continued to focus on saying, &#8220;No, we don&#8217;t want to build something with the steering wheel and pedals. We want to make it the Cybercab.&#8221;</p>
+
+<p class="wp-block-paragraph">And they tried in secret; even after they said, &#8220;Okay, Elon, we&#8217;ll do it your way,&#8221; they kept developing that one in secret in hopes of convincing him otherwise. Ultimately, they got shot down. I think about that when I think about those Model Y seats where someone was like, &#8220;We&#8217;ll have to make this, and we&#8217;ll have to try to stress to him that people will want it. Hopefully people will buy these weird jump seat versions of the Model Y, and we can use that to show him that we need a three-row SUV.&#8221; But you&#8217;re never going to convince him that way. You&#8217;re always going to have to wait until it&#8217;s a few years down the road and he finally comes to the realization himself.</p>
+
+<p class="wp-block-paragraph"><strong>There&#8217;s another hour that we could do on that idea as applied to the Cybertruck.</strong></p>
+
+<p class="wp-block-paragraph">Yeah.</p>
+
+<p class="wp-block-paragraph"><strong>Right? The most lucrative vehicles for our domestic car makers are $100,000 pickup trucks.</strong></p>
+
+<p class="wp-block-paragraph">Yeah.</p>
+
+<p class="wp-block-paragraph"><strong>And yet somehow, we&#8217;ll set that aside. That&#8217;s another hour of the show. Actually, maybe I&#8217;ll just call you afterwards, Sean. We&#8217;ll just do that at the bar. This all leads me to, again, where does Tesla go from here?</strong></p>
+
+<p class="wp-block-paragraph"><strong>I know what SpaceX is going to do. They&#8217;re going to continue investing in Starlink. They&#8217;re going to do Starlink Mobile. They&#8217;re going to take any points of share away from the big telecoms because people hate them. They will find a more efficient way to run that business, and they&#8217;ll spin whatever flywheel while their AI ambitions develop in whatever directions they develop at SpaceX. And I think I understand that story.</strong></p>
+
+<p class="wp-block-paragraph"><strong>Tesla has a different AI story where they need to develop models that can run Optimus. They need to develop models that can make full self-driving work in many more conditions than it works in today, even as they launch Cybercab Robotaxi in other cities. They can&#8217;t be everywhere in every condition. They&#8217;re not even everywhere in Austin, which is their first city. They have to train some big, expensive models, and they probably have to invest in world models.</strong></p>
+
+<p class="wp-block-paragraph"><strong>There are no off-the-shelf world models for them to invest in, so they need to pay for a lot of compute. They need to prove that Optimus can be the thing that Elon has said it&#8217;s going to be. How do they fund these ambitions?</strong></p>
+
+<p class="wp-block-paragraph">Well, I mean, there&#8217;s a connection between that question and what I raised before about margin. Because their margin has collapsed on the automotive side, one of the things that we saw happen recently, before they started these merger talks, was they went out and lined up $30 billion in accessible debt. We haven&#8217;t really seen them access the debt markets like that in a long time because they&#8217;ve had strong free cash flow. They&#8217;ve been sitting on a pile of cash for quite a long time now, which is around $40 billion, and so they hadn&#8217;t needed to do that, and now they clearly felt the need to do it.</p>
+
+<p class="wp-block-paragraph">I say “need” because this is not the most opportunistic time to go out and raise debt. The interest rates have dampened that unless you&#8217;re a hyperscaler. So I thought that was a very interesting move by them, and I think that&#8217;s the answer there because they don&#8217;t have the same free cash flow. To do the thing to train those models, if your free cash flow is a few small billions every quarter, that&#8217;s great for you, but that&#8217;s not going to feed what you need to do that. So they&#8217;re accessing the debt markets.</p>
+
+<p class="wp-block-paragraph">And then I think it&#8217;s a good point to think about how much more they need to do on the training side. While I think they are, on the Cybercab and Robotaxi, further along, it&#8217;s taken them a long time to get here. But they are doing things now that I think no one expected them to be able to do, like launch a Cybercab that is safely operating, that has had some bumps and scrapes here and there, but hasn&#8217;t had some big catastrophic thing. But you look at the edges, and you&#8217;re like, &#8220;Oh, it&#8217;s still not going over railroad crossings.&#8221; They and all the other players still can&#8217;t distinguish small bollards, chains, or red and white crossing arms. They just don&#8217;t see those things, so there&#8217;s definitely still a lot to be done on the margins. So they need to do that work; you&#8217;re right.</p>
+
+<p class="wp-block-paragraph">And then Optimus is even farther because it’s, I think, in this weird moment where it&#8217;s a valid question to ask: is Optimus&#8230; It took them 10 years, call it, with FSD, from the promise of all your cars being able to drive themselves to something that closely resembles that, even if it&#8217;s not quite all the way there. Is Optimus in that same spot as 2016 FSD right now? Because if it is, that&#8217;s probably trouble for Tesla. If it&#8217;s not and they have a shorter run to something that&#8217;s commercially viable, then that&#8217;s a different conversation.</p>
+
+<p class="wp-block-paragraph">The other thing that I think is really interesting is that they keep pushing Optimus out and what it&#8217;s going to be able to do. And now Musk is talking about 12 to 18 months from now, it&#8217;ll be able to do dishes. And it&#8217;s just like, I don&#8217;t see where the business is in the near term then. So I think it&#8217;s a good question: is the $30 billion that they&#8217;re going to access in this debt arrangement going to be enough for that? I don&#8217;t know where else they go.</p>
+
+<p class="wp-block-paragraph">I think one of the questions about the merger was: was there some sort of&#8230; Because to me, in the merger, Tesla was always going to continue existing as something kind of distinct within SpaceX; that’s sort of how I viewed it in my mind. But the larger company piece of it, if they had combined, would have given them even better access to raise more capital to be able to do these things. So does Tesla have a harder ceiling on what it can raise beyond this $30 billion to try and turn these things into more of a reality? I don&#8217;t know.</p>
+
+<p class="wp-block-paragraph"><strong>It&#8217;s funny. I had a different best-case for the merger, which is that Tesla needs to train a bunch of models that are not the models that exist. And as two companies, if Tesla is getting favorable rates to rent the Colossus data center, then that is a problem. That&#8217;s a problem for SpaceX&#8217;s shareholders, because Anthropic is right there willing to pay whatever number Elon can dream up.</strong></p>
+
+<p class="wp-block-paragraph"><strong>So if you&#8217;re like, &#8220;We&#8217;re going to undercut for our own preferred customer” against something, you actually have a management problem. You have a shareholder lawsuit maybe in the offing. As one company, you get to say, &#8220;Well, we built this infrastructure, and we&#8217;re using it to grow this business.&#8221; And you can&#8217;t look inside and say, &#8220;As a fiduciary to the shareholder, you should have sold that externally.&#8221; That, to me, was always the best case for Tesla: that they need the massive amount of compute at some discount, at some wholesale rate, to build the models and for everything that comes next.</strong></p>
+
+<p class="wp-block-paragraph"><strong>And maybe they&#8217;ll figure it out. These companies are intertwined as all Elon’s companies are intertwined. They are probably still managed very tightly. But that to me was always the best argument for this merger: that you would have access to this compute at a favorable rate in order to leap ahead of Google and Waymo, for example.</strong></p>
+
+<p class="wp-block-paragraph">Yeah. I mean, I think that&#8217;s an interesting thing to think about. Tesla has been doing its own training. It&#8217;s built out its own stuff to train FSD and Optimus up until this point. But yeah, the question has sort of remained whether they need more and where they would turn? And clearly one answer would be SpaceX.</p>
+
+<p class="wp-block-paragraph">So that&#8217;s one of those things where it&#8217;s like, I don&#8217;t even know if they had gotten to the point where they were trying to structure that stuff out in the talks about the merger. There was some reporting that it had been advanced enough to get to press releases and slide decks being done. I don&#8217;t know that they necessarily had all those details figured out. I think there was probably going to be a lot of work to come. If they had made an announcement in the next week or two that they were going to combine, there was still going to be a lot of work done after that to figure out all of those things.</p>
+
+<p class="wp-block-paragraph">Because Musk was trying to be the “very good corporate citizen, Elon Musk” in this whole thing by saying that he recused himself, you could just see the&#8230; It&#8217;s very interesting to see a rare moment for Elon where&#8230; Weirdly, I&#8217;m thinking of that interview with Sam Bankman-Fried before FTX collapsed, where he had his lawyer off-screen, and it&#8217;s like you almost felt that when Elon was talking about this during the SpaceX earnings call. He&#8217;s like, &#8220;I need to be recused from this so that we can do it properly.&#8221; And you can think that one of these lawyers was like, &#8220;Do not do SolarCity again. Don&#8217;t let us get into this problem again.&#8221; So he was like, &#8220;Okay, fine. I&#8217;ll do it.&#8221;</p>
+
+<p class="wp-block-paragraph">I bring that up because I&#8217;m curious how much, even as he recused himself from the merger negotiation process, at least what they said publicly… What was his view on this? Was he looking to combine these things for those kinds of reasons? Was he already making suggestions to people of how this should be structured? Like, right to the heart of your show, did he have an org chart in mind? Was he looking to prefer one of the CFOs over the other? I don&#8217;t know the answers to those questions. If somebody knows, find me on Signal; I&#8217;m easy to find.</p>
+
+<p class="wp-block-paragraph">But I think those are the really interesting things that go way&#8230; We&#8217;ve all gotten focused, I think, on the valuation stuff and why this fell apart, and I think that was a really big part of this. There are so many other things that I&#8217;m curious about: how much progress was made, how these people were thinking about it, and where it could have gone. Thinking about whether or not this probably comes back in six to 12 months, or something like that, will they still be sketching this stuff out on napkins in the meantime in case they come back in a more favorable environment? I don&#8217;t know, but I&#8217;d love to know.</p>
+
+<p class="wp-block-paragraph"><strong>Yeah, that&#8217;s actually where I want to wrap up. One, on the sort of Elon of it all, and two, on the almost religious belief out there that this is not over. I&#8217;ve heard a lot of investors say lately, &#8220;It&#8217;s not over. It&#8217;s definitely going to happen. It has to happen.&#8221;</strong></p>
+
+<p class="wp-block-paragraph"><strong>Let&#8217;s start with the Elon of it all. It would&#8217;ve happened if he wanted it to. We know this about Elon Musk. If he wants his pay package, he will do everything in his power, including relocating his companies out of Delaware to Texas, to get what he wants. The vagaries of corporate governance law do not seem to faze him. And yet, he was very quiet about it, notably reserved in talking about it.</strong></p>
+
+<p class="wp-block-paragraph"><strong>It seemed almost as though he&#8217;d gotten to the point where it needed to happen, maybe for financial reasons, as opposed to just him wanting control of his empire. It&#8217;s not like Tesla shareholders pushed back on Elon Musk. The best reasons to do this are operational and financial. And he almost seemed reserved about that. Like, &#8220;If this is what you all want me to do, you do it and I&#8217;ll see what happens.&#8221; And then he barely talked about it at all.</strong></p>
+
+<p class="wp-block-paragraph"><strong>He seemed notably reserved with Andrew Ross Sorkin at the DealBook Conference. And he was just on with Tim Pool. They didn&#8217;t talk about it at all. He&#8217;s just out thinking about Elon stuff. Is it just that, I don&#8217;t know, Elizabeth Warren is going to be the chair of the Senate Banking Committee, and he&#8217;s just gearing up to say he wasn&#8217;t MAGA and he&#8217;s about to take it full force?</strong></p>
+
+<p class="wp-block-paragraph">Yeah, I can&#8217;t wait to see him do his tight five in a congressional hearing.</p>
+
+<p class="wp-block-paragraph"><strong>He did tweet he would make it more entertaining than Jensen Huang.</strong></p>
+
+<p class="wp-block-paragraph">Yeah, I know. And I struggle to imagine what that means in practice. There is an element of this where, as you&#8217;ve pointed out, they&#8217;re very tightly related companies to begin with. In some sense, they&#8217;re already together in spirit, I guess, is the way to think about it. So in some ways, maybe this didn&#8217;t… I think what&#8217;s so strange is that he was not only quiet about it in the run-up to or in the process as it was going, but he hasn&#8217;t said anything about it publicly since. Not a word that I&#8217;ve seen.</p>
+
+<p class="wp-block-paragraph">So I&#8217;ve been trying to figure out what that implies. Does that mean that he&#8217;s upset about it? Does it mean he doesn&#8217;t really care about it? I think it&#8217;s hard to get a read on that. To some extent, he has spread himself so thin that it&#8217;s almost like I got to believe there&#8217;s a part of him that thinks, &#8220;Well, at least I don&#8217;t have to worry about this for the next few months.&#8221; Because not only does he have all these different companies that he runs, but to your point, there are all these things that they&#8217;re going to have to grapple with.</p>
+
+<p class="wp-block-paragraph">I spoke to Jon McNeill for one of our stories about this; he&#8217;s the former president of Tesla. And I think he was right in saying that the timing of this is just not ideal. Coming off of the Nvidia stuff, the hearing in particular, and looking at the idea that you&#8217;re probably going to be facing at least some kind of hearing next year when the Democrats take control of Congress, you probably couldn&#8217;t pick a worse time to try to do something like this as these two companies. It&#8217;s certainly a difficult time to do it. And so-</p>
+
+<p class="wp-block-paragraph"><strong>So the other argument is that the Trump Department of Justice Antitrust Division will let this sail through at this moment, and it will only get worse.</strong></p>
+
+<p class="wp-block-paragraph">Right, yeah. Could you speed run it and then deal with the aftermath? Yeah, I don&#8217;t know. I think even that was going to be ambitious, because as much as people were thinking about, like, &#8220;Oh man, an announcement by Christmas,&#8221; that was just going to be the announcement that they want to merge. There was still going to be a process that was going to have to play out on the back end of that, which is harder to speed up than just a handshake agreement and some lawyers writing documents.</p>
+
+<p class="wp-block-paragraph">And so I think, as Jon McNeill told me, maybe there&#8217;s a version of this where things cool off by the back half of next year and you are in a better place. You&#8217;ve gone through whatever Musk might have to go through in the first half of next year with Democrats controlling Congress, and then maybe you get back in a place where they might try this again. I don&#8217;t know that it&#8217;s a fait accompli, but there are certainly, to your point, a lot of people who think that.</p>
+
+<p class="wp-block-paragraph"><strong>I don&#8217;t think the Democrats in Congress are going to forget that he was dark gothic MAGA and accept that he&#8217;s not MAGA anymore.</strong></p>
+
+<p class="wp-block-paragraph">I definitely don&#8217;t think that.</p>
+
+<p class="wp-block-paragraph"><strong>I think that the political situation for him is as bad as it can possibly get, for good reason or not.</strong></p>
+
+<p class="wp-block-paragraph"><strong>You mentioned competition earlier. There&#8217;s a world in which the stakes for Tesla just get ever more dire, because it&#8217;s not Rivian that&#8217;s really Tesla&#8217;s competitor; it&#8217;s BYD in China and all the other markets around the world. And we have insulated Tesla from that competition here, but then we also got rid of all the EV subsidies. So now they&#8217;re just competing with gas cars again, and the big automakers like Stellantis are like, &#8220;Screw it. You can buy a V8 for $10,&#8221; and off they go. It&#8217;s succeeding. That&#8217;s what Americans want.</strong></p>
+
+<p class="wp-block-paragraph"><strong>That&#8217;s a lot of competition for just the cars. Then the other competition is going to be in self-driving, and there is just vastly more competition there. There is Waymo; there is Zoox. I&#8217;ve ridden in all these cars. I rode in a Cybercab a couple months ago in Austin. Yes, I got a lot of looks, but the experience of being in a self-driving car is that I&#8217;m on my phone. There&#8217;s no differentiation of experience there really, because once you accept that the car can drive itself, you just look at your phone; that&#8217;s the thing that you do.</strong></p>
+
+<p class="wp-block-paragraph"><strong>That competition is really real. If that&#8217;s where they&#8217;re going and that&#8217;s going to be their business, how do they differentiate? How do they create a moat? How do they price higher than Uber? Because that all seems really hard, and that maybe feels like the biggest question for the future of Tesla.</strong></p>
+
+<p class="wp-block-paragraph">Yeah. I mean, one of the things that I&#8217;ve been trying to think about as I have covered the world of autonomy and robotaxis is that players like Waymo have enjoyed relative quiet and relative sanity up until this point. They have never had a player like Tesla that they have to compete against where you have&#8230; He&#8217;s not exactly Charlie Day screaming “wild card” and jumping out of the back of the van, but he is willing to do things that other CEOs wouldn&#8217;t be willing to do. He&#8217;s willing to cut closer to the bone than pretty much anybody else. And that&#8217;s a dynamic that a Waymo-type company has never had to compete against.</p>
+
+<p class="wp-block-paragraph">And I bring that up because we&#8217;ve already seen the pricing of Cybercab be reliably below Uber, Lyft, Waymo, and whoever. So is that pricing there because of all the vertical integration that Tesla has and it&#8217;s durable? Or is it there because Elon wants to do the Uber playbook from the early 2010s and just undercut everybody? Will he keep going? If it&#8217;s the second case, how far will he cut in order to gain market share? Because you&#8217;re right, the ride experience and a lot of that stuff are pretty similar. I mean, you could argue that some, like Zoox, are really trying to change the in-car cabin experience and offer something that is a little bit different.</p>
+
+<p class="wp-block-paragraph"><strong>Sure.</strong></p>
+
+<p class="wp-block-paragraph">I think, broadly speaking, you&#8217;re right. And so it really does come down to, in a large part, price. And that&#8217;s where I come back to the automotive business and the margin where they just don&#8217;t have the floor that they used to have. If they were doing all of this stuff three years ago when they were still pulling in 20 percent margins on their cars and selling cars easily, they could do that playbook really comfortably; they could really cut. They could offer a robotaxi ride for a dollar and just absolutely crush market share, and try to run some of these other companies out of business. But they don&#8217;t have that position of safety right now in the way that they used to. So in that sense, they&#8217;re really putting a lot of eggs in this basket, and also in the basket of anticipating that Optimus will become a business that will be able to insulate on the back end. And I don&#8217;t really know.</p>
+
+<p class="wp-block-paragraph">That&#8217;s one of the things that I&#8217;m watching for sure: whether they can continue this sort of price undercut and will they be able to compete in that way? And also will people, as they spread to new cities and they try to scale, will they&#8230; There&#8217;s something about the Cybercab that is similar to the Cybertruck. Some of the US sales are rebounding a little on the Model Y and stuff, and that&#8217;s maybe some evidence that some people are not as upset with Tesla and Elon anymore. But the Cybertruck and the Cybercab are these things that just… they announce their presence to you; they are hard to miss. As you said, you got some looks in the Cybercab.</p>
+
+<p class="wp-block-paragraph">Broadly across the US, at the scale that Tesla wants to bring these things to, will people have an affinity for them or will they feel turned off by them? I just think that&#8217;s a really interesting dynamic that we haven&#8217;t seen play out because they haven&#8217;t really scaled Cybercab yet, and we&#8217;re just going to have to see it as it reaches new cities.</p>
+
+<p class="wp-block-paragraph"><strong>Look, I&#8217;ve ridden around in a Cybertruck too. The looks I got in the Cybercab are very different from the looks you get in a Cybertruck, just to say that clear.</strong></p>
+
+<p class="wp-block-paragraph">I can only imagine.</p>
+
+<p class="wp-block-paragraph"><strong>All right. The last question, and I think I know where you&#8217;re going to go. Is this merger coming back? Because if you just follow your chain of thought, you’ve got to come back; they’ve got to do it again; they’ve got to try again.</strong></p>
+
+<p class="wp-block-paragraph">Yeah. I mean, I think at some point they probably will. I think it&#8217;s just a matter of timing. And I think the only thing that would really complicate it is if something really does go wrong in one of these parts of Tesla&#8217;s business before then. In some sense, this is now a race to get to the merger before anything bad happens to the rest of their automotive sales, or a real hangup in the development of Optimus and the ability to scale that.</p>
+
+<p class="wp-block-paragraph">Optimus is far enough out that I think we probably get back to a merger before we find out whether or not there&#8217;s a good business there. With the recent rebound, it seems like FSD is maybe helping some sales in the US. All of that stuff, does it turn around or does it trend in a different direction before we get back to a merger? I think that&#8217;s the only question that I have as to whether or not they would try it again. As long as things are staying the course that Tesla is on now, I think they will come back to it at some point, not too far off from now.</p>
+
+<p class="wp-block-paragraph"><strong>All right. Well, I think I know when you&#8217;re coming back on</strong> <strong><em>Decoder</em></strong><strong>, Sean. Thank you so much for being on the show.</strong></p>
+
+<p class="wp-block-paragraph">Thanks for having me.</p>
+
+<p class="wp-block-paragraph"><em><sub>Questions or comments? Hit us up at decoder@theverge.com. We really do read every email!</sub></em></p>
+
+<p class="wp-block-paragraph"></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Terrence O’Brien</name>
+			</author>
+			
+			<title type="html"><![CDATA[Teenage Engineering’s KO-Amp is almost a knockout]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1054701/teenage-engineering-ko-amp-35-review" />
+			<id>https://www.theverge.com/?p=1054701</id>
+			<updated>2026-12-12T09:46:00-05:00</updated>
+			<published>2026-12-12T09:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="Design" /><category scheme="https://www.theverge.com" term="Entertainment" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="Music" /><category scheme="https://www.theverge.com" term="Reviews" /><category scheme="https://www.theverge.com" term="Speaker Reviews" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[The KO-Amp 35 is your typical Teenage Engineering product. In some ways it's much better than it has any right to be. And in others, it's a head-scratcher the way only a Teenage Engineering product can be. And, of course, it looks cool as hell. The smartest thing TE did, though, was avoid pitching the [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="The Teenage Engineering KO-Amp on a desk with all of its accessories." data-caption="The KO-Amp has a ton color coordinated accessories. | Photo: Terrence O’Brien / The Verge" data-portal-copyright="Photo: Terrence O’Brien / The Verge" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/DSCF1479.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+	The KO-Amp has a ton color coordinated accessories. | Photo: Terrence O’Brien / The Verge	</figcaption>
+</figure>
+<p class="wp-block-paragraph">The <a href="https://www.theverge.com/gadgets/1017022/teenage-engineering-ep-35-instrument-amp">KO-Amp 35</a> is your typical Teenage Engineering product. In some ways it's much better than it has any right to be. And in others, it's a head-scratcher the way only a Teenage Engineering product can be. And, of course, it looks cool as hell.</p>
+<p class="wp-block-paragraph">The smartest thing TE did, though, was avoid pitching the KO-Amp purely as a guitar amp. Guitar players are a fickle bunch. Instead, the company is framing it as a do-everything battery-powered amplifier for guitar, bass, synths, and voice. It's got six inputs (1/4-inch, 1/8-inch, XLR, Bluetooth audio, and two USB-C) plus a whole host of accessories ranging from useful to silly. On paper, it's basica …</p>
+<p><a href="https://www.theverge.com/tech/1054701/teenage-engineering-ko-amp-35-review">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>David Pierce</name>
+			</author>
+			
+			<title type="html"><![CDATA[Time to get back into Fortnite]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/tech/1054968/fortnite-infinite-timberlake-ink-installer" />
+			<id>https://www.theverge.com/?p=1054968</id>
+			<updated>2026-12-11T13:20:38-05:00</updated>
+			<published>2026-12-12T08:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="Apps" /><category scheme="https://www.theverge.com" term="Gadgets" /><category scheme="https://www.theverge.com" term="Installer" /><category scheme="https://www.theverge.com" term="Streaming" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Hi, friends! Welcome to Installer No. 155, your guide to the best and Verge-iest stuff in the world. (If you're new here, welcome, happy 12-12, and also you can read all the old editions at the Installer homepage.) This week, I've been reading about iShowSpeed and Meta's design team and the Clicks Communicator, testing the [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="" data-caption="" data-portal-copyright="Image: David Pierce / The Verge" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/Installer-155.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Hi, friends! Welcome to <em>Installer</em> No. 155, your guide to the best and <em>Verge</em>-iest stuff in the world. (If you're new here, welcome, happy 12-12, and also you can read all the old editions at the <a href="https://www.theverge.com/installer-newsletter"><em>Installer</em> homepage</a>.)</p>
+<p class="wp-block-paragraph">This week, I've been reading about <a href="https://www.teenvogue.com/story/i-show-speed-cover-2026"><strong>iShowSpeed</strong></a> and <a href="https://www.fastcompany.com/91651799/meta-muse-design-apple-brainstrust"><strong>Meta's design team</strong></a> and the <a href="https://www.begiant.ca/stories/ideas/clicks-communicator-phone-kevin-michaluk?__readwiseLocation="><strong>Clicks Communicator</strong></a>, testing the <a href="https://blog.raindrop.io/v7/"><strong>Raindrop 7 beta</strong></a>, installing <a href="https://www.rockstargames.com/VI"><strong><em>GTA VI</em></strong></a> on my Frame TV because apparently I can <a href="https://www.theverge.com/news/1052113/grand-theft-auto-6-xbox-cloud-gaming-samsung-smart-tvs"><strong>just do that</strong></a> now, playing a lot of <a href="https://www.playstack.com/games/solitaireish/"><strong><em>Solitaire(ish)</em></strong></a>, bathing in the sounds of the HomeView's new <a href="https://support.apple.com/en-us/127196"><strong>Soundscapes</strong></a> app, endlessly tweaking my setup of <a href="https://manual.raycast.com/widgets"><strong>Raycast widgets</strong></a>, laughing alone at <a href="https://www.youtube.com/watch?v=HBCrihCHedM"><strong>James Acaster's latest special</strong></a>, and slowly but surely getting my holid …</p>
+<p><a href="https://www.theverge.com/tech/1054968/fortnite-infinite-timberlake-ink-installer">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Charles Pulliam-Moore</name>
+			</author>
+			
+			<title type="html"><![CDATA[AI fan films have none of their low-budget predecessors’ human charm]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/ai-artificial-intelligence/1055263/ai-desi-batman" />
+			<id>https://www.theverge.com/?p=1055263</id>
+			<updated>2026-12-11T17:14:33-05:00</updated>
+			<published>2026-12-12T07:00:00-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Comics" /><category scheme="https://www.theverge.com" term="DC Comics" /><category scheme="https://www.theverge.com" term="Entertainment" /><category scheme="https://www.theverge.com" term="Film" />
+							<summary type="html"><![CDATA[Most of this year's bigger AI "films" like Odysseus: The Fall have just been pale imitations of studio blockbusters. They've been sloppy, but you could see how their creators were trying to mimic the look and feel of professionally produced, prestige features. But one of the latest series of AI productions to hit the internet [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="An AI-generatd image of an Indian man dressed like Batman leaping over a clothesline." data-caption="" data-portal-copyright="Image: Sujal Jaiswar" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/AIBatman.jpg?quality=90&#038;strip=all&#038;crop=0,0,92.466247558594,94.906056078174" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Most of this year's bigger AI "films" like <a href="https://www.theverge.com/entertainment/996499/ai-odyssey-movie-review"><em>Odysseus: The Fall</em></a> <em></em>have just been pale imitations of studio blockbusters. They've been sloppy, but you could see how their creators were <a href="https://www.theverge.com/entertainment/965616/ash-koosha-odysseus-the-fall-foundtain-zero-tilly-norwood">trying to mimic the look and feel</a> of professionally produced, prestige features. But one of the latest series of AI productions to hit the internet appears instead to be inspired by the kinds of low-budget, fan-made projects that used to go viral every few months. But these newer AI videos lack the heart and homespun ingenuity that can make amateur tributes enjoyable to watch.</p>
+<p class="wp-block-paragraph">A few weeks back, 23-year-old Sujal Jaiswar began posting a series of AI-generated video …</p>
+<p><a href="https://www.theverge.com/ai-artificial-intelligence/1055263/ai-desi-batman">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+			<entry>
+			
+			<author>
+				<name>Stevie Bonifield</name>
+			</author>
+			
+			<title type="html"><![CDATA[Google’s SynthID Detector is checking for C2PA metadata now]]></title>
+			<link rel="alternate" type="text/html" href="https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video" />
+			<id>https://www.theverge.com/?p=1055315</id>
+			<updated>2026-12-11T18:13:05-05:00</updated>
+			<published>2026-12-11T18:13:05-05:00</published>
+			<category scheme="https://www.theverge.com" term="AI" /><category scheme="https://www.theverge.com" term="Google" /><category scheme="https://www.theverge.com" term="News" /><category scheme="https://www.theverge.com" term="Tech" />
+							<summary type="html"><![CDATA[Now Google's SynthID Detector can also spot C2PA content credentials, to flag more instances of AI-generated or AI-edited media, and give background on how it was made. SynthID is a Google-developed watermarking approach that can indicate if an upload was made or edited with AI, but it's only supported by a few companies currently, including [&#8230;]]]></summary>
+			
+							<content type="html">
+											<![CDATA[
+
+						
+<figure>
+
+<img alt="A promotional screenshot of Google’s SynthID Detector showing C2PA metadata" data-caption="" data-portal-copyright="Image: Google" data-has-syndication-rights="1" src="https://platform.theverge.com/wp-content/uploads/sites/2/2026/12/google-c2pa-in-synthid-detector.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100" />
+	<figcaption>
+		</figcaption>
+</figure>
+<p class="wp-block-paragraph">Now Google's SynthID Detector can also <a href="https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/">spot C2PA content credentials</a>, to flag more instances of AI-generated or AI-edited media, and give background on how it was made.</p>
+<p class="wp-block-paragraph">SynthID is a <a href="https://www.theverge.com/2023/8/29/23849107/synthid-google-deepmind-ai-image-detector">Google-developed watermarking approach</a> that can indicate if an upload was made or edited with AI, but it's only supported by a few companies currently, including <a href="https://www.theverge.com/ai-artificial-intelligence/933442/openai-synthid-content-credentials-c2pa-expansion">OpenAI</a>, Nvidia, Kakao, and Apple. <a href="https://www.theverge.com/2024/8/21/24223932/c2pa-standard-verify-ai-generated-images-content-credentials">C2PA content credentials</a> have support from a wider list of tools, including Adobe Photoshop and cameras from companies like Canon, Nikon, and Sony. They can provide details like who produced the file, the specific apps or tools they used to create and edit it, assets us …</p>
+<p><a href="https://www.theverge.com/ai-artificial-intelligence/1055315/google-synthid-c2pa-ai-images-video">Read the full story at The Verge.</a></p>
+						]]>
+									</content>
+			
+					</entry>
+	</feed>

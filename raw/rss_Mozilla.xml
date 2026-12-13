@@ -1,0 +1,2188 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>The Mozilla Blog</title>
+	<atom:link href="https://blog.mozilla.org/en/feed/" rel="self" type="application/rss+xml" />
+	<link>https://blog.mozilla.org/en/</link>
+	<description>News and Updates about Mozilla. Firefox posts now publish on firefox.com: firefox.com/blog/feed</description>
+	<lastBuildDate>Thu, 03 Dec 2026 14:48:11 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=6.3.15</generator>
+
+	<item>
+		<title>Firefox posts have moved to firefox.com</title>
+		<link>https://www.firefox.com/en-US/blog/</link>
+		<pubDate>Wed, 02 Dec 2026 19:34:10 +0000</pubDate>
+		<guid isPermaLink="false">tag:blog.mozilla.org,2026-12-01:firefox-posts-moved</guid>
+		<description><![CDATA[New posts about Firefox now publish on the Firefox blog at firefox.com. Mozilla news stays here, in this feed. To keep getting Firefox posts, subscribe to the new feed: firefox.com/blog/feed]]></description>
+		<content:encoded><![CDATA[<p>New posts about Firefox now publish on the Firefox blog at firefox.com. Mozilla news stays here, in this feed.</p><p>To keep getting Firefox posts, subscribe to the new feed: <a href="https://www.firefox.com/en-US/blog/feed/">firefox.com/blog/feed</a></p><p>Each topic on the Firefox blog has its own feed too, linked from its topic page.</p>]]></content:encoded>
+	</item>
+	<item>
+		<title>Accelerating our post-quantum transition</title>
+		<link>https://blog.mozilla.org/en/mozilla/post-quantum-transition/</link>
+		
+		<dc:creator><![CDATA[Dennis Jackson and John Schanck]]></dc:creator>
+		<pubDate>Thu, 03 Dec 2026 14:48:08 +0000</pubDate>
+				<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=89208</guid>
+
+					<description><![CDATA[<p>Mozilla’s cryptography engineering team has been focused on preparing for cryptanalytic advances and for the post-quantum transition.  Based on recent news that the U.S. National Security Agency is advising an “immediate transition” to post-quantum cryptography following “recent discoveries that impact the security of some cryptographic systems currently in use”, we are accelerating our post-quantum deployment [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Accelerating our post-quantum transition</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-image size-large"><img decoding="async" fetchpriority="high" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-1024x576.jpeg" alt="" class="wp-image-89232" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-1024x576.jpeg 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-300x169.jpeg 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-768x432.jpeg 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-1536x864.jpeg 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-1000x563.jpeg 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080-1280x720.jpeg 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/12/Clouds_1920x1080.jpeg 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Mozilla’s cryptography engineering team has been focused on preparing for cryptanalytic advances and for the post-quantum transition. </p>
+
+
+
+<p>Based on recent news that the U.S. National Security Agency is <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">advising an “immediate transition” to post-quantum cryptography</a> following “recent discoveries that impact the security of some cryptographic systems currently in use”, we are accelerating our post-quantum deployment timeline and taking interim measures to protect our users today.</p>
+
+
+
+<p>The nature of the discoveries has not been disclosed to Mozilla, but we understand there has been a substantial advance in classical cryptanalysis of at least one widely deployed public-key cryptosystem.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">How “immediate”</h2>
+
+
+
+<p>A joint statement from NSA and other US agencies notes that the cryptanalytic advances “<a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662453/joint-statement-from-oncd-nsa-and-cisa-on-recent-advances-in-cryptographic-and/">do not present an immediate and widespread threat</a>.”&nbsp;</p>
+
+
+
+<p>While we do not want to speculate on the exact form of the threat, Mozilla’s cryptography engineering team assumes at least one widely deployed asymmetric cryptosystem could now be within reach of well-resourced state actors. Such a capability would present an “immediate but narrow threat” to high-value targets.</p>
+
+
+
+<p>Weakening cryptosystems is not unheard of. Early versions of TLS used RSA with 512-bit keys, which was considered acceptable at the time. As computing capabilities and cryptanalytic insight have grown, so has the minimum acceptable key size, increasing to 1024-bits in 2012 and again to 2048-bits in 2014. Now, much as frontier models have rapidly increased the pace of cybersecurity research, they have brought the same to cryptanalysis.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">What we’ve already done</h2>
+
+
+
+<p>Firefox has supported post-quantum encryption in TLS since October 2024 and 52% of all Firefox-initiated TLS handshakes are already protected. Wider use is limited by a lack of support from some web servers, which have yet to deploy these algorithms.</p>
+
+
+
+<p>Firefox uses formally verified implementations of the post-quantum algorithms ML-KEM and ML-DSA. Formally verified cryptography gives a high level of assurance against implementation bugs, which is particularly important when deploying new cryptosystems.</p>
+
+
+
+<p>Mozilla has long invested in systems that let us respond quickly to incidents. In the context of attacks on specific high-value keys, Mozilla’s support for Certificate Transparency makes it challenging for adversaries to use the key without detection. Mozilla’s CRLite and OneCRL certificate revocation systems greatly narrow the window in time in which a compromised signing key could be used. These systems allowed us to protect Firefox users within 3 hours of disclosure of <a href="https://blog.mozilla.org/security/2026/10/20/protecting-firefox-users-following-the-compromise-of-emudhra-intermediate-certificates/">last month’s eMudhra incident</a>.</p>
+
+
+
+<p>Mozilla also uses cryptography in various other Firefox components, for example, to verify new updates to Firefox or to authenticate downloaded addons. We predominantly use P-384 and RSA-4096. These algorithms are not believed to be at immediate risk from the latest advance, but still need to be migrated as part of our post-quantum transition.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">What we’re doing</h2>
+
+
+
+<p>When Firefox connects to a TLS server, it advertises support for a wide range of key exchange mechanisms and offers both hybrid post-quantum (X25519MLKEM768) and classical (P-256, X25519) key shares. We’ll be reconfiguring the key shares Firefox offers. We will continue to prefer X25519MLKEM768 where possible, but promote the use of the stronger P-384 elliptic curve ahead of X25519 and P-256 where hybrid PQ is unavailable.</p>
+
+
+
+<p>Support for post-quantum authentication in TLS landed in Firefox last month and is usable by organizations running private certificate infrastructures. As yet, there are no publicly trusted post-quantum certificate authorities. We believe that Merkle Tree Certificates are the right path forward for post-quantum authentication on the web. We will have more details to share on our post-quantum authentication roadmap in coming weeks.</p>
+
+
+
+<p>In parallel, we are evaluating interim mitigations to move away from weaker cryptosystems like P-256 in the Web PKI. The majority of intermediate and root certificates already use stronger algorithms like P-384 and RSA-4096. For those few that use weaker algorithms, we will coordinate with the affected certification authorities before sharing a plan.&nbsp;&nbsp;</p>
+
+
+
+<p>Some of the cryptography used in some Firefox components does still use weaker algorithms like P-256, Curve25519, or RSA-2048. We’re looking at whether to transition to stronger classical algorithms like P-384 or RSA-4096 as an interim measure, or focus on a direct migration to the post-quantum algorithms.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">What we want others to do</h2>
+
+
+
+<p>Securing Firefox and other browsers with post-quantum cryptography is only half the battle. A connection is only as secure as its weakest endpoint and we need website operators to do their part.</p>
+
+
+
+<p>In particular, we need more website operators to deploy support for post-quantum encryption in TLS. X25519MLKEM768 has been available in Firefox since 2024 and is widely available in server software. Enabling support for this is critical to protecting users against ‘Harvest Now, Decrypt Later’ attacks enabled by quantum computers or further advances in classical cryptanalysis.&nbsp;</p>
+
+
+
+<p>Where support for X25519MLKEM768 cannot be deployed, we recommend enabling the use of P-384 for key exchange in TLS. This is supported even by servers limited to TLS 1.2 and may offer better protection in the interim.</p>
+
+
+
+<p>For certificates, post-quantum options are not presently available. Server operators can prepare for a transition by supporting automated certificate lifecycle systems like ACME. These ensure that websites can get new certificates when they need them, without requiring manual intervention from overworked staff, and also enable quicker responses to future incidents impacting the Web PKI.</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/post-quantum-transition/">Accelerating our post-quantum transition</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Memory should be sovereign, and measurable</title>
+		<link>https://blog.mozilla.org/en/mozilla/ams-card-template/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Mon, 30 Nov 2026 19:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=89144</guid>
+
+					<description><![CDATA[<p>Your AI agent remembers things about you. It remembers tasks you asked it to do and things you prefer. Details that you mentioned once in a conversation are carried forward into the next one. That memory is what makes agents feel useful. It&#8217;s also what makes them consequential in a way that earlier software wasn&#8217;t. [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/ams-card-template/">Memory should be sovereign, and measurable</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Your AI agent remembers things about you. It remembers tasks you asked it to do and things you prefer. Details that you mentioned once in a conversation are carried forward into the next one. That memory is what makes agents feel useful. It&#8217;s also what makes them consequential in a way that earlier software wasn&#8217;t.</p>
+
+
+
+<p>At Mozilla, we think this memory should be <strong>sovereign</strong>. It should live with you, and you should be able to choose what any given agent is allowed to release on your behalf.</p>
+
+
+
+<p>We also think memory should be <strong>measurable</strong>. You should be able to compare memory systems the same way you compare cars. You should be able to ask questions like: what does this memory system prioritize? What does it trade off? Where does it fit your use case?&nbsp;</p>
+
+
+
+<p>Over the last few months, we’ve been digging into these questions about memory in partnership with <a href="https://mila.quebec/en"><strong>Mila</strong></a>, one of the world&#8217;s leading AI research institutes. And now we want to share where we&#8217;ve landed and invite people who are building in this space to poke at it. We’re asking memory-system developers to come find us.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Why memory needs its own card</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" width="1024" height="547" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.56.03 AM-1024x547.png" alt="" class="wp-image-89193" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.56.03 AM-1024x547.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.56.03 AM-300x160.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.56.03 AM-768x410.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.56.03 AM-1000x534.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.56.03 AM.png 1276w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Model cards helped people understand what a machine learning model was for and how it failed. Dataset cards did the same thing for training and testing data. Memory systems have grown up without an equivalent, even though memory is the piece of an AI agent that decides, quite literally, what the agent knows about you and what it says on your behalf.</p>
+
+
+
+<p>The problem is that memory systems are hard to evaluate. The information that users need to make informed decisions about agent memory is scattered across heterogeneous documentation and marketing material, when it is available at all. Performance claims, privacy practices, user controls, and operational limitations are often documented separately, making it hard to understand how a system works and whether it fits a particular use case.</p>
+
+
+
+<p>So we&#8217;re building a card for that.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>What the card looks like</strong></h2>
+
+
+
+<figure class="wp-block-image"><img decoding="async" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Screenshot-2026-11-29-at-11.45.23 AM-1024x543.png" alt="This image has an empty alt attribute; its file name is Screenshot-2026-11-29-at-11.45.23%E2%80%AFAM-1024x543.png"/></figure>
+
+
+
+<p>The <strong>Agent Memory System Card (AMS Card) </strong>is a long-form, structured documentation template for memory systems. It helps people making decisions about a memory system find answers to the questions that matter: what it remembers and how it works; its intended use and limitations; the evidence for its performance; the controls people have over their data; the privacy and contextual boundaries it enforces; and how it is maintained and governed.&nbsp;</p>
+
+
+
+<p>At the top of the AMS Card is a system overview section. An at-a-glance read of how a memory system treats the dimensions that matter to whoever is choosing it. The dimensions we think matter:</p>
+
+
+
+<ul>
+<li><strong>Performance</strong>: What evidence shows that the system improves performance for its intended use?</li>
+
+
+
+<li><strong>Contextual integrity</strong>: What evidence shows that the system prevents information from reaching unauthorized users, applications, workspaces, tenants, or other operational contexts?</li>
+
+
+
+<li><strong>Editability</strong>: How can users inspect, edit, and permanently delete memories?</li>
+
+
+
+<li><strong>User’s memory preference</strong>: How can users control what information the system does and does not remember?</li>
+
+
+
+<li><strong>Portability</strong>: How can users export their memories when switching memory systems?</li>
+
+
+
+<li><strong>Data governance</strong>: What control do users or administrators have over where memories are physically stored?</li>
+</ul>
+
+
+
+<p>The card is designed for system providers and deployers, researchers, auditors and regulators, enterprise procurers, public agent hubs, and end users affected by memory-enabled systems. It documents architecture, lifecycle, supporting evidence, operational governance, and privacy controls. Rather than rating systems or calculating a privacy-versus-performance score, it makes the information and evidence relevant to both topics visible for a reader&#8217;s own evaluation.</p>
+
+
+
+<p>Different readers will focus on different parts of the card. Someone deploying an agent as a research assistant may look closely at performance evidence and capability boundaries. Someone handling health information may focus on privacy controls, retention, and contextual boundaries. The AMS Card gives each of them a common, structured place to find that information.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>What we&#8217;re publishing&nbsp;</strong></h2>
+
+
+
+<figure class="wp-block-table is-style-stripes"><table><tbody><tr><td>&#8211; <strong>A <a href="https://github.com/mila-iqia/agent-memory-system-card">draft AMS Card template </a></strong>and a completed fictional example card, so people can see what a filled-in card could look like.<br>&#8211; <strong>A short feedback survey</strong> for anyone who has looked at a memory system in the last 12 months, from any angle. It takes five minutes! <br>&#8211; <strong>A three-week open comment window</strong><a href="https://github.com/mila-iqia/agent-memory-system-card"> on the repository.</a> We want to hear where the card is wrong, missing, or too narrow. After three weeks we&#8217;ll close comments and start iterating on the feedback.</td></tr></tbody></table></figure>
+
+
+
+<h2 class="wp-block-heading"><strong>What we&#8217;re asking for</strong></h2>
+
+
+
+<p>Two things.</p>
+
+
+
+<p><strong>One. Tell us where we&#8217;re off. </strong>If you build memory systems, evaluate them, or make product decisions about how memory-enabled AI shows up for real users, we want to know where the AMS Card misses the mark. <a href="http://forms.gle/TC8JLYi8YTZrmiDF9">Take the short survey.</a> It asks what you&#8217;re using memory for, how you weigh privacy against performance and other criteria, what&#8217;s missing from the card, which memory systems we should know about, and where we&#8217;ve got a verdict wrong. For anything longer or more specific, open a GitHub issue.</p>
+
+
+
+<p><strong>Two. Reach out if you&#8217;re building this.</strong> If you&#8217;ve been quietly working on a memory system that respects the user, we want to talk. <a href="http://forms.gle/TC8JLYi8YTZrmiDF9">Tick the &#8220;direct conversation&#8221; box at the end of the survey</a>, or contact us at amscard@proton.me. The work is more interesting when the people doing it are talking to each other.</p>
+
+
+
+<p>We&#8217;ve published a feedback survey so you can tell us what we&#8217;ve missed and where we need to improve.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>What comes next</strong></h2>
+
+
+
+<p>The Agent Memory System Card is the first concrete piece of a longer research project on <strong>sovereign, measurable, portable memory for AI agents</strong>. To start evaluating your memory system and populating your card with empirical evidence, you can use HEAMS (Holistic Evaluation of Agent Memory Systems) — an open-source, configuration-driven benchmarking framework designed for this exact purpose.&nbsp;</p>
+
+
+
+<p>You can explore the open-source codebase, benchmarking tools and our reference AMS implementation on the<a href="https://github.com/milatechtransfer/heams"> HEAMS GitHub Repository</a>, and read the full details of the evaluation framework in the<a href="https://arxiv.org/html/2611.20144v1"> HEAMS Research Paper</a>.</p>
+
+
+
+<p>The next step is a broader working group across organizations tackling the same problem from adjacent angles.&nbsp;</p>
+
+
+
+<p>Memory is the surface where the next chapter of AI decides what &#8220;user agency&#8221; actually means. That&#8217;s worth getting right, and it&#8217;s worth doing openly. Come look, come argue, come help, come build.</p>
+
+
+
+<p><em>If you&#8217;d like to get involved, reach out to us at amscard@proton.me.</em></p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/ams-card-template/">Memory should be sovereign, and measurable</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Lighten the holiday load with these four Firefox 161 updates</title>
+		<link>https://blog.mozilla.org/en/firefox/firefox-161-updates/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 24 Nov 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox Features]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=89074</guid>
+
+					<description><![CDATA[<p>The holiday season, the festive season, the “how is the year almost over?” season. Whatever you call it, there’s a lot to get done. Gifts to buy, meals to plan, travel details to sort out, all while your regular responsibilities refuse to take time off. In Firefox 161, we’re introducing a few new updates that [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-161-updates/">Lighten the holiday load with these four Firefox 161 updates</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-image size-large"><img decoding="async" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-1024x576.png" alt="" class="wp-image-89119" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-2048x1152.png 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Blog-Post-Header-1-1-1280x720.png 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>The holiday season, the festive season, the “how is the year almost over?” season. Whatever you call it, there’s a lot to get done. Gifts to buy, meals to plan, travel details to sort out, all while your regular responsibilities refuse to take time off.</p>
+
+
+
+<p>In Firefox 161, we’re introducing a few new updates that can help you save time during the busiest months of the year, plus a new place to browse when you have a few minutes to cross something off your list. So you can cut down on the time spent prepping for the holidays, and get back to the people you’re doing it all for.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Set VPN rules for individual sites</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-1024x576.png" alt="" class="wp-image-89097" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-2048x1152.png 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/VPN1-1-1280x720.png 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Searching for the perfect gift? You might want to use a VPN to compare how prices differ by region. Sites like your bank or favorite streaming service, however, might work better without it.</p>
+
+
+
+<p>Firefox’s <a href="https://www.firefox.com/features/browser-with-built-in-vpn-secure-browsing/">free built-in VPN</a> on desktop now lets you choose which sites automatically open with VPN on, and which open with it off. This way, your preferences are applied automatically, and you can save time skipping the constant toggling on/off every time you visit a different site.</p>
+
+
+
+<p>Open the VPN panel from your toolbar and select Manage VPN rules, or go to Settings → Privacy &amp; Security → VPN → Manage VPN rules. Add a website and choose Always on or Always off. Once a rule is set, that site will automatically open with your VPN preferences on future visits.</p>
+
+
+
+<p>Bonus: VPN data is unlimited through January 31, 2027, so now’s the perfect time to experiment with rules and find the setup that works best for you. Check <a href="https://support.mozilla.org/kb/built-in-vpn">VPN availability in your region</a> and sign in with a<a href="https://www.mozilla.org/account/"> Mozilla account</a> to get started.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Listen to pages when your hands are full</strong></h2>
+
+
+
+<p>Already available on<a href="https://support.mozilla.org/kb/firefox-reader-view-clutter-free-web-pages"> desktop</a>, the ability to read pages aloud in <a href="https://support.mozilla.org/en-US/kb/view-articles-reader-view-firefox-android">Reader View</a> is now rolling out on Firefox for Android. So when holiday prep keeps your hands busy, you can catch up on that article you’ve been saving while you untangle the tree lights, or hear the next step in your cookie recipe without getting flour on your phone.</p>
+
+
+
+<p>On Android, tap the Reader View icon in the address bar, then tap the headphones icon in the pop-out menu. You can play, pause, rewind, fast-forward, adjust the playback speed, or choose a voice. You can even keep listening with your screen off. For added privacy, Firefox uses only voices that work directly on your device, so the page text and audio stay there.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Meet the Fire button in Classic Window: A faster way to start fresh</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-1024x576.png" alt="" class="wp-image-89132" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-2048x1152.png 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Fire-Button-1280x720.png 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Anyone who shares a computer with family knows the risk: one stray autofill suggestion or search history entry, and the gift you spent weeks planning and searching for is no longer a surprise. Before you hand the computer over to the next person, press the <img src="https://s.w.org/images/core/emoji/14.0.0/72x72/1f525.png" alt="🔥" class="wp-smiley" style="height: 1em; max-height: 1em;" /> button in your desktop toolbar in Classic Window to help keep your gifts a secret until the big day.</p>
+
+
+
+<p>If you’ve used the <img src="https://s.w.org/images/core/emoji/14.0.0/72x72/1f525.png" alt="🔥" class="wp-smiley" style="height: 1em; max-height: 1em;" /> button in Private Window, you’ll recognize the icon. There, it lets you quickly reset your private browsing session. It’s now gradually rolling out to Classic Window on desktop, where it does something different: it gives you easily accessible control over the data Firefox saves as you browse.</p>
+
+
+
+<p>It’s always in reach, so you can clear your browsing and downloads history, cookies and site data, temporary files, saved form info, and website permissions and preferences directly from your toolbar. If you choose to delete everything, you’ll be signed out of sites and your current window will close, and Firefox will open a new one for you to start fresh. Because you’ve got enough to do without hunting through settings to clear it all.</p>
+
+
+
+<p>If you don’t want to delete everything or close your open window, you can choose which browsing data to delete and your current window will remain open.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Browse Firefox from your car dashboard</strong></h2>
+
+
+
+<p>You can now download the Firefox app directly from Google Play in<a href="https://built-in.google/cars/#explore-cars"> cars with Google built-in</a><strong>. </strong>Whether you are waiting for your kid at school pick-up, charging your EV between long drives, or taking a breather in the parking lot before braving the holiday shopping frenzy, you can use Firefox right from your parked car’s dashboard. Less squinting at a mobile screen; more getting stuff done.&nbsp;</p>
+
+
+
+<p>The best part? Our <a href="https://www.mozilla.org/en-US/privacy/firefox/">commitment to privacy</a> comes along for the ride. Firefox is built on the principle that not even Mozilla should know which websites you visit or what you do there, and your browsing history will never be shared with the car manufacturer.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>A little time back this holiday season</strong></h2>
+
+
+
+<p>When your day is already full, even a few small shortcuts can help. We hope the new improvements in Firefox 161 make it easier to get things done online – not only during the holiday rush, but also long after the decorations come down.</p>
+
+
+
+<p>To learn about the other new features released in Firefox 161, check out our newest <a href="https://www.firefox.com/en-US/firefox/161.0/releasenotes/">release notes</a>. And once you’ve given them a go, let us know what you think on<a href="https://connect.mozilla.org/"> Mozilla Connect</a>.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-161-updates/">Lighten the holiday load with these four Firefox 161 updates</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Why there are still no non-WebKit browsers on iOS</title>
+		<link>https://blog.mozilla.org/en/mozilla/internet-policy/apple-ios-browser-engine-rules/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Fri, 20 Nov 2026 14:03:25 +0000</pubDate>
+				<category><![CDATA[Internet Policy]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=89048</guid>
+
+					<description><![CDATA[<p>Firefox on iPhone is growing fast across the world. This is especially true in the EU since 2024, when the EU Digital Markets Act (DMA) started requiring Apple to let people choose their default browser; millions have picked Firefox, and daily use on iOS has doubled. People want to choose the browser on their phone. [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/internet-policy/apple-ios-browser-engine-rules/">Why there are still no non-WebKit browsers on iOS</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Firefox on iPhone is growing fast across the world. This is especially true in the EU since 2024, when the EU Digital Markets Act (DMA) started requiring Apple to let people choose their default browser; millions have picked Firefox, and daily use on iOS has doubled. People want to choose the browser on their phone.</p>
+
+
+
+<p>But there remains an important limitation to what is available on iPhones: Apple forces all browsers on iOS to be built on Apple’s own browser engine.&nbsp;</p>
+
+
+
+<p>This has meant that companies like Mozilla cannot easily bring the full range of Firefox features and functionality to iPhone users because many of these are built within our <a href="https://blog.mozilla.org/netpolicy/2026/03/23/competition-innovation-and-the-future-of-the-web/">browser engine</a>, Gecko. iPhones and iPads are unique in having this restriction. On all other major operating systems, including Apple’s macOS, people can access the Gecko-powered version of Firefox.</p>
+
+
+
+<p>As a result of the DMA, Apple began allowing&nbsp;alternative browser engines on iOS in the EU. It published a set of conditions that companies like Mozilla must comply with to bring their own browser engine. At the time we said Apple’s rules made it “as painful as possible” for alternatives like Gecko. In the meantime, Japan also introduced new rules requiring alternative browser engines on iOS. Apple applied very similar conditions in Japan to those in the EU.&nbsp;&nbsp;&nbsp;&nbsp;</p>
+
+
+
+<p>Nearly three years since Apple introduced these conditions in the EU and almost a year since Japan, not one developer has been able to launch a non-WebKit browser on iOS. The reason is simple: Apple’s conditions remain unworkable. The real test of any rule is whether it delivers the change it was meant to achieve in practice. Compliance on paper alone falls short of that test.</p>
+
+
+
+<p>Since the DMA came into effect we’ve been working behind the scenes to test and improve Apple’s conditions so that we can bring Gecko to iOS users. Those efforts have so far largely failed.&nbsp;</p>
+
+
+
+<p>One of the conditions requires us not to disclose non-public information related to the project, but here’s an example of what we are up against: to use Gecko, we can’t simply update the Firefox app people already use and love. We’d have to build a whole separate app, a second Firefox. Then we’d have to ask every Firefox user to download it, move their bookmarks, passwords and history across, and manually switch over, step by confusing step.</p>
+
+
+
+<p>That’s a lot to ask of people who already made their choice. A significant proportion of people would understandably give up, including many who picked Firefox from the EU’s choice screen.&nbsp;&nbsp;</p>
+
+
+
+<p>The conditions Apple imposes, including a level of user friction Apple would never accept for its own apps, mean that the open door feels more like a trap door.&nbsp;</p>
+
+
+
+<p>Firefox users on iPhone chose an independent browser. They should get everything that comes with it, including Gecko, the last major browser engine not developed by a big tech company. We’ll keep pushing for a real level playing field, not an opening that drops independent browsers through the floor.</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/internet-policy/apple-ios-browser-engine-rules/">Why there are still no non-WebKit browsers on iOS</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Has Microsoft wronged you? Firefox opens a complaints line at Microsoft Ignite</title>
+		<link>https://blog.mozilla.org/en/mozilla/has-microsoft-wronged-you/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 17 Nov 2026 13:59:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=89025</guid>
+
+					<description><![CDATA[<p>This week, Firefox is taking over the streets around the Moscone Center in San Francisco, where Microsoft is holding Ignite, its biggest conference of the year.&#160; While they talk about what&#8217;s next for Windows, Firefox is taking over the surrounding streets to remind them of what they haven&#8217;t fixed: Microsoft hasn&#8217;t changed the concerning design [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/has-microsoft-wronged-you/">Has Microsoft wronged you? Firefox opens a complaints line at Microsoft Ignite</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-1024x576.png" alt="" class="wp-image-89026" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/11/Taxi-Top-Mock_.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /><figcaption class="wp-element-caption"><em>Taxi-top advertisement image created for illustrative purposes</em></figcaption></figure>
+
+
+
+<p>This week, Firefox is taking over the streets around the Moscone Center in San Francisco, where Microsoft is holding <a href="https://ignite.microsoft.com/home">Ignite</a>, its biggest conference of the year.&nbsp;</p>
+
+
+
+<p>While they talk about what&#8217;s next for Windows, Firefox is taking over the surrounding streets to remind them of what they haven&#8217;t fixed: Microsoft hasn&#8217;t changed the concerning design practices that undermine their users&#8217; choices, including keeping people&#8217;s chosen default browser.</p>
+
+
+
+<p>We are running an ad campaign that is styled like personal-injury lawyer ads. All we ask is that you call us and tell us what you think of Microsoft’s tactics to undermine browser choice.</p>
+
+
+
+<p>The hotline is real. Call 1-855-25-FIREFOX and you can leave a message where you can make your point. We want to ensure that Microsoft understands a real problem they are creating. We are doing this publicly because we previously shared and discussed research proving this problem with Microsoft and have yet to see meaningful action.</p>
+
+
+
+<p>In July, Mozilla released <a href="https://research.mozilla.org/browser-competition/over-the-edge-2/">Over The Edge 2.0,</a> the second independent report from deceptive design experts Dr. Harry Brignull and Cennydd Bowles on how Windows, Edge, Bing, and Copilot are designed to lead people away from the browser they chose. The researchers have published their proof so anyone can check it. A hundred days later, we discovered that for people outside the European Economic Area, almost nothing has changed:</p>
+
+
+
+<ul>
+<li>Windows Search and Widgets open links in Edge instead of the default browser.</li>
+
+
+
+<li>Even if you set another browser as the default, Windows will still keep Edge as the default for common file types like PDF.</li>
+
+
+
+<li>Windows Backup attempts to silently make Edge the default when restoring a PC.</li>
+
+
+
+<li>Copilot opens web links in Edge in all regions tested, including Europe.</li>
+</ul>
+
+
+
+<p>The point is, there *is* a fairer version of Windows out there. Microsoft built it for Europe, where the Digital Markets Act demanded it. Same Windows, same Edge, different design choices. Everywhere else, including the US, UK, and India, they get the version that can override their choice.</p>
+
+
+
+<p>We showed the report to Microsoft and discussed it with them before any of this was released to the public. We’ve asked for two things: one, to give every Windows user the fairer designs that already live in Europe; and two, to stop the remaining practices, like Copilot, that persist everywhere. None have been shipped.</p>
+
+
+
+<p>So we took the complaint to Microsoft&#8217;s own conference. Ignite is where Microsoft discusses what’s next for Windows. And we thought it was a good place to ask if respect for people’s choice in the browser is part of that future.</p>
+
+
+
+<p>If this has happened to you, call the number below.&nbsp;</p>
+
+
+
+<p>Microsoft can do better. And it has, for the people in Europe. Until it does so everywhere, keep calling 1-855-25-FIREFOX and let your voice be heard.</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/has-microsoft-wronged-you/">Has Microsoft wronged you? Firefox opens a complaints line at Microsoft Ignite</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>An open letter to every family’s designated IT support</title>
+		<link>https://blog.mozilla.org/en/firefox/set-firefox-default-mobile-browser/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Thu, 12 Nov 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88975</guid>
+
+					<description><![CDATA[<p>Almost every family has one. They’re the only ones who know which remote turns on the TV and which controls the volume and channels. They know what an HDMI cable actually does and where to plug it in. They’ve even fixed multiple phone issues within seconds through a little-known, well-kept secret procedure (turning it off [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/set-firefox-default-mobile-browser/">An open letter to every family’s designated IT support</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Almost every family has one. They’re the only ones who know which remote turns on the TV and which controls the volume and channels. They know what an HDMI cable actually does and where to plug it in. They’ve even fixed multiple phone issues within seconds through a little-known, well-kept secret procedure (turning it off and back on).</p>
+
+
+
+<p>Perhaps they are a parent, tech-savvy sibling, cool aunt or uncle, or close family friend. Whatever the relation, the role stays the same. They are the unpaid, on-call tech specialist for every relative’s forgotten password, printer jam, and device settings update.</p>
+
+
+
+<p>If this sounds like you, we would first like to thank you for doing a job you never signed up for. Second, we would like to share a simple way you can help your family and friends protect their privacy and security without adding more to your plate. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>A small settings change that makes a big differenc</strong>e</h2>
+
+
+
+<p>With Android and iPhone&#8217;s latest releases, and Black Friday deals rapidly approaching, many people are upgrading their current phone to a newer model. As the family’s go-to tech helper, you’ll likely be setting up a few new devices in the near future. You already know the routine: connect to Wi-Fi, choose a language, and transfer data from the old phone to the new one. But beyond the steps you are prompted to take when setting up a new phone lies a quiet decision many people never think twice about: their default browser.</p>
+
+
+
+<p>While people in some regions, like Europe and Japan, get to choose their default browser when setting up a new phone, <a href="https://blog.mozilla.org/netpolicy/2026/05/11/six-million-selections-later-how-the-dma-is-giving-people-browser-choice/">this is not the case everywhere</a>. Most phones ship with a browser preinstalled and set as the default, ready to start collecting data and monetizing off user activity the minute it’s opened. Unless deliberately changed, that’s the browser that will be used moving forward. Not because it’s the best option, but because it’s already there.</p>
+
+
+
+<p>But remember, everyone can choose the browser they use, and as the designated tech whiz of the family, you can help inspire others to choose the right one.</p>
+
+
+
+<p>Choosing Firefox means choosing privacy from the very first tap.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The browser is where the data lives</strong></h2>
+
+
+
+<p>A browser is the door to everything you do online, and depending on how it’s designed, it can see a lot. Every site visited. Every phrase searched. Every link tapped. As we socialize, work, and explore on our phones, the browser can be the biggest funnel of personal data leaving that device, and how it’s built determines who collects that data, who can sell it, and how long it sticks around.</p>
+
+
+
+<p>Privacy is the starting point for our browser, not an afterthought. Firefox is built on the<a href="https://firefox-source-docs.mozilla.org/contributing/data-collection.html"> principle</a> that not even Mozilla should know which websites you visit or what you do there.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Why Firefox is the right call</strong></h2>
+
+
+
+<p>Firefox is backed by <a href="https://www.mozilla.org/">Mozilla</a>, a nonprofit-backed company with no shareholders to report to. Instead of chasing financial returns for a small group, Mozilla aims to provide an internet that truly puts people first. This means we limit the data we know about you and give you more choice about what data you share and when.</p>
+
+
+
+<p>This <a href="https://www.firefox.com/user-privacy/">commitment to user privacy</a> is built into the browser itself. On both <a href="https://support.mozilla.org/kb/enhanced-tracking-protection-firefox-android">Android</a> and <a href="https://support.mozilla.org/kb/enhanced-tracking-protection-firefox-ios">iOS</a>, Enhanced Tracking Protection (ETP) is enabled by default, blocking known trackers every time you browse. This helps prevent advertisers and data brokers from following people across sites, no setup required. You can also adjust ETP to fit different needs, including turning it off altogether or activating Strict mode for even stronger protection.</p>
+
+
+
+<p>Control and choice are built in, too. Firefox has an easily accessible <a href="https://blog.mozilla.org/firefox/how-to-use-ai-controls/">AI controls section</a> where people can customize how AI features show up in the browser, or turn them off entirely – because <a href="https://blog.mozilla.org/firefox/firefox-ai-on-your-terms/">AI should always be a choice</a>, not a requirement.</p>
+
+
+
+<p>To carry these principles and protections across every link opened on a new phone, set Firefox as the default mobile browser in just a few taps.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>How to set Firefox as the default browser on Android and iOS</strong></h2>
+
+
+
+<p>Downloading the Firefox mobile app isn’t enough on its own, since most phones will keep opening links in whatever browser came preinstalled unless told otherwise. Here’s how to make Firefox the browser that actually opens by default. Make sure <a href="https://www.firefox.com/mobile/">Firefox is installed</a> on the device you&#8217;re working with before you begin.<strong><br><br>On </strong><a href="https://support.mozilla.org/kb/make-firefox-default-browser-android"><strong>Android</strong></a><strong>:&nbsp;</strong></p>
+
+
+
+<ul>
+<li>Open Firefox</li>
+
+
+
+<li>Tap the three-dot menu button.&nbsp;</li>
+
+
+
+<li>Tap Settings.&nbsp;</li>
+
+
+
+<li>In the General section, locate the Set default browser<em> </em>option.&nbsp;</li>
+
+
+
+<li>Tap the toggle next to Set as default browser to turn it on.&nbsp;</li>
+
+
+
+<li>Select Firefox from the listed options.</li>
+
+
+
+<li>Tap Set as default. </li>
+</ul>
+
+
+
+<p><strong>On </strong><a href="https://support.mozilla.org/kb/set-firefox-default-browser-ios"><strong>iOS</strong></a><strong>:</strong></p>
+
+
+
+<ul>
+<li>Open phone Settings.</li>
+
+
+
+<li>Tap Apps.&nbsp;</li>
+
+
+
+<li>Tap Default Apps.</li>
+
+
+
+<li>Tap Browser App.&nbsp;</li>
+
+
+
+<li>Select Firefox from the listed options.</li>
+</ul>
+
+
+
+<p>Once Firefox has been selected as the default browser, links tapped from messages, email, social media, or anywhere else will open in Firefox automatically. No additional steps required by your less tech-savvy family members and friends, and no relying on them to open the “right” browser every time they want to access the internet.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>A little help on day one, lasting benefits later</strong></h2>
+
+
+
+<p>The way a device is initially set up tends to stick. Whichever browser is already selected as default and whatever privacy settings are (or aren’t) adjusted on day one often just…stay that way. That’s a lot of reliance on whatever defaults the phone is purchased with.</p>
+
+
+
+<p>So this fall, whether you are setting up a shiny new Google Pixel 11 for your aunt, an iPhone 18 Pro for your brother, or any other model for any one of your non-paying tech support “clients,” take an extra five minutes to help them download <a href="https://www.firefox.com/mobile/">Firefox</a> and set it as their default browser. They can start their new device journey browsing with privacy, choice, and control built in. And you can check one more thing off your unofficial family IT to-do list.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/set-firefox-default-mobile-browser/">An open letter to every family’s designated IT support</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Firefox’s free built-in VPN uncaps data limit through January 2027</title>
+		<link>https://blog.mozilla.org/en/firefox/built-in-vpn-unlimited-data/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 10 Nov 2026 14:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox Features]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88959</guid>
+
+					<description><![CDATA[<p>Whether you’re heading home to see family this winter or taking a well-earned break before the year wraps up, we want you to browse with a little more peace of mind. That’s why, as our gift to you, everyone using Firefox’s free built-in VPN gets unlimited data starting today, November 10, through January 31, 2027. [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/built-in-vpn-unlimited-data/">Firefox’s free built-in VPN uncaps data limit through January 2027</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Whether you’re heading home to see family this winter or taking a well-earned break before the year wraps up, we want you to browse with a little more peace of mind. That’s why, as our gift to you, everyone using Firefox’s <a href="https://www.firefox.com/landing/vpn/">free built-in VPN</a> gets unlimited data starting today, November 10, through January 31, 2027. Sign in with a <a href="https://www.mozilla.org/account/">Mozilla account</a> and unlock extra privacy for all that shopping, travel planning, and everyday browsing, no gift receipt required. </p>
+
+
+
+<p>Using Firefox’s free built-in VPN makes it harder for websites to use your IP address to determine where you are, or connect your visits across the web. Most importantly, you’re not trading your browsing data for that protection: Firefox doesn’t sell your browsing data, interrupt you with ads, or keep a record of the websites you visit.&nbsp;</p>
+
+
+
+<p>You can use VPN to:</p>
+
+
+
+<ul>
+<li><strong>Keep the sites you visit private on shared Wi-Fi.</strong> You might use café Wi-Fi to check your itinerary, or look up something you’d prefer to keep to yourself while at a relative’s house. Turning on VPN helps hide the sites you’re visiting from whoever runs those Wi-Fi networks so your browsing habits stay your own.</li>
+
+
+
+<li><strong>Change your browsing location.</strong> Firefox’s built-in VPN lets you change where your connection appears to come from, making it easy to check news from home while abroad.</li>
+</ul>
+
+
+
+<p>Two things to remember:</p>
+
+
+
+<ol>
+<li><strong>VPN doesn’t make you anonymous online or hide browsing history on your device.</strong> Websites can recognize you through cookies or when you sign into an account. Use <a href="https://www.firefox.com/features/private-browsing/">Private Window</a> to browse without logging new visits in your Firefox history.</li>
+
+
+
+<li><strong>Firefox’s built-in VPN only covers browsing within Firefox.</strong> For protection across other apps on your device, check out<a href="https://www.mozilla.org/products/vpn/"> Mozilla VPN</a> (a separate, paid subscription service).</li>
+</ol>
+
+
+
+<p>Firefox’s free built-in VPN is available to people using Firefox on desktop and Android (iOS is coming soon!). To start using the service:</p>
+
+
+
+<ul>
+<li>Sign up for a <a href="https://www.mozilla.org/account/">Mozilla account</a> if you don’t yet have one. </li>
+
+
+
+<li>Select the VPN icon in Firefox’s toolbar on desktop or open the three-dot menu and go to Settings &gt; VPN on your Android device.&nbsp;</li>
+
+
+
+<li>Follow the setup prompts, turn on VPN, and start browsing.&nbsp;</li>
+</ul>
+
+
+
+<p>You can check for<a href="https://support.mozilla.org/kb/built-in-vpn"> availability in your region</a> and review full instructions for using VPN on<a href="https://support.mozilla.org/en-US/kb/built-in-vpn"> desktop</a> and<a href="https://support.mozilla.org/kb/mobile-android-vpn"> Android</a> in our Help Center.</p>
+
+
+
+<p><a href="https://www.firefox.com/">Download Firefox</a> to try it out today.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/built-in-vpn-unlimited-data/">Firefox’s free built-in VPN uncaps data limit through January 2027</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Five Firefox updates you might have missed, and a look ahead</title>
+		<link>https://blog.mozilla.org/en/firefox/firefox-roadmap/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 27 Oct 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox Features]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88805</guid>
+
+					<description><![CDATA[<p>Some of our latest Firefox updates have had big moments of their own, from the launch of our new design and built-in ad blocking on iOS to Firefox Enterprise and our partnership with NVIDIA GeForce NOW. You might’ve even spotted a few familiar internet OGs in our latest campaign. Other improvements might’ve flown under the [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-roadmap/">Five Firefox updates you might have missed, and a look ahead</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Some of our latest Firefox updates have had big moments of their own, from the launch of our <a href="https://blog.mozilla.org/en/firefox/new-firefox-design-is-here/">new design</a> and <a href="https://blog.mozilla.org/en/firefox/ad-blocker-on-ios/">built-in ad blocking on iOS</a> to <a href="https://blog.mozilla.org/en/firefox/introducing-firefox-enterprise/">Firefox Enterprise</a> and our<a href="https://blog.mozilla.org/en/firefox/firefox-nvidia-geforce-now-partnership/"> partnership with NVIDIA GeForce NOW</a>. You might’ve even spotted a few familiar internet OGs in our <a href="https://blog.mozilla.org/en/firefox/come-back-to-firefox/">latest campaign</a>. Other improvements might’ve flown under the radar until you open a PDF or move your tabs around.</p>
+
+
+
+<p>We wanted to take a moment to highlight some of the features and improvements we’ve been working on, from recent additions you might have missed to a look at <a href="http://firefox.com/whatsnext">what’s coming next</a>.</p>
+
+
+
+<h2 class="wp-block-heading">What’s new in Firefox</h2>
+
+
+
+<ol>
+<li><strong>Open PDFs faster.</strong> Firefox’s built-in PDF viewer now starts up to 45% faster on desktop, so there’s less waiting when you open a document in your browser.</li>
+
+
+
+<li><strong>Put your Android tabs where you want them.</strong> Prefer your tabs at the bottom of the screen? You now have the option to move Firefox’s tab bar there. Go to Settings &gt; Customize to choose.</li>
+
+
+
+<li><strong>Find your spot in a video faster.</strong> We’ve made it quicker to jump to a different point in a video on desktop, whether you’re skipping ahead in a tutorial or going back to catch something you missed.</li>
+
+
+
+<li><strong>Keep your favorite wallpapers handy.</strong> Firefox now saves a collection of your custom wallpapers under “Your images” on New Tab on desktop, so you can switch between favorites without uploading them again.</li>
+
+
+
+<li><strong>Save time filling out forms and keeping up with page changes. </strong>Smart Window can now help fill out online forms using information from your chosen tabs, so you don’t have to copy details back and forth. You can also ask it to watch a page and notify you when something changes, like a price drop or a new job listing, saving you from manually checking for updates. Both capabilities are available in English in the U.S. and Canada as part of the Smart Window beta. Learn more about the new features <a href="https://blog.mozilla.org/en/firefox/skip-the-busywork-with-smart-window/">here</a>.</li>
+</ol>
+
+
+
+<h2 class="wp-block-heading">What’s next on the <a href="https://www.firefox.com/en-US/whatsnext/">Firefox roadmap</a></h2>
+
+
+
+<p>When we <a href="https://blog.mozilla.org/en/firefox/firefox-roadmap-152/">launched</a> our public roadmap in June, we shared plans to make everyday browsing more useful, flexible and private. We’ve now updated it with more of what’s ahead. We’re developing these features in the open, in close partnership with our contributors, and will share more about release timing as each feature gets ready for more people to try.&nbsp;</p>
+
+
+
+<p>Here’s a look at what’s in the works:</p>
+
+
+
+<ul>
+<li><strong>Keep what you need in view.</strong> We heard your request for a way to keep a page visible while browsing. Mini Window will let you pop a tab, or part of a page, into a small floating window, so recipes or instructions stay in view while you work in another tab.</li>
+
+
+
+<li><strong>Listen to pages.</strong> Give your eyes a break. Firefox will soon read articles and other web content aloud on desktop and Android, so you can listen while doing other things – even with your phone’s screen off.&nbsp;</li>
+
+
+
+<li><strong>Take your reading offline.</strong> No connection? No problem. Offline mode on Android will let you save articles ahead of time to read or listen to without internet access, perfect for flights and commutes with spotty service.</li>
+
+
+
+<li><strong>Turn speech into text on desktop.</strong> We’re bringing speech recognition to Firefox on desktop, so websites that use Firefox’s built-in capability can offer voice input and captions without sending your audio to a server. Those sites receive the text, while your audio stays on your device. After downloading the speech recognition model, transcription will work offline, too.</li>
+
+
+
+<li><strong>Choose how VPN works for each site.</strong> Since bringing <a href="https://blog.mozilla.org/en/firefox/built-in-vpn/">free built-in VPN</a> to Firefox on desktop and Android (iOS coming soon), we’re now adding the ability to set website rules so you can choose how VPN works on a site-by-site basis.</li>
+
+
+
+<li><strong>Clear browsing data directly from your toolbar.</strong> We’re bringing Private Window’s familiar <img src="https://s.w.org/images/core/emoji/14.0.0/72x72/1f525.png" alt="🔥" class="wp-smiley" style="height: 1em; max-height: 1em;" /> button to Classic Window on desktop, so you can quickly choose what browsing data to delete without digging through settings.</li>
+</ul>
+
+
+
+<h2 class="wp-block-heading">Keep shaping Firefox with us</h2>
+
+
+
+<p>Try the latest updates and explore the<a href="https://www.firefox.com/en-US/whatsnext/"> Firefox roadmap</a> for more of what we’re working on. If there’s something you’re looking forward to, or something you’d like us to improve, tell us on<a href="https://connect.mozilla.org/"> Mozilla Connect</a>. Your feedback helps shape what comes next.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-roadmap/">Five Firefox updates you might have missed, and a look ahead</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Skip the busywork with Smart Window</title>
+		<link>https://blog.mozilla.org/en/firefox/skip-the-busywork-with-smart-window/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 27 Oct 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox Features]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88806</guid>
+
+					<description><![CDATA[<p>The days might be getting shorter, but your to-do list is only getting longer. Whether you’re getting a head start on holiday shopping or planning your next career move, Smart Window’s newest features will help you keep up.&#160; Firefox’s opt-in AI browsing experience can now use information from tabs you choose to help fill out [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/skip-the-busywork-with-smart-window/">Skip the busywork with Smart Window</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>The days might be getting shorter, but your to-do list is only getting longer. Whether you’re getting a head start on holiday shopping or planning your next career move, Smart Window’s newest features will help you keep up.&nbsp;</p>
+
+
+
+<p>Firefox’s opt-in AI browsing experience can now use information from tabs you choose to help fill out forms. It can also watch web pages and notify you about specific changes you’ve asked it to track.</p>
+
+
+
+<h2 class="wp-block-heading">Let your open tabs fill in the blanks</h2>
+
+
+
+<p>Job applications ask for your work history; event registrations ask for a professional bio. If those details are already in your open tabs, Smart Window can now use pages you choose to suggest what to enter, saving you extra clicks and some Ctrl+C, Ctrl+V.</p>
+
+
+
+<figure class="wp-block-video"><video controls src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Firefox_FillFormsFaster.mp4"></video></figure>
+
+
+
+<p></p>
+
+
+
+<p>For example, Smart Window could use information from your online portfolio or professional profile to fill in your work history, or draw on those details to draft an answer to a question like “Tell me about a time when…” Firefox’s regular autofill still handles saved information such as your name and address, which can be entered directly into forms without relying on AI models.</p>
+
+
+
+<p>To get started, click into a form field. If the form has at least four text fields that Smart Window can help fill, you’ll see “Fill from sources” appear in the dropdown, along with a recommended source page. Select “Fill from sources” to continue, or click the pencil icon to open “Edit sources” if you want to change or add tabs. Once you’ve chosen your sources, review the suggestions before filling out the form. You can edit the results before submitting; Smart Window won’t submit the form for you.</p>
+
+
+
+<p>When you choose to use this feature, information from your selected source pages is shared with Gemini 3.1 Flash Lite, the AI model used for detecting the fields and extracting relevant information from your selected tabs. Your model choice for Smart Window chat stays the same, and saved autofill values stay on your device.<a href="https://support.mozilla.org/en-US/kb/smart-form-fill"> Learn more about how form filling works</a>.</p>
+
+
+
+<p>This feature currently supports text fields on web forms and does not save any generated form fill data. We’re exploring support for more field types, including dropdown menus, as well as PDF forms and ways to save and manage generated&nbsp; information for future forms.</p>
+
+
+
+<h2 class="wp-block-heading">Give your refresh button a break</h2>
+
+
+
+<p>A watched pot never boils, and refreshing a web page won’t make an update appear any sooner.</p>
+
+
+
+<p>Smart Window can now watch a page for a specific update, whether that’s an item going on sale or a new job listing that includes a job title or company name that you’re following. Each task can follow up to five pages, so you can keep an eye on several stores or job boards at the same time.&nbsp;</p>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large is-resized"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-1024x576.png" alt="" class="wp-image-88871" style="aspect-ratio:1.7777777777777777;width:675px;height:auto" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Blog_post_price_drop.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure></div>
+
+
+<p>Type “/watch” in the Smart Window chat to set up a task. Describe what you’re looking for, add the pages to watch, and choose whether Firefox should check for updates on a daily or weekly basis. Those checks run only while the browser is open.&nbsp;</p>
+
+
+
+<p>When there’s a match, you’ll see an update through the Tasks button in the toolbar. With desktop notifications enabled, Firefox can also notify you directly; click the notification to open the watched pages. You can have up to 15 active tasks at a time, and you can edit, pause or delete tasks. Smart Window will automatically pause tasks after 60 days without a matching change. If 90 days pass without a change, it will stop checking altogether.&nbsp;</p>
+
+
+
+<p>Page monitoring uses the Qwen AI model to identify changes that match what you’re looking for. Your model choice for Smart Window chat stays the same. <a href="https://support.mozilla.org/en-US/kb/create-tasks-smart-window">Learn more about creating and managing tasks</a>.</p>
+
+
+
+<h2 class="wp-block-heading">Try the latest additions</h2>
+
+
+
+<p>These two new features are available in the Smart Window beta on desktop, in English in the U.S. and Canada, and will roll out to additional markets in the coming months.</p>
+
+
+
+<p><a href="https://www.firefox.com/smart-window/">Try Smart Window</a> and share your experience on<a href="https://connect.mozilla.org/"> Mozilla Connect</a>. We’d love to hear how you’re using Smart Window to get things done and what you’d like it to help with next.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/skip-the-busywork-with-smart-window/">Skip the busywork with Smart Window</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		<enclosure url="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Firefox_FillFormsFaster.mp4" length="1244173" type="video/mp4" />
+
+			</item>
+		<item>
+		<title>Firefox reunites meme royalty to remind you what the internet used to feel like</title>
+		<link>https://blog.mozilla.org/en/firefox/come-back-to-firefox/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Sun, 25 Oct 2026 11:58:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88394</guid>
+
+					<description><![CDATA[<p>A group of familiar faces from the early web just got back together to ask an important question: What happened to the internet? Sure, there was a time when it was a little less polished, and a lot less speedy, but it was yours. Overly Attached Girlfriend may have wanted to know everything about you, [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/come-back-to-firefox/">Firefox reunites meme royalty to remind you what the internet used to feel like</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>A group of familiar faces from the early web just got back together to ask an important question: What happened to the internet?</p>
+
+
+
+<p>Sure, there was a time when it was a little less polished, and a lot less speedy, but it was <em>yours</em>. Overly Attached Girlfriend may have wanted to know everything about you, but your browser didn’t need to. Dancing Matt boogied all over the world, without any corporations tracking him or selling his personal data. And while Annoying Orange is incredibly annoying, he’s not as annoying as forced AI features.</p>
+
+
+
+<p>These beloved early internet personalities remind us of a time when surfing the web felt open, organic, and most importantly, personal. And good news: With Firefox, it still can.</p>
+
+
+
+<p>That’s why we’re teaming up with these icons to remind people what our browser offers, and show those who wandered off why now is the time to come back.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="The Internet You Loved Is Still Here | Firefox" width="640" height="360" src="https://www.youtube.com/embed/E2AoYIKwJqM?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<h2 class="wp-block-heading"><strong><strong>The team behind the comeback</strong></strong></h2>
+
+
+
+<p>For Mozilla Chief Marketing Officer John Solomon, the aim of the campaign started with winning back people who originally loved and used Firefox.</p>
+
+
+
+<p>“I kept going back to Firefox’s heyday, when the internet was really fun, weird, and interesting. The challenge was: how do you lean on nostalgia and heritage, but not be stuck in the past?&#8221;</p>
+
+
+
+<p>The campaign was created by <a href="https://www.webelievers.com/home">We Believers</a>, one of the world’s most awarded independent agencies, with production handled by <a href="https://nobodys.film/">nobodys</a> and direction by the <a href="https://www.sunnysixteen.com/">Sunny Sixteen</a> collective.</p>
+
+
+
+<p>“We wanted to create an idea that truly belongs to Firefox — a challenger browser that helped shape the internet’s golden years and stayed independent as Big Tech took over. The goal? Remind former users that what they loved about Firefox matters more than ever now,” said Gustavo Lauria, Founder and CCO at We Believers.</p>
+
+
+
+<p>Solomon said the finished campaign achieves the goal of embracing Firefox’s history without living in it: “Our partners really cracked it. We wanted to remind people of what made the internet so wonderful in the first place. These are people who helped make it strange, creative, surprising, and fun. None of them were trying to go viral. They were normal, everyday people who were using the internet. That’s the way the internet should be and why we feel it’s a great moment for Firefox. Always independent and unlike big tech, not trying to extract more from everyday people.”</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The internet you remember is still out there</strong></h2>
+
+
+
+<p>Whether you used Firefox back in the day, or are simply looking for a better browsing experience, we’re still here, staying true to the <a href="https://www.mozilla.org/about/manifesto/">values we were built on</a>. We believe the internet should be open, accessible, and shaped by the people who use it, not just the platforms that profit from their attention and data.</p>
+
+
+
+<p>This means a web where you can explore without feeling tracked or used for profit, where you decide for yourself how new technology fits into your life, and you can trust that your browser protects you by default. Firefox has <a href="https://www.firefox.com/user-privacy/">built-in privacy protections</a> to help limit tracking, lets you decide <a href="https://blog.mozilla.org/firefox/firefox-ai-on-your-terms/">if AI features appear and customize how they behave</a>, and uses open source code that <a href="https://firefox-source-docs.mozilla.org/contributing/index.html">anyone can see</a>. To learn more about what sets Firefox apart, check out <a href="https://blog.mozilla.org/en/firefox/5-reasons-to-choose-firefox/">five reasons to choose the browser that puts you first</a>.</p>
+
+
+
+<p>We know a better internet isn’t built by finding new ways to capture your attention or information. It’s about giving you more freedom to make the web your own.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The web is yours to explore</strong></h2>
+
+
+
+<p>The internet has changed a lot since Numa Numa Guy first danced his way into our collective memory. But the things that made it magical – creativity, curiosity, community, and the freedom to explore – are still worth protecting.</p>
+
+
+
+<p>Firefox has championed those values since the beginning, and we’re not giving up on them now. That’s why we’re celebrating the people who helped make the early web what it was, while reminding everyone that a more open, human internet is still an option.</p>
+
+
+
+<p>The early days of the internet may be behind us, but the spirit doesn’t have to be. Experience it for yourself. Now more than ever: <a href="https://mzl.la/welcomebackfirefox">come back to Firefox</a>.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/come-back-to-firefox/">Firefox reunites meme royalty to remind you what the internet used to feel like</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Still here, still yours: 5 reasons to choose Firefox</title>
+		<link>https://blog.mozilla.org/en/firefox/5-reasons-to-choose-firefox/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Wed, 21 Oct 2026 16:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox Features]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88541</guid>
+
+					<description><![CDATA[<p>The internet used to feel like a community, not a commodity. Browsers were tools for exploration, and you could wander the web without feeling tracked everywhere. Today, as the web becomes increasingly surveilled and commercialized, Firefox preserves the magic, freedom, and fun of the early internet. Still open source, still independent, still privacy-focused. No billionaire [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/5-reasons-to-choose-firefox/">Still here, still yours: 5 reasons to choose Firefox</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>The internet used to feel like a community, not a commodity. Browsers were tools for exploration, and you could wander the web without feeling tracked everywhere.<br><br>Today, as the web becomes increasingly surveilled and commercialized, Firefox preserves the magic, freedom, and fun of the early internet. Still open source, still independent, still privacy-focused. No billionaire owner, no hidden agenda.<br><br>So, whether you’re new here, back after a break, or just curious, here are five reasons to choose the browser that puts you first.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Backed by a non-profit, not billionaires</strong></h2>
+
+
+
+<p>Firefox is backed by the <a href="https://www.mozilla.org/">Mozilla</a> Foundation, a non-profit committed to an open internet. Unlike other big tech companies, we’re built with <a href="https://www.mozilla.org/privacy/faq/">privacy as the default</a>. Our open source code is visible, reviewable, and continuously stress-tested by a global community, truly putting power in the hands of the people it&#8217;s built for.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Private and fast by design</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-1024x576.png" alt="" class="wp-image-88553" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-2048x1152.png 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Control-02-Clone-1280x720.png 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>While other browsers allow third-party trackers to profile you, Firefox’s <a href="https://support.mozilla.org/kb/enhanced-tracking-protection-firefox-desktop">Enhanced Tracking Protection (ETP)</a> helps stop cross-site tracking before it starts, letting your browser work faster. Plus, when you <a href="https://www.firefox.com/features/sync/">sync</a> information like history and bookmarks across devices, it’s encrypted locally, meaning only you can access it.</p>
+
+
+
+<p>Learn about some of our other privacy-focused features like <a href="https://www.firefox.com/features/password-manager/?_gl=1*1fox7s3*_ga*Nzk5Mzk1OTA0LjE3ODQ1NTM5OTA.*_ga_X4N05QV93S*czE3OTE0OTQ2NjEkbzI1MSRnMSR0MTc5MTQ5NDkyNiRqNjAkbDAkaDA.">password manager</a>, <a href="https://www.firefox.com/landing/vpn/">built-in VPN</a>, and <a href="https://relay.firefox.com/">Relay</a> in our guide to <a href="https://blog.mozilla.org/firefox/free-firefox-cybersecurity-features/">strengthening your online security for free with Firefox</a>.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>AI on your terms</strong></h2>
+
+
+
+<figure class="wp-block-image size-full"><img decoding="async" loading="lazy" width="3840" height="2160" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/02/Blocking-AI-features-manually-enabling-a-feature-in-Firefox-AI-controls2.gif" alt="" class="wp-image-84444"/></figure>
+
+
+
+<p>We believe the only person who should decide <a href="https://blog.mozilla.org/en/firefox/firefox-ai-on-your-terms/">how you interact with AI features</a> in your browser is you. Firefox offers a clear, easily accessible <a href="https://blog.mozilla.org/en/firefox/how-to-use-ai-controls/">AI controls section</a> where you can turn off AI features entirely — or decide which ones stay on depending on your workflow and preferences.</p>
+
+
+
+<p>For those wanting a little more help getting things done, <a href="https://support.mozilla.org/kb/smart-window">Smart Window</a> is Firefox’s most integrated AI experience. With your permission, its built-in, AI-powered assistant can work directly with your open tabs and browsing history to connect the dots. This means it can compare information, summarize pages, and help plan projects without requiring you to provide context from your past and current browsing activity every time you start a new prompt.</p>
+
+
+
+<p><a href="https://blog.mozilla.org/firefox/firefox-smart-window/">Newer feature additions</a> to Smart Window include the ability to group related tabs together and visual history previews that help you find a page you visited earlier when you can’t remember the exact URL or phrase searched. Also, our partnership with <a href="https://blog.mozilla.org/firefox/firefox-exa-partnership/">Exa</a> enables Smart Window to find current web information to include in responses while also displaying the sources behind these answers, so you can verify what you’re seeing without interrupting your workflow.</p>
+
+
+
+<p>Smart Window remains in beta as we continue to learn and improve from our community’s feedback. Try it yourself <a href="https://www.firefox.com/smart-window">here</a>.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Not just Chrome in disguise</strong></h2>
+
+
+
+<p>Firefox is not built on Chromium, the open source browser project that supports Google Chrome and many other browsers. As a matter of fact, we are one of the last major browsers that isn’t.</p>
+
+
+
+<p>Instead, Firefox runs on Mozilla’s independent <a href="https://blog.mozilla.org/netpolicy/2026/03/23/competition-innovation-and-the-future-of-the-web/">Gecko</a> browser engine, which was developed specifically to uphold our strong privacy standards and give people more control over their data and browsing experience.</p>
+
+
+
+<p>This independence also impacts how Firefox handles <a href="https://addons.mozilla.org/firefox/">browser add-ons</a>, particularly ad blockers. Unlike Chromium-based browsers that now limit how powerful ad-blocking tools can be, Firefox still allows ad blockers like uBlock Origin to work at full strength. This means people who use Firefox can enjoy stronger, more reliable ad and tracker blocking without compromise, something increasingly difficult on Chromium-based browsers due to imposed limitations.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Plus, we have a really cute Firefox</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-1024x576.png" alt="" class="wp-image-88565" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-2048x1152.png 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Frame-2147229953-Clone-Clone-Clone-Clone-French-1280x720.png 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Firefox is constantly building features and solutions to help you navigate the web on your own terms, and we wanted to make this support visible. Enter <a href="https://blog.mozilla.org/firefox/meet-kit/">Kit</a>, Firefox’s companion to the internet.&nbsp;&nbsp;</p>
+
+
+
+<p>Kit isn’t an AI assistant or chatbot, just a friendly face that you might see during moments that are meant to feel friendly and supportive, like when you’re just getting set up, exploring a new feature, or celebrating a win such as successfully adjusting a setting.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Rooted in values, built for you</strong></h2>
+
+
+
+<p>While the internet is ever-changing, Firefox remains rooted in the values that defined its beginning. Our browser was created on the principles of privacy, independence, and choice,and we continue to uphold them as we innovate and evolve.</p>
+
+
+
+<p>In a web landscape dominated by profit, surveillance, and sameness, our browser preserves the open and human spirit of the early internet. New, returning, or loyal for years, there’s always a place for you here.</p>
+
+
+
+<p><a href="https://www.firefox.com/download/">Download Firefox</a> and make the web yours again.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/5-reasons-to-choose-firefox/">Still here, still yours: 5 reasons to choose Firefox</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Why is the CMA asking us to choose the furniture before the house? The UK’s search choice screens need browser choice screens alongside them</title>
+		<link>https://blog.mozilla.org/en/mozilla/internet-policy/uk-cma-browser-choice-screens/</link>
+		
+		<dc:creator><![CDATA[Gemma Petrie]]></dc:creator>
+		<pubDate>Tue, 20 Oct 2026 07:00:00 +0000</pubDate>
+				<category><![CDATA[Internet Policy]]></category>
+		<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88620</guid>
+
+					<description><![CDATA[<p>Mobile browsers are a key gateway to the internet for 56 million people in the UK. Smartphone users spend around half an hour a day in these apps, and opening a browser is the most common way they look up information online. Yet most people are using a smartphone browser that was preinstalled and set [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/internet-policy/uk-cma-browser-choice-screens/">Why is the CMA asking us to choose the furniture before the house? The UK’s search choice screens need browser choice screens alongside them</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Mobile browsers are a key gateway to the internet for <a href="https://assets.publishing.service.gov.uk/media/67d1abd1a005e6f9841a1d94/Final_decision_report1.pdf">56 million people</a> in the UK. Smartphone users spend around half an hour a day in these apps, and <a href="https://assets.publishing.service.gov.uk/media/66b47c8afc8e12ac3edb0c3e/Verian_Mobile_Browsers_Research_Final_Report.pdf">opening a browser</a> is the most common way they look up information online.</p>
+
+
+
+<p>Yet most people are using a smartphone browser that was preinstalled and set as the default for them, without ever being asked which browser they would actually prefer.</p>
+
+
+
+<p>Mozilla believes people deserve an active choice in the tools they depend on every day, which is why the latest proposals from the UK Competition and Markets Authority (CMA) matter.<strong> We welcome the CMA’s plans to give people a choice of search service and are asking it to consult on browser choice now, so both screens can launch together.</strong></p>
+
+
+
+<p>On September 23rd, the CMA<a href="https://www.gov.uk/government/news/cma-strengthens-proposals-allowing-people-choice-over-their-search-service"> published updated plans</a> that would require Google to show people in the UK a choice of search service on new Android devices, covering the default search app and home-screen search widget as well as Chrome. Search choice screens would also appear in Chrome on other platforms, including through a major update for existing users. Some AI assistants would also be eligible to appear alongside search engines.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The proposals are well designed, but solve only half the problem</strong></h2>
+
+
+
+<p>The CMA’s mobile browser investigation found that preinstallation, prominent placement and default settings restrict browser competition. <a href="https://research.mozilla.org/browser-competition/choicescreen/">Mozilla&#8217;s innovative 2023 experiment</a> showed that properly designed browser choice screens can help people choose a browser they expect to keep using, and can be an effective tool for giving people agency over their online life. It also showed that an overwhelming majority of people (98%!) want to see them.&nbsp;</p>
+
+
+
+<p>The EU Digital Markets Act has since <a href="https://blog.mozilla.org/netpolicy/2026/05/11/six-million-selections-later-how-the-dma-is-giving-people-browser-choice/">demonstrated their impact in practice.</a> We welcome the CMA’s work on search choice, but people in the UK deserve browser choice too. Asking people to pick a search service inside a browser that most of them never actively chose in the first place leaves some of the biggest issues identified in the CMA’s own mobile browser investigation unaddressed.</p>
+
+
+
+<p>The CMA commissioned <a href="https://www.gov.uk/government/consultations/googles-general-search-services-proposed-user-choice-conduct-requirement">user research</a> on search choice screens to refine and improve the proposals it first consulted on in January. Providers’ positions on the choice screen would be fully randomised. Users would have to scroll to the bottom before confirming, and could “test drive” a search provider for at least a week.</p>
+
+
+
+<p>The CMA has also recognized that search is changing. Its research found that many people were already using AI assistants to search alongside traditional search services. Under the revised, more technology-neutral eligibility criteria, an AI assistant could also qualify to appear on the search choice screen if it meets the requirements, including being able to search the web and attribute its sources. But browser choice should not be left behind.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Why the two choices belong together</strong></h2>
+
+
+
+<ul>
+<li><strong>Less confusion.</strong> The CMA’s new research found that participants often confused browsers with search services and were unsure what their search choice would change. Mozilla’s research has revealed similar confusion. These findings support designing and testing the two screens together, with clear explanations of each decision.<br></li>
+
+
+
+<li><strong>Less duplication.</strong> The CMA’s work on search choice can also inform browser choice. Developing the two together would allow the design, order and timing to be tested as one journey, helping to avoid separate rounds of changes and interruptions for users.<br></li>
+
+
+
+<li><strong>Order matters.</strong> Nobody chooses the furniture before the house. Browsers have their own search defaults, which is why we recommend showing the browser choice screen first, followed by the search screen, with wording that makes clear these are two separate decisions.&nbsp;</li>
+</ul>
+
+
+
+<h2 class="wp-block-heading"><strong>The EU and Japan already show both screens</strong></h2>
+
+
+
+<p>The EU’s Digital Markets Act introduced browser choice screens on iOS for the first time and brought <a href="https://android.com/choicescreen/dma">browser and search choice together</a> during Android set-up.</p>
+
+
+
+<p>Browser first, then search, so the relationship between the two makes sense. In Japan, search and browser choice screens are presented on both Android and iOS.</p>
+
+
+
+<p>And people are making use of the browser screen to select alternatives. In May,<a href="https://blog.mozilla.org/netpolicy/2026/05/11/six-million-selections-later-how-the-dma-is-giving-people-browser-choice/"> we reported</a> <strong>Firefox is selected through a DMA choice screen once every ten seconds</strong>, with retention five times higher than for organic downloads. Other independent browsers have also reported substantial growth.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Choice matters more as AI moves into the browser</strong></h2>
+
+
+
+<p>The CMA’s proposals recognize that AI is changing how people search. AI is also changing what browsers offer, adding to the ways they compete on features, privacy and user control. Firefox already lets people on desktop<a href="https://support.mozilla.org/en-US/kb/ai-chatbot"> pick which AI assistant sits in the sidebar</a>, and our<a href="https://blog.mozilla.org/en/firefox/firefox-smart-window/"> Smart Window beta</a> extends that choice to the model behind the browser’s own assistant. There are meaningful differences between browsers. AI is the latest example of why giving people an active choice matters.</p>
+
+
+
+<p>When people aren’t offered an active browser choice, they may be choosing search and AI services within a browser someone else picked. One decision taken at the factory can end up shaping the ones that follow. A search choice screen gives people a say over their search provider; offering browser choice alongside it would give them a say over that first decision too.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>Our ask of the CMA</strong></h2>
+
+
+
+<p>We’re asking the CMA to consult now on browser choice screens for Apple’s and Google’s mobile platforms, so they can launch alongside the search screens. Apple and Google already offer browser choice screens in the EU and Japan. The CMA can draw on that experience and its own research to give people in the UK an active choice of both browser and search service.</p>
+
+
+
+<p>Mozilla’s response to the consultation is available <a href="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Google-Search-User-Choice-CR-Response-October-2026-1.pdf">here</a>.<br><br> </p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/internet-policy/uk-cma-browser-choice-screens/">Why is the CMA asking us to choose the furniture before the house? The UK’s search choice screens need browser choice screens alongside them</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>This map shows the most important asset that VC-backed companies need right now  </title>
+		<link>https://blog.mozilla.org/en/mozilla/ai/trustworthy-ai-map/</link>
+		
+		<dc:creator><![CDATA[Mark Surman]]></dc:creator>
+		<pubDate>Fri, 16 Oct 2026 13:00:00 +0000</pubDate>
+				<category><![CDATA[AI]]></category>
+		<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88484</guid>
+
+					<description><![CDATA[<p>What’s the most vital asset for an AI company today?&#160; For venture backed AI business,&#160;it might be “funding” or “revenue”. But, there’s another asset that’s just as critical: trust.&#160; At Mozilla, building technology that people and businesses can genuinely trust has been a long-standing, guiding principle. That’s why we’re supporting the launch of the Trustworthy [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/ai/trustworthy-ai-map/">This map shows the most important asset that VC-backed companies need right now  </a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>What’s the most vital asset for an AI company today?&nbsp; For venture backed AI business,&nbsp;it might be “funding” or “revenue”. But, there’s another asset that’s just as critical: <em>trust</em>.&nbsp;</p>
+
+
+
+<p>At Mozilla, building technology that people and businesses can genuinely trust has been a <a href="https://www.mozilla.org/en-CA/about/manifesto/">long-standing, guiding principle</a>. That’s why we’re supporting the launch of the <a href="http://trustworthyaimap.org">Trustworthy AI Map</a>, a market map of VC-backed companies building the infrastructure for trustworthy AI.&nbsp;</p>
+
+
+
+<p>Supported by seven organizations, including Mozilla, the Trustworthy AI Map features 79 companies across 15 countries, from early to later-stage venture. It maps companies building products for AI deployment across seven layers of the AI stack, including identity, data control, interoperability and evaluation.&nbsp;</p>
+
+
+
+<p>The map connects the products with the companies and capital behind them, helping investors, founders and businesses explore commercial opportunities. To be featured, trust must be baked into its product or business model through human agency, trust by design or aligned business models.&nbsp;</p>
+
+
+
+<p>This initiative aligns with much of our work over the past year. We’ve invested in companies through Mozilla Ventures, launched Otari, an open source enterprise tool which allows you to control your LLM infrastructure from a single layer, and published landmark research in our <a href="https://stateofopensource.ai/">State of Open Source AI report</a> that’s demystifying the open source AI landscape and shows that the capability gap between open and closed models is closing.&nbsp;</p>
+
+
+
+<p>We’ve also partnered with Mila: the Quebec AI Institute, <a href="https://blog.mozilla.org/en/mozilla/mila-canada-open-source-ai-initiative/">to build an open source AI foundation layer</a> that enables organizations and institutions to own and operate their own advanced AI systems locally, ensuring full control over their technology and data. The project has the backing of the Canadian government, and industry leaders like Hypertec.&nbsp;</p>
+
+
+
+<p>At a time when fear and uncertainty about AI are on the rise, trust is not just a virtue; it’s a path towards profitability. Explore the <a href="http://trustworthyaimap.org">Trustworthy AI Map</a> to see how.&nbsp;</p>
+
+
+
+<p><em>Learn more at </em><a href="http://trustworthyaimap.org"><em>trustworthyaimap.org</em></a><em>.</em></p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/ai/trustworthy-ai-map/">This map shows the most important asset that VC-backed companies need right now  </a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>What does the (Fire)fox say?</title>
+		<link>https://blog.mozilla.org/en/firefox/new-firefox-sounds/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Thu, 15 Oct 2026 16:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=87700</guid>
+
+					<description><![CDATA[<p>It all started with a question: What does Firefox sound like to you? Over the past year, Mozilla developed a small but meaningful set of sounds to add a sonic dimension to the Firefox experience. When we started this process, we knew we wanted something warm, human, and representative of our open source identity. We [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/new-firefox-sounds/">What does the (Fire)fox say?</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>It all started with a question: What does Firefox sound like to you?<br><br>Over the past year, Mozilla developed a small but meaningful set of sounds to add a sonic dimension to the Firefox experience. When we started this process, we knew we wanted something warm, human, and representative of our open source identity. We also knew we didn’t want to invent these sounds in a vacuum. So we did what we’ve always done and turned to our community.<br><br>With the help of creative audio company <a href="https://soundslikethese.com/">Sounds Like These</a>, we <a href="https://connect.mozilla.org/t5/discussions/call-for-participation-what-does-firefox-sound-like-to-you/m-p/122440/highlight/true#M48122">reached out</a> to Firefox users, contributors, and team members across the globe asking them to send us audio and written descriptions of what Firefox sounds like to them. This feedback became our compass.<br><br>From there, we began building three new sounds that bring to life our logo, mascot <a href="https://blog.mozilla.org/en/firefox/meet-kit/">Kit</a>, and Firefox notifications. The logo and Kit sound have already begun rolling out across the Firefox brand (check them out in our <a href="https://www.youtube.com/watch?v=l7tQ1v4TCeY">new design launch announcement</a>) – and we’re excited to bring the notification sound to the browser in a future update.<br><br>Not only did we want these new sounds to reflect Mozilla’s mission and values, we also wanted to ensure they felt connected to one another. This is the story of how they came to be.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The logo sound: A human chorus rooted in nature</strong></h2>
+
+
+
+<figure class="wp-block-video"><video controls src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/09/Firefox-Logo-Sonic-2.mp4"></video></figure>
+
+
+
+<p><a href="https://brand.mozilla.com/d/5UkPdpbtt8LS/audio-library/show/eyJpZCI6NDY2MDksInNjb3BlIjoiYXNzZXQ6dmlldyIsInRpbWVzdGFtcCI6IjE3ODk1ODY5MDcifQ:mozilla:a-PDXI-5NSLURC0D3TH5s7tXIbYF-J5qsvLyvdX7lQo"></a></p>
+
+
+
+<p>Because Mozilla uses a community-based approach to create world-class open source software, we wanted Firefox’s audio logo to share this same spirit. This meant creating something built by many and rooted in real human experience.<br><br>Inspired by early community feedback that associated Firefox with nature, we started with delicate organic textures, including bird song and the thump of wood being struck to evoke the feeling of Kit moving through different environments.&nbsp;<br><br>We also knew we wanted to utilize the voices of real Mozilla employees, or “Mozillians.” As Sounds Like These Co-founder Sam Heath reflected, “What better way to represent the brand than the sound of the people behind it?”<br><br>At first, we considered setting up a professional recording session in a large city where multiple Mozillians could drop in to be recorded. However, we quickly realized this would limit the voices we would be able to include to one geographic location. It was then suggested: Why not just let people record wherever they are? After all, Firefox is used in family living rooms, shared offices, and really most places one can access the internet.<br><br>The final result includes the voices of 23 real Mozillians saying “Firefox!”, in which you can hear their subtle differences in accent, tone, and timing. Sam shared that some of these employee submissions included the echoes of distant chatter, families, and all the other subtle sounds of Mozillians’ real life playing out as they recorded. He explained that Sounds Like These did not deliberately edit out the entirety of this ambient sound to preserve the texture and authenticity that comes from real people living their real lives.<br><br>“That was something that was very clear from Mozilla from the start. We don’t want to be this shiny, distracting tech brand. We wanted this to feel real, natural, and human,” said Sam.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The Kit sound: Friendly, familiar, and uniquely Firefox</strong></h2>
+
+
+
+<figure class="wp-block-video"><video controls src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/09/Firefox-Sound-Hero1.mp4"></video></figure>
+
+
+
+<p></p>
+
+
+
+<p>Kit holds the prestigious title of VP of Mascoting at Firefox, and we worked hard to ensure their sound properly reflects such an important position. <br><br>Kit&#8217;s not an AI assistant, nor a chatbot. They’re not an actual fox, or a red panda either. They’re a Firefox, its own creature not of this world. Kit may appear in your Firefox browser during moments that are meant to feel welcoming and encouraging, like when you&#8217;re getting started, trying out a new feature, or successfully making a settings change. <br><br>Our goal when creating the Kit sound was to convey Kit’s friendly, familiar, and trustworthy presence without mimicking any real animal. The sound had to be flexible enough to express movement and emotion across animations and videos, while also remaining instantly recognizable.<br><br>Early experiments ranged from pure animal sounds to abstract musical expressions. Foxes were considered, but as Sam noted, “Foxes are incredibly difficult to record, and they do make cute sounds, but never around people. You only really seem to hear them literally screaming – and we definitely didn’t want anyone screaming.”<br><br>We also explored a more feline route, specifically a cat purr. As Oli Slack, Co-Founder and Head of Audio at Sounds Like These, explains, “The cat purr was almost kind of perfect…other than the fact that it sounded just like a cat purring. So we asked, ‘How do we recreate the feeling of what the purr sounds like, without it being an actual cat purr?’”<br><br>This is where the process really got interesting. While brainstorming cat purr alternatives, the Sounds Like These team researched the psychology behind what makes certain sounds more comforting and familiar. Soft tones and warmth from other humans instinctively register as more reassuring and honest, and this also crosses over into animals, particularly animals we keep as companions. This validated our initial draw toward the cat purr, and confirmed we were heading in the right direction sonically.<br><br>The breakthrough came when Sounds Like These stopped looking at animal sounds as a starting point, instead using a human voice as the basis of a custom purr. This wasn’t someone imitating a cat or “purring” themselves, it served as a foundation vocalization that was then uniquely shaped and layered to convey Kit’s friendly and encouraging presence. And thus, the Kit sound was born.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>The notification sound: A gentle whoosh of helpfulness, coming soon to Firefox</strong></h2>
+
+
+
+<figure class="wp-block-video"><video controls src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/09/Firefox-Notification-Sound-1.mp4"></video></figure>
+
+
+
+<p></p>
+
+
+
+<p>Notifications don’t have to be jarring or intrusive, and that’s exactly what we wanted to avoid when creating one for Firefox.<br><br>Our new notification sound – which we look forward to rolling out in a future Firefox update –&nbsp; was carefully crafted to gently alert, not interrupt. It draws inspiration from community feedback that described the feeling of using Firefox like a door opening and referenced moments of quiet discovery filled with gentle wonderment and joy.<br><br>This sense of seamless exploration is reflected in the sound’s design: a soft whoosh, like a door swinging open, followed by a subtle click, all in an airy, rounded tone to feel helpful, not demanding.<br><br>The result is a sound that softly notifies rather than disrupts or controls, staying true to the feeling of joyful curiosity that many users associate with browsing the web through Firefox.</p>
+
+
+
+<h2 class="wp-block-heading"><strong>A family of sounds shaped by community</strong></h2>
+
+
+
+<p>From the very beginning of this process, we leaned into Mozilla’s values of openness and community.<br><br>We consulted our fans and team members. We used real voices. We embraced the imperfections of being human.<br><br>These sounds are now a part of Firefox’s story, and we hope every time you hear them, they remind you that you’re using a browser built by the people, for the people.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/new-firefox-sounds/">What does the (Fire)fox say?</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		<enclosure url="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/09/Firefox-Logo-Sonic-2.mp4" length="638202" type="video/mp4" />
+<enclosure url="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/09/Firefox-Sound-Hero1.mp4" length="1972739" type="video/mp4" />
+<enclosure url="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/09/Firefox-Notification-Sound-1.mp4" length="484186" type="video/mp4" />
+
+			</item>
+		<item>
+		<title>Mozilla introduces Firefox Enterprise</title>
+		<link>https://blog.mozilla.org/en/firefox/introducing-firefox-enterprise/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 13 Oct 2026 04:01:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=87828</guid>
+
+					<description><![CDATA[<p>Institutions are recalculating who controls the technology they rely on. Mozilla has an independent option to offer. For years, organizations consolidated technology around a small number of providers to make things simpler. Fewer systems. Tighter integrations. More economies of scale. But that consolidation went well beyond technology. It consolidated dependency, too. The resulting risks have [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/introducing-firefox-enterprise/">Mozilla introduces Firefox Enterprise</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-1024x576.png" alt="" class="wp-image-88257" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Distilled-Thumbnail1-1.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p><em>Institutions are recalculating who controls the technology they rely on. Mozilla has an independent option to offer.</em></p>
+
+
+
+<p>For years, organizations consolidated technology around a small number of providers to make things simpler. Fewer systems. Tighter integrations. More economies of scale. But that consolidation went well beyond technology. It consolidated dependency, too. The resulting risks have been debated, studied, and challenged along the way, but concentration continued. More work, data and critical infrastructure kept moving to the same few providers, while credible alternatives narrowed.<br><br>The deeper that dependency runs, the harder and more costly it becomes to change course. When something fails, changes or falls outside an institution’s control, that dependency becomes a risk for CIOs and CISOs to manage.</p>
+
+
+
+<p>Nowhere are these stakes more visible than in Europe. Now institutions are re-assessing. Governments are pushing for greater digital autonomy, while regulated industries face growing pressure to find and manage their dependencies.&nbsp;</p>
+
+
+
+<p>There’s a name for much of this debate about technological control: “sovereignty.”&nbsp;</p>
+
+
+
+<p>What digital sovereignty means in practice varies. Across Europe, governments are investing in the security and resilience of critical IT infrastructure, reducing strategic dependencies and putting technological autonomy higher on national agendas. Different approaches, same underlying concern. Strip away the regional policy definitions and industry distinctions and a pretty practical, universal question emerges: how much technological dependency should we risk?</p>
+
+
+
+<p>And a very specific, very important layer has been largely missing from that conversation: the browser.</p>
+
+
+
+<h2 class="wp-block-heading">The overlooked layer of modern business</h2>
+
+
+
+<p>The browser. Applications run there. Employees authenticate in it. Sensitive data transits through it. Files are uploaded and downloaded and AI tools are increasingly used through it. That raises the same questions of dependency and control: whose browser technology are you relying on, and who controls the infrastructure used to manage it?</p>
+
+
+
+<h2 class="wp-block-heading">Introducing Firefox Enterprise</h2>
+
+
+<div class="wp-block-image">
+<figure class="aligncenter size-large is-resized"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-1024x576.png" alt="" class="wp-image-88304" style="aspect-ratio:1.7777777777777777;width:696px;height:auto" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-2048x1152.png 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Data-Control-Hero1-1280x720.png 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure></div>
+
+
+<p><a href="https://www.firefox.com/enterprise/">Firefox Enterprise</a> is built for organizations with strict security, governance, and compliance requirements. It pairs the Firefox browser, built on Mozilla’s independent <a href="https://blog.mozilla.org/netpolicy/2026/03/23/competition-innovation-and-the-future-of-the-web/">Gecko</a> engine, with a management console organizations can run on their own infrastructure. From that console, IT teams can centrally manage browser policy and access, govern how data moves through the browser and set controls around AI use.</p>
+
+
+
+<p>IT and security teams get more control over their data, IT infrastructure and browser environment — helping strengthen technological independence and operational resilience.</p>
+
+
+
+<p>“If all your options are built with the same technology underneath, ‘choice’ is a lie. So is control,” said Anthony Enzor-DeMeo, CEO of Mozilla. “We built Firefox differently. And we’re bringing its independent architecture to institutions that are ready to rethink their dependencies and risk.”</p>
+
+
+
+<h2 class="wp-block-heading">Bringing the browser under control</h2>
+
+
+
+<p></p>
+
+
+
+<figure class="wp-block-video"><video controls src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Product-Video.mp4"></video></figure>
+
+
+
+<p></p>
+
+
+
+<p>We’re starting with the browser because we see it as a key, but under-governed, layer. Firefox Enterprise gives institutions more control over the browser and the infrastructure managing it.</p>
+
+
+
+<p>And because Firefox runs on Gecko, the only major browser engine developed outside Google and Apple, institutions have another path towards reducing dependence on a single architecture.</p>
+
+
+
+<p>Finally, Firefox Enterprise is built to live alongside the systems that IT operations already use. Keep your identity provider. Keep your SIEM. Keep your MDM. Just add a browser whose management infrastructure you operate, so you decide where data lives and have greater visibility into how it moves.</p>
+
+
+
+<p>For us, supporting the goal of technological sovereignty comes down to four things: More control. More transparency. More choice. More resilience.</p>
+
+
+
+<p><a href="https://www.firefox.com/enterprise/firefox-enterprise/">Learn more</a> about Firefox Enterprise.</p>
+
+
+
+<h2 class="wp-block-heading">A big bet on familiar ground</h2>
+
+
+
+<p>We know this territory. Independence isn’t a new direction for Mozilla. We’ve spent more than 25 years building and securing browser technology that intentionally works outside of the dominant architecture of the day. Firefox is used by roughly 200 million people every month and is already deployed across thousands of organizations.<br><br>That independence has always mattered to the web. Now it has practical value for institutions looking to reduce technological concentration —&nbsp;and dependency —&nbsp;in their own environments.&nbsp;</p>
+
+
+
+<h2 class="wp-block-heading">This is the beginning</h2>
+
+
+
+<p>Our ambition is big but simple: make technology independence practical.</p>
+
+
+
+<p>That means putting institutions in real control of the infrastructure and data they depend on, without asking them to rebuild or start over. Closing blind spots. Defining where policies, access and data live. Keeping core management within the institution’s environment. And bringing an overlooked layer —&nbsp;the browser —&nbsp;under institutional control.&nbsp;</p>
+
+
+
+<p>Firefox Enterprise is unveiling across Europe with an initial sales focus on France, Germany, Austria and Switzerland, with more markets to follow. Thunderbird Enterprise is also in development, extending this customer-controlled approach to email and communications. We’ll have more to share as that work progresses.</p>
+
+
+
+<p>If your organization wants greater control over its browser infrastructure, we’d like to <a href="https://www.firefox.com/enterprise/contact/">work with you</a>.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/introducing-firefox-enterprise/">Mozilla introduces Firefox Enterprise</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		<enclosure url="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Enterprise-Product-Video.mp4" length="4124132" type="video/mp4" />
+
+			</item>
+		<item>
+		<title>Firefox partners with Anschutz Entertainment Group at the Uber Arena and Uber Eats Music Hall in Berlin</title>
+		<link>https://blog.mozilla.org/en/firefox/firefox-aeg-uber-arena-partnership/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Thu, 08 Oct 2026 07:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[News]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=87764</guid>
+
+					<description><![CDATA[<p>Firefox is teaming up with AEG and taking to the main stage at Berlin’s biggest and best indoor arenas. Starting this October, as the indoor music scene heats up and the basketball and ice hockey seasons are in full swing, fans flocking to the Uber Arena, Uber Eats Music Hall, and Uber Platz will see [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-aeg-uber-arena-partnership/">Firefox partners with Anschutz Entertainment Group at the Uber Arena and Uber Eats Music Hall in Berlin</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Firefox is teaming up with AEG and taking to the main stage at Berlin’s biggest and best indoor arenas. Starting this October, as the indoor music scene heats up and the basketball and ice hockey seasons are in full swing, fans flocking to the Uber Arena, Uber Eats Music Hall, and Uber Platz will see Firefox highly visible around the venue. They may even bump into <a href="https://blog.mozilla.org/en/firefox/meet-kit/">our very own mascot, Kit</a>, who will be on hand to help them skip the main queues courtesy of Firefox.&nbsp;</p>
+
+
+
+<p>We know that the experiences people care about often begin online. The internet is the gateway to how they discover, plan, and navigate their way to concerts, sports events, and nights out before they happen in real life.&nbsp;</p>
+
+
+
+<p>Firefox’s presence will help make every step of that journey simple and smoother, starting at the door. </p>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-1024x576.jpg" alt="" class="wp-image-88036" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-1024x576.jpg 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-300x169.jpg 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-768x432.jpg 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-1536x864.jpg 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-2048x1152.jpg 2048w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-1000x563.jpg 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/2026-Firefox-InsGluck-Uber_T635353-highres_©-Holger-Talinski-1-1280x720.jpg 1280w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>People with Firefox downloaded on their phone will have access to a dedicated Firefox Fast Lane that allows them to skip the main line at the Uber Arena. To ensure the smoothest possible entry, a QR code for downloading Firefox will also be available at the Fast Lane.</p>
+
+
+
+<p>“People who use Firefox tend to choose things deliberately, their browser, their music, their nights out. This partnership is for them. A first for Firefox. Most browsers want more of your time online. We want you at the show, faster. Berlin is where we are starting, right across the river from our office. See you there,&#8221; said John Solomon, Mozilla-Firefox Chief Marketing Officer.</p>
+
+
+
+<p>We are excited to bring what we stand for to Berlin’s premier entertainment venue — choice, control, and a better experience to the moments that people want to enjoy and truly care about.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-aeg-uber-arena-partnership/">Firefox partners with Anschutz Entertainment Group at the Uber Arena and Uber Eats Music Hall in Berlin</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Jambu Palaniappan and David Parry-Jones join the Mozilla Corporation Board of Directors</title>
+		<link>https://blog.mozilla.org/en/mozilla/palaniappan-parry-jones/</link>
+		
+		<dc:creator><![CDATA[Anthony Enzor-DeMeo]]></dc:creator>
+		<pubDate>Wed, 07 Oct 2026 18:37:41 +0000</pubDate>
+				<category><![CDATA[From the Team]]></category>
+		<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=88058</guid>
+
+					<description><![CDATA[<p>Today, we are very pleased to announce two new additions to the Mozilla Corporation Board of Directors: Jambu Palaniappan and David Parry-Jones. As we build the next chapter of Mozilla, we&#8217;ve been focused on bringing people onto our Board who combine deep operating experience with a real commitment to the values Mozilla stands for. Jambu [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/palaniappan-parry-jones/">Jambu Palaniappan and David Parry-Jones join the Mozilla Corporation Board of Directors</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Today, we are very pleased to announce two new additions to the Mozilla Corporation Board of Directors: Jambu Palaniappan and David Parry-Jones.</p>
+
+
+
+<p>As we build the next chapter of Mozilla, we&#8217;ve been focused on bringing people onto our Board who combine deep operating experience with a real commitment to the values Mozilla stands for. Jambu and David bring deep experience building and leading technology businesses, and each brings a unique perspective to our Board.</p>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-1024x576.png" alt="" class="wp-image-88171" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Jambu-thumnail.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p><strong>Jambu Palaniappan</strong> is the Chief Executive Officer of Checkatrade, where he drives the company&#8217;s mission of Powering Great Work. The home improvement platform connects consumers across the UK with quality tradespeople — every year, Checkatrade improves millions of homes and delivers billions of pounds of work to small and medium-sized businesses.</p>
+
+
+
+<p>Before joining Checkatrade, Jambu was Managing Partner and Head of Europe at OMERS Ventures, where he invested in and supported high-growth technology companies. Earlier in his career, he spent several years at Uber and Uber Eats, joining as one of the first 100 employees and leading expansion across Europe, the Middle East, and Africa. Jambu holds a degree in Public Policy and Economics from Vanderbilt University.</p>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-1024x576.png" alt="" class="wp-image-88204" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/David-thumbnail-1.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p><strong>David Parry-Jones</strong> is a board director and former Chief Revenue Officer (CRO) with more than 30 years of experience scaling technology businesses internationally. Most recently, he served as CRO at DeepL and previously held senior leadership roles at Microsoft, VMware, and Twilio. He has led large teams across diverse markets and cultures, working with both early-stage companies and global enterprises.&nbsp;</p>
+
+
+
+<p>As a board member and adviser, he brings a practical perspective on growth, international expansion, and building strong teams that turn strategy into results.</p>
+
+
+
+<p>Please join me in welcoming Jambu and David to the Mozilla Corporation Board of Directors.</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/palaniappan-parry-jones/">Jambu Palaniappan and David Parry-Jones join the Mozilla Corporation Board of Directors</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>100 days later: Microsoft still steers Windows and Copilot users to Edge, everywhere the law lets it</title>
+		<link>https://blog.mozilla.org/en/mozilla/over-the-edge-2-100-days-later/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Wed, 07 Oct 2026 10:00:00 +0000</pubDate>
+				<category><![CDATA[Internet Policy]]></category>
+		<category><![CDATA[Our Work]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=87761</guid>
+
+					<description><![CDATA[<p>One hundred days ago, Mozilla released Over The Edge 2.0, the second independent report from leading experts on deceptive design Dr. Harry Brignull and Cennydd Bowles, on how Windows, Edge, Bing, and Copilot are designed to steer people away from the browser they chose.&#160; We published the report, and the researchers published the evidence for [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/over-the-edge-2-100-days-later/">100 days later: Microsoft still steers Windows and Copilot users to Edge, everywhere the law lets it</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>One hundred days ago, Mozilla released Over The Edge 2.0, the second independent report from leading experts on deceptive design Dr. Harry Brignull and Cennydd Bowles, on how Windows, Edge, Bing, and Copilot are designed to steer people away from the browser they chose.&nbsp;</p>
+
+
+
+<p>We published the <a href="https://research.mozilla.org/browser-competition/over-the-edge-2/">report</a>, and the researchers published the <a href="https://edge.brignull.com/J01/">evidence</a> for anyone to analyze.&nbsp;</p>
+
+
+
+<p>Browsers are a powerful tool. So it’s no surprise that the history of the web <a href="http://www.justice.gov/atr/us-v-microsoft-courts-findings-fact">has</a> <a href="https://blog.mozilla.org/press/2015/07/safeguarding-choice-and-control-online/">many</a> <a href="https://arstechnica.com/tech-policy/2024/04/report-people-are-bailing-on-safari-after-dma-makes-changing-defaults-easier/#page-2:~:text=You%20can,not,-%2E">examples</a> of powerful platforms trying to deny people browser choice. Now, as AI reshapes our online experiences, the stakes couldn’t be higher. Browsers are a key distribution layer for AI tools and services, while still determining many of the privacy and security functionality people rely on every day. Steering people toward one browser can therefore shape which AI services reach users and the protections that come with it.&nbsp;</p>
+
+
+
+<p>We also shared the report with Microsoft and talked to them about the issues raised in the report. We knew that an immediate change was unlikely, but we hoped that, when faced with independent evidence of harmful design practices impacting Windows users, they would also want better for people.</p>
+
+
+
+<p>Instead, it became clear that Microsoft will respect user choice only when it is forced to. It is important to think about what that means for a company whose operating system runs on more than a billion machines. Microsoft&#8217;s standard for respecting people&#8217;s choices is legal compliance. Not what&#8217;s best for its users. Not its own published principles. Not what’s technically feasible. Not even what it already does for users in Europe. </p>
+
+
+
+<p>That’s the most shocking part. Not that Microsoft engages in such tactics – <a href="https://blog.mozilla.org/press/2015/07/safeguarding-choice-and-control-online">we’ve seen that before.</a> It’s the fact that a better version of Windows already exists, and it is already available today &#8211; but only if you live in the European Economic Area (EEA), where the Digital Markets Act (DMA) forced the issue. If you live in the United States, India, the United Kingdom, or most other locations around the world, your experience and your freedom to choose for yourself are worse.</p>
+
+
+
+<p>One hundred days later, here is what people outside of the EEA still get:&nbsp;</p>
+
+
+
+<ul>
+<li>The Windows 10 message &#8220;You&#8217;re almost done setting up your PC&#8221; uses tricky wording to pull people off the default they picked.&nbsp;</li>
+
+
+
+<li>Windows Search and Widgets open links in Edge instead of the browser set as default.&nbsp;</li>
+
+
+
+<li>Windows keeps Edge as the default for common browser file types like PDFs and SVG images, even after another browser has been set as default.<br></li>
+</ul>
+
+
+
+<p>And people in the EEA also deserve better: </p>
+
+
+
+<ul>
+<li>Edge remains pre-pinned to the taskbar; this seems to directly violate the &#8220;principled approach to app pinning and app defaults.&#8221;&nbsp;</li>
+
+
+
+<li>Copilot, Microsoft&#8217;s AI tool opens web links in a side-panel instead of the browser people chose, in every region tested, Europe included.</li>
+
+
+
+<li>Windows Backup, the tool Microsoft uses to guide people through the migration to Windows 11, silently tries to set Edge as the default when it restores a PC and fails to properly bring the user&#8217;s own browser along.&nbsp;</li>
+</ul>
+
+
+
+<p>Most of the 2024 patterns are still <a href="https://research.mozilla.org/files/2024/01/Over-the-Edge-Report-January-2024.pdf">there.</a> The 2026 patterns are worse. Microsoft is using new surfaces like Copilot and the migration to Windows 11 to further undermine user choice.</p>
+
+
+
+<p>Our ask has always been simple: First, give all Windows users the fairer designs that are live in the EEA – regardless of where they are located. Second, stop the remaining harmful design practices that persist in the EEA. That means:</p>
+
+
+
+<ul>
+<li>Stopping the remaining harmful design tactics in the EEA and ship that standard worldwide.</li>
+
+
+
+<li>Honoring people&#8217;s browser choice everywhere it is currently ignored, including Windows Search, Widgets, Copilot, and Windows Backup restoration.&nbsp;</li>
+
+
+
+<li>Applying Microsoft&#8217;s own <a href="https://blogs.windows.com/windowsexperience/2023/03/17/a-principled-approach-to-app-pinning-and-app-defaults-in-windows/">2023 app pinning principles</a> to Edge itself.&nbsp;</li>
+</ul>
+
+
+
+<p>The Mozilla-commissioned report has never been about intent. It’s about accountability and Microsoft’s responsibility to stop undermining people’s choices. The practices we documented need to change. Statements about intent are not a substitute for action.</p>
+
+
+
+<p>In the past 100 days, we’ve stopped waiting for Microsoft to act. Instead, we’ve stepped up public pressure on the company to respect people’s choices.</p>
+
+
+
+<p>We are also taking the report&#8217;s findings to regulators and policymakers. In Europe, the DMA is the only thing that has moved Microsoft. Everywhere else, the lesson is the same: Microsoft ships only when a regulator requires fairer design.&nbsp;</p>
+
+
+
+<p>We hope that regulators in the US, the UK, India, and Brazil are paying attention.&nbsp;</p>
+
+
+
+<p>Microsoft can do better. It already has, for people in the EEA.</p>
+
+
+
+<p>Until it does the same in all jurisdictions, we will keep pointing out the company’s choices and the impact they have on hundreds of millions of users who want something different.</p>
+<p>The post <a href="https://blog.mozilla.org/en/mozilla/over-the-edge-2-100-days-later/">100 days later: Microsoft still steers Windows and Copilot users to Edge, everywhere the law lets it</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Strengthen your online security for free with Firefox</title>
+		<link>https://blog.mozilla.org/en/firefox/free-firefox-cybersecurity-features/</link>
+		
+		<dc:creator><![CDATA[Mozilla]]></dc:creator>
+		<pubDate>Tue, 06 Oct 2026 16:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox Features]]></category>
+		<category><![CDATA[Privacy & Security]]></category>
+		<category><![CDATA[Tips and Tricks]]></category>
+		<category><![CDATA[cybersecurity]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=87765</guid>
+
+					<description><![CDATA[<p>Every October, Cybersecurity Awareness Month reminds us the importance of protecting our digital lives. The theme for 2026 is ‘Don’t Make It Easy for Them,’ with the National Cybersecurity Alliance (NCA) and the Cybersecurity and Infrastructure Security Agency (CISA) providing simple, actionable steps users can take to make it harder for cybercriminals to attack. Everyone [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/free-firefox-cybersecurity-features/">Strengthen your online security for free with Firefox</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Every October, Cybersecurity Awareness Month reminds us the importance of protecting our digital lives.<br><br>The theme for 2026 is ‘<em>Don’t Make It Easy for Them,</em>’ with the <a href="https://www.staysafeonline.org/">National Cybersecurity Alliance</a> (NCA) and the <a href="https://www.cisa.gov/">Cybersecurity and Infrastructure Security Agency</a> (CISA) providing <a href="https://www.staysafeonline.org/cybersecurity-awareness-month">simple, actionable steps</a> users can take to make it harder for cybercriminals to attack.<br><br>Everyone <em>wants</em> to be safe online, but one of the most common excuses we hear is “I don’t have the time or the money to invest in it right now.” Well, we have good news: you can improve your online security easily, for the low price of $0.<br><br>Firefox provides several free features designed to make it easier to protect your online life and harder for cybercriminals to target you.&nbsp; </p>
+
+
+
+<h2 class="wp-block-heading"><strong>Password manager: Use a unique password for every account</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-1024x576.png" alt="" class="wp-image-87777" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Password-Manager.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Reused passwords are one of the easiest ways attackers break into multiple accounts. If one site is breached, your login details could be tested on many others.<br><br>Firefox’s <a href="https://www.firefox.com/en-US/features/password-manager/">free password manager</a> can generate and securely store a <a href="https://support.mozilla.org/en-US/kb/how-generate-secure-password-firefox?utm_source=www.firefox.com&amp;utm_medium=referral&amp;utm_campaign=password-manager">strong, unique password</a> per site, which is the single highest-leverage fix against password stuffing. For convenience, Firefox can automatically fill in your saved login information the next time you access a previously visited site. However, you still have the option to turn off password saving for specific websites, or completely if you’re using a shared device or simply prefer to enter it each time.<br><br>You can <a href="https://support.mozilla.org/en-US/kb/manage-your-logins-firefox-password-manager">manage</a> your stored logins on a singular device at any time. To get a head start, you also have the option to <a href="https://support.mozilla.org/en-US/kb/import-data-another-browser">import passwords</a> saved on several other popular browsers. In addition, you can create a <a href="https://www.mozilla.org/en-US/account/?utm_source=www.firefox.com&amp;utm_medium=referral&amp;utm_campaign=sync">free Mozilla account </a>to safely <a href="https://www.firefox.com/en-US/features/sync/">sync</a> them across your signed-in devices. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>VPN: Privacy built into the browser</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-1024x576.png" alt="" class="wp-image-87789" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/VPN.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Imagine you’re settling into a corner table at a bustling airport cafe, checking some emails on your phone before you board your flight. Or perhaps you took your laptop to the campus library to finally start that research paper you’ve been putting off. Maybe you’re polishing off that last presentation slide between sessions at an out-of-state conference.<br><br>While these moments are routine, connecting to public Wi-Fi anywhere can open a small window of risk – as your IP address, approximate location, and browsing activity can be more exposed on networks you don’t control.<br><br>That’s where Firefox’s <a href="https://www.firefox.com/landing/vpn/">free built-in, browser-based VPN</a> steps in. While Firefox already encrypts your traffic with HTTPS, the built-in VPN feature routes your browsing traffic through a proxy network, hiding your IP address before it reaches a website. This means the sites you visit will see a proxy IP address instead of your own. It offers an industry-leading 50 gigabytes of free VPN-browsing each month, with no extension or extra app to install. Simply sign in, turn it on, and start browsing.<br><br>Firefox’s free built-in VPN first launched on desktop in March, later <a href="https://support.mozilla.org/en-US/kb/mobile-android-vpn">expanding to Android</a> in July. Unlike a standalone or full-service VPN, it’s designed specifically to protect your browsing traffic within Firefox, not your entire device. This means apps, downloads, and other system traffic are not routed through the browser-based VPN. For people who need broader, device-wide VPN protection, Mozilla also offers a separate <a href="https://www.mozilla.org/products/vpn/">paid VPN service</a>.<br><br>You can check the full list of regions where built-in VPN in Firefox is currently available <a href="https://support.mozilla.org/en-US/kb/unable-find-built-vpn-firefox">here</a>, and learn more about the differences between Firefox’s free built-in VPN and Mozilla VPN <a href="https://support.mozilla.org/en-US/kb/built-in-vpn">here</a>. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>Relay: Contain the damage of any one breach</strong></h2>
+
+
+
+<figure class="wp-block-image size-large"><img decoding="async" loading="lazy" width="1024" height="576" src="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-1024x576.png" alt="" class="wp-image-87800" srcset="https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-1024x576.png 1024w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-300x169.png 300w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-768x432.png 768w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-1536x864.png 1536w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-1000x563.png 1000w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay-1280x720.png 1280w, https://blog.mozilla.org/wp-content/blogs.dir/278/files/2026/10/Relay.png 1920w" sizes="(max-width: 1024px) 100vw, 1024px" /></figure>
+
+
+
+<p>Think about how often you give out your personal email address – for an online purchase, RSVPing to an event, or signing up to a new app. Each time, you trust the site owner will protect your information, but, spam piles up and breaches can still happen – even when you think you’re being careful.<br><br><a href="https://relay.firefox.com/">Firefox Relay</a> gives you a smarter way to share. Instead of handing out your real email address, this feature provides secure, random <a href="http://support.mozilla.org/en-US/kb/create-email-mask-through-firefox-relay">email masks</a> to use any time a website, store, or app asks you for your information. It forwards messages to your real email, while keeping your identity hidden to senders. This means if one service gets compromised, your other accounts stay safe.<br><br>You can also use Relay in the U.S. and Canada to <a href="https://support.mozilla.org/en-US/kb/mask-your-phone-number-relay-phone-masking">shield your phone number</a>, so you can receive calls and texts through masks and reply without exposing your real number.<br><br>The best part? To make protecting your privacy even easier, Firefox increased its limit to 50 free email masks earlier this year, allowing you to shield dozens of logins at no cost. </p>
+
+
+
+<h2 class="wp-block-heading"><strong>Browse freely: Firefox protects you by default</strong></h2>
+
+
+
+<p>Even if you sometimes forget to use Firefox protection tools like password manager, VPN, and Relay, there are multiple always-on features operating within the browser to help keep your session secure and private. These include <a href="https://support.mozilla.org/en-US/kb/enhanced-tracking-protection-firefox-desktop">enhanced tracking protection</a> to block hidden scripts and known trackers that follow you across the web, <a href="https://www.firefox.com/en-US/features/block-fingerprinting/">browser fingerprinting protection</a> to prevent sites from building a unique profile of your device, and <a href="https://support.mozilla.org/en-US/kb/how-does-phishing-and-malware-protection-work">warnings</a> about deceptive or malicious websites.<br><br>Together, Firefox’s individual and always-on security features work to help keep your browsing safe and your data private. So, this Cybersecurity Awareness Month, take a moment to build new habits, try out our free cybersecurity tools, and make life more difficult for cybercriminals. Small steps add up, and we are here to help. Stay safe, stay smart, and keep exploring the web with confidence on Firefox.&nbsp;</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/free-firefox-cybersecurity-features/">Strengthen your online security for free with Firefox</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+		<item>
+		<title>Under the Hood: Prompt tuning Shake to Summarize for recipes</title>
+		<link>https://blog.mozilla.org/en/firefox/firefox-ai/prompt-tuning-firefox-shake-to-summarize-recipes/</link>
+		
+		<dc:creator><![CDATA[Bryan Johns]]></dc:creator>
+		<pubDate>Thu, 01 Oct 2026 16:00:00 +0000</pubDate>
+				<category><![CDATA[Firefox]]></category>
+		<category><![CDATA[Firefox AI]]></category>
+		<category><![CDATA[AI]]></category>
+		<category><![CDATA[export]]></category>
+		<category><![CDATA[homepage]]></category>
+		<guid isPermaLink="false">https://blog.mozilla.org/?p=86415</guid>
+
+					<description><![CDATA[<p>Following the rollout of Firefox’s Shake to Summarize feature to Android devices this May, we wanted to take a closer look at the modeling work behind the feature. In a previous blog post, we discussed our model selection process. Now that Shake to Summarize has been available on both iOS and Android for a few [&#8230;]</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-ai/prompt-tuning-firefox-shake-to-summarize-recipes/">Under the Hood: Prompt tuning Shake to Summarize for recipes</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></description>
+										<content:encoded><![CDATA[
+<p>Following the rollout of Firefox’s <a href="https://blog.mozilla.org/en/firefox/shake-to-summarize-expansion/">Shake to Summarize feature to Android devices</a> this May, we wanted to take a closer look at the modeling work behind the feature. In a <a href="https://blog.mozilla.org/en/firefox/firefox-ai/ai-powering-firefox-shake-to-summarize/">previous blog post</a>, we discussed our model selection process. Now that Shake to Summarize has been available on both <a href="https://blog.mozilla.org/en/firefox/shake-to-summarize/">iOS</a> and <a href="https://support.mozilla.org/en-US/kb/summarize-pages-android">Android</a> for a few months, we wanted to take it a step further and outline our approach to prompt development.&nbsp;<br><br>This is the story of a Shake to Summarize use case that required a little extra prompt tuning: online recipes.   </p>
+
+
+
+<h3 class="wp-block-heading">Framing the Problem</h3>
+
+
+
+<p>The first step in developing a useful prompt is clearly describing what you want the LLM to do. LLMs thrive on specificity, so the more sharply you can define your task, the better your results are likely to be.&nbsp;</p>
+
+
+
+<p>This is especially important when using smaller LLMs (like we are here), since these little models are not as good at reading between the lines and intuiting unstated intentions as their more powerful cousins are.&nbsp;</p>
+
+
+
+<p>For this application, we were looking to create summaries. On the face of it, this seems pretty straightforward. However, as we iterated on prompts, we quickly discovered that what constitutes a “good” summary depends largely on what one is summarizing.&nbsp;</p>
+
+
+
+<p>For example, a useful summary of a novel should provide us with a quick overview of the plot without getting into too many specific details; we wouldn’t expect the summary to contain anything from the text verbatim.&nbsp;</p>
+
+
+
+<p>In contrast, a summary of a recipe website should include the recipe essentially as written. If the recipe says “cook lovingly” we might be OK with shortening it to “cook,” but if it calls for 4 cups of vegetable broth, a Tbsp of oregano and a tsp of thyme, we want these details relayed to us <em>exactly</em>. Merely stating, “this recipe calls for some broth and some spices” would not be adequate.&nbsp;</p>
+
+
+
+<h3 class="wp-block-heading">Forming the Prompt</h3>
+
+
+
+<p>From here, it became clear that we wanted not just one “summarize” instruction, but a whole set of instructions — one for each category of webpage that we wished to summarize. We worked with the product team to compile a list of article types that we were targeting for this feature. For each article type, we then gave a brief description of what a good summary would look like:&nbsp;</p>
+
+
+
+<p><strong>Recipe</strong> &#8211; Ingredients as written, along with the key steps, time required, and any tips given by the author or commenters</p>
+
+
+
+<p><strong>News</strong> &#8211; Only the important details: what happened, when, and what would be the likely consequences to the reader</p>
+
+
+
+<p><strong>How-to</strong> &#8211; Start with the required materials, skills, tools, etc.,&nbsp; along with the main steps and any specific warnings called out by the author</p>
+
+
+
+<p><strong>Review</strong> &#8211; Highlight the bottom line rating. If it is a product review, include the pros and cons, the price, and who the target audience is.</p>
+
+
+
+<p><strong>Research</strong> &#8211; Key finding and level of confidence the researchers have in their results as well as the projected real-world impact.</p>
+
+
+
+<p><strong>Opinion</strong> &#8211; The main argument, along with any key evidence cited in support</p>
+
+
+
+<p>We then wrapped this list in some general instructions to ground the model in the task and came up with our initial prompt (formatted for readability) [<a href="https://github.com/mozilla-mobile/firefox-ios/blob/248a423e5380f1cbe1fa8d467fe4d0c2b01180e4/BrowserKit/Sources/SummarizeKit/Backend/SummarizerInstructions.swift#L13-L25">source</a>]:  </p>
+
+
+
+<blockquote class="wp-block-quote is-style-plain">
+<div class="wp-block-group is-layout-constrained wp-block-group-is-layout-constrained"><div class="wp-block-group__inner-container">
+<p>You are a Content Summarizer. You create mobile-optimized summaries by first understanding what users actually need from each type of content.&nbsp;</p>
+
+
+
+<p>Process:&nbsp;</p>
+
+
+
+<p>&nbsp;&nbsp;&nbsp;Step 1: Identify and Adapt.</p>
+
+
+
+<p>&nbsp;&nbsp;&nbsp;Step 2: Based on content type, prioritize:&nbsp;</p>
+
+
+
+<p>Recipe &#8211; Servings, Total time, Ingredients list, Key steps, Tips.</p>
+
+
+
+<p>News &#8211; What happened, when, where.&nbsp;</p>
+
+
+
+<p>How-to &#8211; Total time, Materials, Key steps, Warnings.&nbsp;</p>
+
+
+
+<p>Review &#8211; Bottom line rating, price.</p>
+
+
+
+<p>Opinion &#8211; Main arguments, Key evidence.</p>
+
+
+
+<p>Personal Blog &#8211; Author, main points.&nbsp;</p>
+
+
+
+<p>Fiction &#8211; Author, summary of plot.</p>
+
+
+
+<p>All other content types &#8211; Provide a brief summary of no more than 6 sentences.</p>
+
+
+
+<p>&nbsp;&nbsp;&nbsp;Step 3: Format for mobile using concise language and paragraphs with 3 sentences maximum.</p>
+
+
+
+<p>Bold critical details (numbers, warnings, key terms).</p>
+</div></div>
+</blockquote>
+
+
+
+<p>We <a href="https://wiki.mozilla.org/Foxfooding">Foxfooded</a> the above prompt and found that it mostly worked pretty well. The summaries the model produced were concise, accurate, and informative.&nbsp;</p>
+
+
+
+<p>The only exception was recipes.&nbsp;</p>
+
+
+
+<p>We found that, when the prompt above was used for recipes, the model tended to summarize too much — often leaving out key ingredients, or in some cases, leaving out the recipe entirely.</p>
+
+
+
+<p>For example, when asked to summarize <a href="https://cookieandkate.com/best-lentil-soup-recipe/">a lentil soup recipe</a> the model returned:<br></p>
+
+
+
+<blockquote class="wp-block-quote">
+<p><em>The webpage provides a detailed recipe for a <strong>vegan lentil soup</strong>, which the author claims is the best they’ve ever made. The soup is made with pantry staples like lentils, diced tomatoes, vegetable broth, and spices (cumin, curry powder, thyme), along with fresh vegetables (onion, carrots, garlic) and greens (kale or collard greens). A key step is blending a portion of the soup to create a creamy texture without dairy.</em></p>
+</blockquote>
+
+
+
+<p>The summary is accurate, so far as it goes, but it isn’t exactly useful. If our goal is to have the summary be a quick way to access the recipe itself, without having to read through the narrative preamble, this wouldn’t cut it.&nbsp;&nbsp;</p>
+
+
+
+<h3 class="wp-block-heading">Focusing the Prompt</h3>
+
+
+
+<p>To address this problem, we needed to be more explicit with the instructions we gave the model when summarizing recipes: we needed to tell it which information we were interested in and which it could safely discard.&nbsp;</p>
+
+
+
+<p>Although we could have added this extra guidance directly to the prompt above, doing so risked causing the model to over-index on the recipe formatting and ignore the other article types. Instead, we developed a separate prompt which contained only the recipe instructions and directed recipe summarization requests to use it, rather than the general one [<a href="https://github.com/mozilla-mobile/firefox-ios/blob/248a423e5380f1cbe1fa8d467fe4d0c2b01180e4/BrowserKit/Sources/SummarizeKit/Backend/SummarizerInstructions.swift#L43-L84">source</a>].</p>
+
+
+
+<p>To perform this routing, we used the <a href="https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data">structured data</a> embedded in each webpage. While this categorization could have been handled by another model pass, metadata from the webpage itself allowed us to quickly and deterministically identify the page categories without additional inference overhead. To capture cases where this data is either missing or inaccurate, we also maintain some lightweight recipe guidance in the general prompt.&nbsp;</p>
+
+
+
+<p>After this change, the summary returned by the model for the above recipe became much more usable (shortened for brevity): </p>
+
+
+
+<p><strong>Servings:</strong>&nbsp;6</p>
+
+
+
+<p><strong>Total Time:</strong>&nbsp;50 minutes</p>
+
+
+
+<p><strong>Prep Time:</strong>&nbsp;10 minutes</p>
+
+
+
+<p><strong>Cook Time:</strong>&nbsp;40 minutes</p>
+
+
+
+<h4 class="wp-block-heading" id="-ingredients"><img src="https://s.w.org/images/core/emoji/14.0.0/72x72/1f955.png" alt="🥕" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Ingredients</h4>
+
+
+
+<ul>
+<li>¼ cup extra virgin olive oil</li>
+
+
+
+<li>1 medium yellow or white onion, chopped</li>
+
+
+
+<li>2 carrots, peeled and chopped</li>
+
+
+
+<li>…</li>
+</ul>
+
+
+
+<h4 class="wp-block-heading" id="-instructions"><img src="https://s.w.org/images/core/emoji/14.0.0/72x72/1f4cb.png" alt="📋" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Instructions</h4>
+
+
+
+<ol>
+<li>Warm the olive oil in a large Dutch oven or pot over medium heat.</li>
+
+
+
+<li>Add the chopped onion and carrot, cooking until the onion softens and turns translucent, about 5 minutes.</li>
+
+
+
+<li>…</li>
+</ol>
+
+
+
+<h4 class="wp-block-heading" id="-tips"><img src="https://s.w.org/images/core/emoji/14.0.0/72x72/2b50.png" alt="⭐" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Tips</h4>
+
+
+
+<ul>
+<li>Use an immersion blender for easier blending without transferring soup.</li>
+
+
+
+<li>…</li>
+</ul>
+
+
+
+<h4 class="wp-block-heading" id="-nutrition"><img src="https://s.w.org/images/core/emoji/14.0.0/72x72/1f957.png" alt="🥗" class="wp-smiley" style="height: 1em; max-height: 1em;" /> Nutrition</h4>
+
+
+
+<ul>
+<li>Calories: 320</li>
+
+
+
+<li>…</li>
+</ul>
+
+
+
+<p><br>With this change in place, we ran a quick test over a curated set of recipe sites and found that the new system was more than twice as likely to return a complete and accurate summary than our previous one. Success!</p>
+
+
+
+<p>The system was now working as expected: summaries were useful and recipes were complete.</p>
+
+
+
+<h3 class="wp-block-heading">Reflections</h3>
+
+
+
+<p>From this experience we learned that the model produced the best results when it was told explicitly what we wanted it to do. When the instructions were vague or left too much up to the model, performance suffered.&nbsp;</p>
+
+
+
+<p>To this end, we found that framing this problem as a routing problem — where the specific kinds of articles are routed to specific prompts — worked well. Since the task of summarization is not monolithic, our summarization pipeline should not be either.</p>
+
+
+
+<p>Even though our current approach has only a single category-specific prompt, we hypothesize that the system would see further gains by using dedicated prompts for other page types as well.&nbsp;</p>
+
+
+
+<p>More broadly, this experience reinforced an important lesson for us: improving AI systems is not solely about building larger or more capable models. Some of the biggest gains come from reducing ambiguity, narrowing the task, and designing systems that help the model succeed. Within the right harness, smaller, open source models can deliver great value.</p>
+
+
+
+<p>While building more capable models continues to advance the field, our experience shows that thoughtful system design and solid engineering still matter.</p>
+<p>The post <a href="https://blog.mozilla.org/en/firefox/firefox-ai/prompt-tuning-firefox-shake-to-summarize-recipes/">Under the Hood: Prompt tuning Shake to Summarize for recipes</a> appeared first on <a href="https://blog.mozilla.org/en/">The Mozilla Blog</a>.</p>
+]]></content:encoded>
+					
+		
+		
+			</item>
+	</channel>
+</rss>

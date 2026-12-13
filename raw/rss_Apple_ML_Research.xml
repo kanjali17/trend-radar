@@ -1,0 +1,92 @@
+
+  <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+      <title>Apple Machine Learning Research</title>
+      <link>https://machinelearning.apple.com</link>
+      <description>Apple machine learning teams are engaged in state of the art research in machine learning and artificial intelligence. Learn about the latest advancements.</description>
+      <language>en</language>
+      <lastBuildDate>Thu, 10 Dec 2026 00:00:00 GMT</lastBuildDate>
+      <atom:link href="https://machinelearning.apple.com/rss.xml" rel="self" type="application/rss+xml"/>
+      
+  <item>
+    <guid>unified-framework-probability-estimation</guid>
+    <title>A Unified Framework for Probability Estimation of Data-Dependent Events</title>
+    <link>https://machinelearning.apple.com/research/unified-framework-probability-estimation</link>
+    <description>We study the general problem of estimating D(G(S)), the probability that an unknown distribution D assigns to an event determined by a sample S of n i.i.d. draws from D through a known mapping G. The estimation algorithm knows G and S but does not have access to any additional samples from D. This formulation captures classical missing mass, the data-dependent targets of adaptive data analysis and post-selection inference, and the test error of a data-trained predictor, whose estimation was recently studied by Gastpar et al. (2024a,b). Within this framework we examine the two classical…</description>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>knack-sample-efficient-learning</guid>
+    <title>Knack: Sample-Efficient On-the-Job Learning for Fixed-Option and Ranking Tasks</title>
+    <link>https://machinelearning.apple.com/research/knack-sample-efficient-learning</link>
+    <description>Small language models rarely run production decisions because they trail large models without fine-tuning. Yet parameter count mainly limits knowledge and single-pass depth limits multi-step reasoning. For classification, tagging and reranking, a 0.8B model’s pretrained features already suffice and need only supervision. We present Knack (Qwen3.5-0.8B), which learns online while serving inputs with no human labels. System 1 fetches 50 candidates from a frozen layer-7 bank, aligns them via a contextualizer, and ranks all 50 in one pass, while an asynchronous teacher labels a shift-aware subset…</description>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>astra-bench</guid>
+    <title>ASTRA-bench: Evaluating Tool-Use Agent Reasoning and Action Planning with Personal User Context</title>
+    <link>https://machinelearning.apple.com/research/astra-bench</link>
+    <description>Next-generation AI must manage vast personal data, diverse tools, and multi-step reasoning, yet most benchmarks remain context-free and single-turn. We present ASTRA-bench (Assistant Skills in Tool-use, Reasoning &#x26; Action-planning), a benchmark that uniquely unifies time-evolving personal context with an interactive toolbox and complex user intents. Our event-driven pipeline generates 2,413 scenarios across four protagonists, grounded in longitudinal life events and annotated by referential, functional, and informational complexity. Evaluation of state-of-the-art models (e.g…</description>
+    <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>persistent-awareness-external-memory</guid>
+    <title>AI Agents Need Persistent Awareness, Not Just External Memory</title>
+    <link>https://machinelearning.apple.com/research/persistent-awareness-external-memory</link>
+    <description>Agentic AI systems are increasingly expected to operate over long horizons, yet current architectures lack a scalable mechanism for maintaining awareness of past interactions. We formalize awareness of the past as an agent’s ability to condition its behavior on a structured, selective representation of its prior trajectory. This position paper argues that existing approaches based on context windows and retrieval from external memory provide only partial approximations of this capability, leading to fragmented state and degraded long-horizon performance. We analyze continual learning as a…</description>
+    <pubDate>Wed, 09 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>rubrics-privileged-information</guid>
+    <title>Rubrics as Privileged Information for Open-Ended Generation</title>
+    <link>https://machinelearning.apple.com/research/rubrics-privileged-information</link>
+    <description>On-policy self-distillation (OPSD), where a single model acts as both student and teacher with different contexts, has shown promise in verifiable domains like math, where hard privileged information (PI) in the form of ground-truth answers structurally constrains valid continuations. We extend OPSD to open-ended generation using soft PI in the form of rubrics that guide preferences but admit many valid responses. Rubrics have served as scalar rewards for reinforcement learning (RL); we show that they provide substantially richer signal as dense PI for distillation, and contrary to intuition…</description>
+    <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>core-contextual-representations</guid>
+    <title>CoRe: Jointly Learning Contextual Representations for Understanding and Generation</title>
+    <link>https://machinelearning.apple.com/research/core-contextual-representations</link>
+    <description>We introduce CoRe, in which understanding and generation jointly shape one contextual representation for images and one for text, trained from scratch. Each representation is read for understanding, conditions the other modality, and is the space in which that modality is generated by a continuous flow from Gaussian noise. With 383M parameters trained on CC12M and no pretrained language model, text encoder, or VAE at inference, CoRe matches a same-data contrastive-only baseline in global understanding and reaches COCO-30K FID 10.10, comparable to much larger generators built on pretrained…</description>
+    <pubDate>Sat, 05 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>hypertransport-amortized-conditioning</guid>
+    <title>HyperTransport: Amortized Conditioning of T2I Generative Models</title>
+    <link>https://machinelearning.apple.com/research/hypertransport-amortized-conditioning</link>
+    <description>As foundation models grow in capability, the ability to efficiently and reliably control their behavior becomes critical. Fine-tuning these models can be costly, and while prompting can be practical for controllability, it offers no continuous, interpretable control over the strength of a requested attribute. This limitation has driven interest in activation steering techniques that offer more stable and predictable control over model behavior. However, existing activation steering methods require per-concept optimization, which makes them ill-suited to deployment scenarios where the concept…</description>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>fastframes-video-generation</guid>
+    <title>FastFrames: Video Generation at Interactive Latency</title>
+    <link>https://machinelearning.apple.com/research/fastframes-video-generation</link>
+    <description>Autoregressive video diffusion models generate frames based on new observations and inputs, making them a promising medium for interactive visual experiences. However, existing models can be orders of magnitude too slow for fluid interaction. This paper introduces FastFrames, a family of fast autoregressive video diffusion models that achieves interactive latency without compromising quality. We profile the inference pipeline of state-of-the-art models and find that operations often treated as fixed implementation details, such as VAE decoding and KV cache updates, in fact account for over…</description>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>optimal-hypothesis-selection</guid>
+    <title>Statistically Optimal and Near Linear Time Hypothesis Selection</title>
+    <link>https://machinelearning.apple.com/research/optimal-hypothesis-selection</link>
+    <description>In hypothesis selection we are given n distributions q_1, …, q_n on a countable domain X and samples from an unknown distribution p. The goal is a distribution q with TV(p, q) ≤ α min_i TV(p, q_i) + ε. The factor α = 2 is optimal for algorithms using a number of samples from p that is independent of |X|, and in general only improper learners achieve it. We give a learner that achieves α = 2 with O(log(n/δ)/ε^2) samples of p, with probability at least 1− δ. This matches the sample complexity of Yatracos’s factor-3 estimator, and it removes the logarithmic factors in the factor-2 bound of…</description>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+  <item>
+    <guid>informative-point-selection</guid>
+    <title>Points That Matter: Informative Point Selection for Training-Free Referring Segmentation</title>
+    <link>https://machinelearning.apple.com/research/informative-point-selection</link>
+    <description>A small set of point prompts can connect language-based localization to pixel-level segmentation, but its usefulness depends on which points are selected. A coarse bounding box may include distractors and background, and poorly chosen points can further misdirect the segmenter. We study how to construct informative prompts under a small point budget without task-specific training. Our method, PinPoint, fuses four classical visual cues to select spatially diverse interior points, uses a frozen vision-language model (VLM) to verify their positive or negative semantics, and filters low-confidence…</description>
+    <pubDate>Thu, 03 Dec 2026 00:00:00 GMT</pubDate>
+  </item>
+
+    </channel>
+  </rss>
