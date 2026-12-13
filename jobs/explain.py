@@ -190,8 +190,8 @@ def _canon(url: str) -> str:
 def numbered(sources: list[SourceRow]) -> str:
     out = []
     for i, s in enumerate(sources, 1):
-        meta = " · ".join(x for x in [s.site, s.kind, s.published_at.date().isoformat() if s.published_at else None,
-                                      s.engagement] if x)
+        meta = " · ".join(x for x in [s.site, s.kind, "EVIDENCE" if s.evidence else None,
+                                      s.published_at.date().isoformat() if s.published_at else None, s.engagement] if x)
         out.append(f"[{i}] {s.title or s.url}\n({meta}) {s.url}\n{s.text.strip()[:2500]}")
     return "\n\n".join(out)
 
@@ -201,17 +201,32 @@ def generate(xai: XAI, budget: Budget, topic: dict, sources: list[SourceRow]):
     prompt = render((PROMPTS / "explain.md").read_text(),
         name=topic["name"], category=topic.get("category") or "", one_liner=topic.get("one_liner") or "",
         sources=numbered(sources), interests=", ".join(INTEREST_TAGS))
+    evidence = [i for i, s in enumerate(sources, 1) if s.evidence]
+    note, best = "", None
     for attempt in (1, 2):
         if not budget.can_spend(0.02):
-            return None
-        res = xai.respond(prompt + ("" if attempt == 1 else "\n\nYour last reply was not valid JSON. Reply with JSON only."),
-                          max_output_tokens=3500)
+            return best
+        res = xai.respond(prompt + note, max_output_tokens=3500)
         budget.record(f"explain:{topic['slug']}", res.cost_usd)
         try:
-            return parse_explainer(parse_json(res.text))
+            best = parse_explainer(parse_json(res.text))
         except (ValueError, TypeError) as exc:
             log.warning("explainer JSON invalid for %s (attempt %d): %s", topic["slug"], attempt, exc)
-    return None
+            note = "\n\nYour last reply was not valid JSON. Reply with JSON only."
+            continue
+        if not evidence or cites_evidence(best, evidence):
+            return best
+        # The model had primary evidence but checked every claim against comments, which forces "too early".
+        log.info("explainer for %s cites no evidence in legit_rows (attempt %d)", topic["slug"], attempt)
+        note = (f"\n\nYour last reply's legit_rows cited no EVIDENCE source. Sources {evidence} are EVIDENCE. "
+                "Check each claim against them and put at least one of those numbers in each row's source_ids. "
+                "Reply with the full JSON object only.")
+    return best
+
+
+def cites_evidence(out, evidence: list[int]) -> bool:
+    """True when some legit row cites an evidence source (1-based positions, before finalize)."""
+    return any(set(r.source_ids) & set(evidence) for r in out.legit_rows)
 
 
 def finalize(out, sources: list[SourceRow]):
@@ -235,11 +250,12 @@ def finalize(out, sources: list[SourceRow]):
 # ---------------------------------------------------------------- database
 
 def pick_topics(conn, now: datetime) -> list[dict]:
-    """Top-N visible topics that need an explainer: none yet, heat jumped since the last one, or the
-    last one predates cited affects/action/glossary (affects_source_ids is null only on those rows)."""
+    """Top-N visible topics that need an explainer: none yet, heat jumped since the last one, the
+    last one predates cited affects/action/glossary (affects_source_ids is null only on those rows),
+    or its verdict was "too early" at least CACHE_HOURS ago (evidence may have arrived since)."""
     sql = """
     with ranked as (
-      select t.id, t.slug, t.name, t.one_liner, t.category, t.heat_score, e.generated_at,
+      select t.id, t.slug, t.name, t.one_liner, t.category, t.heat_score, e.generated_at, e.legit_verdict,
              (e.topic_id is not null and e.affects_source_ids is null) as uncited_fields,
              (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
               order by s.taken_at desc limit 1) as heat_then
@@ -248,10 +264,11 @@ def pick_topics(conn, now: datetime) -> list[dict]:
     select id, slug, name, one_liner, category from ranked
     where generated_at is null
        or uncited_fields
+       or (generated_at < %s and legit_verdict = 'too_early')
        or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
     """
     with conn.cursor() as cur:
-        cur.execute(sql, (TOP_N, now - timedelta(hours=CACHE_HOURS), HEAT_JUMP))
+        cur.execute(sql, (TOP_N, now - timedelta(hours=CACHE_HOURS), now - timedelta(hours=CACHE_HOURS), HEAT_JUMP))
         cols = [d.name for d in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 

@@ -99,6 +99,14 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     assert not explain.run(conn, FakeXAI(EXPLAINER), Budget(0, 85), now=NOW)["failed"]
     assert tid not in {t["id"] for t in explain.pick_topics(conn, NOW)}
 
+    # ---- a "too early" verdict is retried once it is CACHE_HOURS old, since evidence may have arrived
+    with conn.cursor() as cur:
+        cur.execute("update explainers set legit_verdict = 'too_early' where topic_id = %s", (tid,))
+    conn.commit()
+    assert tid not in {t["id"] for t in explain.pick_topics(conn, NOW)}
+    later = NOW + timedelta(hours=explain.CACHE_HOURS + 1)
+    assert tid in {t["id"] for t in explain.pick_topics(conn, later)}
+
     # ---- scorecard: pretend the topics are 30 days old
     with conn.cursor() as cur:
         cur.execute("update topics set first_seen = %s", (NOW - timedelta(days=30),))

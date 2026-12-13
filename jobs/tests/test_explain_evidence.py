@@ -1,0 +1,67 @@
+"""A legit check must be checked against the primary source when one exists.
+
+Dec 13 audit: 4 of 5 "too early" explainers (GPT-6.3 Astra, Theta, Universal Brain, iDroid) had the
+company post, model card or repo in their sources, but every legit row cited only HN comments, so
+the verdict was forced to "too early" on a confirmed tier-1 launch."""
+import json
+from datetime import datetime, timezone
+
+from jobs import explain
+from jobs.budget import Budget
+from jobs.explain import SourceRow, numbered
+from jobs.xai import XAIResult
+
+SOURCES = [
+    SourceRow("origin", "GPT-6.3 Astra", "Hacker News", "a", "https://news.ycombinator.com/item?id=1", None, None, id=1),
+    SourceRow("primary", "Introducing GPT-6.3 Astra", "Blog", "openai", "https://openai.com/index/x", None, None,
+              id=2, evidence=True),
+    SourceRow("post", "big leap in usability", "Hacker News", "u", "https://news.ycombinator.com/item?id=3", None, None, id=3),
+]
+
+
+def reply(row_ids):
+    return json.dumps({"summary": [{"text": "A model.", "source_ids": [2]}], "legit_verdict": "verified",
+                       "legit_confidence": "medium",
+                       "legit_rows": [{"claim": "big leap", "finding": "f", "status": "ok", "source_ids": row_ids}]})
+
+
+class Scripted:
+    def __init__(self, *texts):
+        self.texts, self.prompts = list(texts), []
+
+    def respond(self, prompt, **kw):
+        self.prompts.append(prompt)
+        return XAIResult(self.texts.pop(0), [], 0.0, {})
+
+
+def test_evidence_sources_are_marked_in_the_prompt():
+    blocks = numbered(SOURCES).split("\n\n")
+    assert ["EVIDENCE" in b for b in blocks] == [False, True, False]
+
+
+def test_rows_citing_only_comments_get_one_corrective_retry():
+    llm = Scripted(reply([3]), reply([3, 2]))
+    out = explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, SOURCES)
+    assert len(llm.prompts) == 2 and "Sources [2] are EVIDENCE" in llm.prompts[1]
+    final = explain.finalize(out, SOURCES)
+    assert final.legit_verdict == "verified"
+
+
+def test_second_miss_keeps_the_reply_and_the_verdict_stays_too_early():
+    llm = Scripted(reply([3]), reply([3]))
+    out = explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, SOURCES)
+    assert len(llm.prompts) == 2 and out is not None
+    assert explain.finalize(out, SOURCES).legit_verdict == "too_early"
+
+
+def test_no_retry_when_no_source_is_evidence():
+    no_evidence = [s for s in SOURCES if not s.evidence]
+    llm = Scripted(reply([3]))
+    explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, no_evidence)
+    assert len(llm.prompts) == 1
+
+
+def test_good_first_reply_costs_one_call():
+    llm = Scripted(reply([2]))
+    explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, SOURCES)
+    assert len(llm.prompts) == 1
