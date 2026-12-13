@@ -91,3 +91,11 @@ test("excerpt drops links so a quoted post's URL never leads the quote", () => {
   assert.equal(e.hit, "basically unforgivable");
   assert.equal(excerpt("https://example.com/only-a-link", null).before, "https://example.com/only-a-link");
 });
+
+test("excerpt keeps the raw text when dropping links would lose the quote", () => {
+  assert.equal(excerpt("https://example.com/x", "https://example.com/x").hit, "https://example.com/x");
+  assert.equal(excerpt("Read https://example.com/post is great", "example.com/post is great").hit, "example.com/post is great");
+  assert.equal(excerpt("see https://t.co/abc这很好", "这很好").hit, "这很好");
+  assert.equal(excerpt("Wow (https://example.com/a) truly great", null).before, "Wow truly great");
+  assert.ok(!excerpt("https://x.com/a/status/1 hot take here", "a quote the model got wrong").before.includes("http"));
+});
