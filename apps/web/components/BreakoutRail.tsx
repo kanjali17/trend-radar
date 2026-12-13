@@ -2,6 +2,7 @@ import Link from "next/link";
 import { VerdictBadge } from "./ui";
 import type { BreakoutCard } from "@/lib/types";
 import { audienceLine, engagementLine, handleOf, postText, siteName } from "@/lib/posts";
+import { breakoutBadge } from "@/lib/question";
 
 function initials(name: string | null) {
   return (name ?? "?").replace(/^@/, "").slice(0, 2).toUpperCase();
@@ -25,7 +26,7 @@ export function BreakoutCardView({ b, wide }: { b: BreakoutCard; wide?: boolean 
       <p className="line-clamp-2 text-[12.5px] leading-snug">{postText(it)}</p>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] text-muted">{engagementLine(it)}</span>
-        <VerdictBadge v={b.verdict ?? "unverified"} small />
+        <VerdictBadge v={breakoutBadge(b.verdict ?? "unverified", it)} small />
       </div>
       <div className="text-[11.5px] font-bold text-orange">{Math.round(b.breakout_ratio)}x their usual reach</div>
     </div>
