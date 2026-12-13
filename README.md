@@ -5,7 +5,7 @@ Since filters AI and tech news for developers and students. For every story it a
 
 **Live:** https://trend-radar-indol.vercel.app
 
-![Since: the Radar, a trend's cited breakdown, and the daily brief](docs/demo.gif)
+![Since: the Radar, a trend's cited breakdown, and the Signal](docs/demo.gif)
 
 _Recorded from the live site by the manual `live-qa` workflow (`scripts/qa/live_qa.mjs`), which also checks every page at phone and desktop size._
 
