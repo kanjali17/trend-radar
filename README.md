@@ -109,7 +109,7 @@ Heat is one input to importance and drives the sparklines and velocity.
    last snapshot. Status is **rising** above +5, **fading** below −5, and otherwise **peaking**.
 
 A topic is shown only once **two different sources** carry it, or when it is a tier-1 AI lab's own launch, security
-or policy post (OpenAI, Anthropic, Google DeepMind and Google AI, Meta AI, xAI), labelled "Official post" until a second
+or policy post (OpenAI, Anthropic, Google DeepMind and Google AI, xAI), labelled "Official post" until a second
 source picks it up. Both rules live in one generated column, `topics.visible`, which RLS enforces too. Each news outlet counts as
 its own source, and an HN link post counts as `hn:<linked site>`, so two threads about articles on two sites are two sources.
 

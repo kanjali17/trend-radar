@@ -38,6 +38,23 @@ def test_other_posts_are_not_official(item):
     assert not official_post([item], item.title, None)
 
 
+def test_xai_news_channel_is_official():
+    # x.ai now serves its news from spacexsi.com/news (config.SITEMAP_FEEDS)
+    post = mk("rss", "xai-1", "Introducing Grok 5", "Today we're launching Grok 5.",
+              url="https://spacexsi.com/news/grok-5", author="xAI")
+    assert official_post([post], "Grok 5", "xAI's new model")
+
+
+@pytest.mark.parametrize("url", [
+    "https://about.fb.com/news/2026/12/introducing-llama-5/",   # Meta's newsroom is mostly product news
+    "https://blog.google/technology/aiweekly/introducing-x/",  # prefix must end at a path boundary
+    "https://spacexsi.com/careers/introducing-x/",
+])
+def test_lookalike_channels_are_not_official(url):
+    post = mk("rss", "x-1", "Introducing Model X", "Today we're launching Model X.", url=url)
+    assert not official_post([post], "Model X", "a new model")
+
+
 def test_official_topic_is_visible_with_one_source():
     assert Topic(slug="a", name="a", source_count=1, official=True).visible
     assert not Topic(slug="b", name="b", source_count=1).visible
