@@ -17,7 +17,7 @@ One-liner: {one_liner}
 Reply with only one JSON object with these keys:
 
 - `summary`: exactly 2 sentences, `[{"text": "...", "source_ids": [1, 3]}]`. What it is and why it matters now.
-- `eli5`: 2–3 sentences for a beginner, same shape. No jargon.
+- `eli5`: 2–3 sentences for a beginner, same shape. No jargon. Simplify the words, not the facts: every fact must be in the cited source, so add no analogies that bring in new claims ("runs faster", "cheaper chips", "more accurate") and no details the source doesn't state. Keep separately named products apart (a "Live" or "Mini" variant is not the main product).
 - `affects`: who this matters to, one short phrase (e.g. "Python devs building RAG apps"). `affects_source_ids`: the source numbers that show who it is for, e.g. `[2]`.
 - `action`: `"try"` if there is a runnable repo, demo or quickstart; `"read"` if the main value is a paper or write-up; `"skip"` if it only matters to a narrow audience.
 - `action_label`: e.g. "Run the quickstart" or "Read the paper". `action_url`: one of the source URLs above.
