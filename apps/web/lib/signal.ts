@@ -145,8 +145,16 @@ export function markCaughtUp(days: string[], now: number): string[] {
 
 /** Show the post around the quote that backs its stance, with the quote highlighted. */
 export function excerpt(text: string, quote: string | null, max = 240): { before: string; hit: string; after: string } {
-  const clean = text.replace(/\s+/g, " ").trim();
-  const q = (quote ?? "").replace(/\s+/g, " ").trim();
+  // Links read as noise in a quote ("https://x.com/…/status/…?s=…" opened a quoted post), so drop them;
+  // the post is one click away. Keep the raw text when dropping them would lose the post or the quote.
+  const flat = (s: string) => s.replace(/\s+/g, " ").trim();
+  const words = (s: string) => flat(s.replace(/https?:\/\/[^\s()<>"\u0080-\uffff]+/g, " ").replace(/\(\s*\)|\[\s*\]/g, " "));
+  const [t, wq] = [words(text), words(quote ?? "")];
+  const has = (hay: string, needle: string) => !!needle && hay.toLowerCase().includes(needle.toLowerCase());
+  // Fall back to the raw text only when the quote is found there but not in the link-free text.
+  const keep = !!t && (has(t, wq) || !has(flat(text), flat(quote ?? "")));
+  const clean = keep ? t : flat(text);
+  const q = keep ? wq : flat(quote ?? "");
   const cut = () => ({ before: clean.length > max ? clean.slice(0, max - 1) + "…" : clean, hit: "", after: "" });
   if (!q) return cut();
   // Case-insensitive search on the original string, so positions line up with what is shown.

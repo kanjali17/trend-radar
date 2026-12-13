@@ -83,3 +83,19 @@ test("who is talking and grouping by stance", () => {
   assert.deepEqual(whoIsTalking(posts), [{ role: "Engineer", n: 2 }, { role: "Other", n: 1 }, { role: "Researcher", n: 1 }]);
   assert.deepEqual(byStance(posts).map((g) => [g.stance, g.posts.length]), [["positive", 2], ["skeptical", 1], ["neutral", 1]]);
 });
+
+test("excerpt drops links so a quoted post's URL never leads the quote", () => {
+  // Dec 13 live QA: "The case against" opened with https://x.com/aaronmring/status/2131…?a=Poq_TB…
+  const e = excerpt("https://x.com/aaronmring/status/2131614472037134665?a=Poq_TB a researcher from Hutch institute says it is basically unforgivable", "basically unforgivable");
+  assert.ok(!(e.before + e.hit + e.after).includes("http"));
+  assert.equal(e.hit, "basically unforgivable");
+  assert.equal(excerpt("https://example.com/only-a-link", null).before, "https://example.com/only-a-link");
+});
+
+test("excerpt keeps the raw text when dropping links would lose the quote", () => {
+  assert.equal(excerpt("https://example.com/x", "https://example.com/x").hit, "https://example.com/x");
+  assert.equal(excerpt("Read https://example.com/post is great", "example.com/post is great").hit, "example.com/post is great");
+  assert.equal(excerpt("see https://t.co/abc这很好", "这很好").hit, "这很好");
+  assert.equal(excerpt("Wow (https://example.com/a) truly great", null).before, "Wow truly great");
+  assert.ok(!excerpt("https://x.com/a/status/1 hot take here", "a quote the model got wrong").before.includes("http"));
+});
