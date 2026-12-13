@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 
 from .budget import Budget
+from . import actors
 from .creators import CREATOR_BY_HANDLE, CREATORS
 from .fetchers.base import USER_AGENT
 from .models import Item
@@ -72,13 +73,32 @@ HN_ITEM = "https://hacker-news.firebaseio.com/v0/item/{}.json"
 MAX_COMMENTS = 10
 
 
+# Repo or model names that mark a port, quantization or wrapper of someone else's model.
+# A name that is only the marker ("mlx", "onnx") is the framework itself, not a port.
+_DERIVATIVE = re.compile(r"(?:^|[-_.])(gguf|mlx|metal|onnx|coreml|awq|gptq|exl2|int[48]|[48]-?bit|bnb|quantized)"
+                         r"(?:$|[-_.])", re.I)
+
+
+def is_derivative(it: Item) -> bool:
+    """A third-party port or quantization of a model (an MLX or GGUF build, a Metal port). It is a useful
+    "Try it" link, but it says nothing about whether the original's claims hold, so it is not evidence.
+    Repos and models from a known lab's own org are never derivatives."""
+    if it.kind not in ("github", "hf_model"):
+        return False
+    m = re.match(r"https?://(?:www\.)?(?:github\.com|huggingface\.co)/([^/?#]+)/([^/?#]+)", it.url or "")
+    if not m or actors.owner_of_url(it.url):
+        return False
+    name = m.group(2)
+    return bool(re.search(r"[-_.]", name) and _DERIVATIVE.search(name))
+
+
 def build_sources(items: list[Item]) -> list[SourceRow]:
     """Sort a topic's items into origin / primary / discussion sources (spec step 1)."""
     def row(it: Item, kind: str) -> SourceRow:
         site = it.author if it.kind == "news" else SITE.get(it.kind, it.source)
         return SourceRow(kind, it.title, site, it.author, it.url, it.posted_at,
                          engagement_label(it), text=f"{it.title or ''}\n{(it.body or '')[:1500]}",
-                         evidence=it.kind in PRIMARY_KINDS)
+                         evidence=it.kind in PRIMARY_KINDS and not is_derivative(it))
 
     primaries = [it for it in items if it.kind in PRIMARY_KINDS]
     discussions = sorted((it for it in items if it.kind in ("hn", "reddit")),

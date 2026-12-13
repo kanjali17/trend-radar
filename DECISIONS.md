@@ -212,3 +212,9 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 **Not included:** high-volume company feeds (AWS What's New, GitHub Changelog, the general Google, Microsoft, Apple and NVIDIA feeds), which publish dozens of minor posts a day. Each still needs a second source.
 **How:** `topics.official` (set by the trends job) and a generated column `topics.visible = source_count >= 2 or official` (migration 0014). RLS, the jobs and the web app all read `visible`, so the rule lives in one place. `Topic.visible` in Python mirrors it. An official single-source topic can't be must-know, because must-know needs independent confirmation.
 **Overrides:** the spec's "Hide topics that appear on only one source until a second source picks them up", for this case only.
+
+## 2026-12-13: a third-party port or quantization is not evidence for a verdict
+
+**Problem:** the hand-check found Cohere Transcribe 2.0 marked "verified" because a legit row cited an unofficial Metal port of the model. Every GitHub repo and Hugging Face model in a topic counted as evidence, whoever published it.
+**Choice:** a repo or model whose name marks it as a port or quantization (GGUF, MLX, Metal, ONNX, Core ML, AWQ, GPTQ, EXL2, 4-bit or 8-bit, bnb, quantized) and that no known lab owns is still listed as a primary source and can still be the "Try it" link, but it is not EVIDENCE (`explain.is_derivative`). A name that is only the marker (`ml-explore/mlx`) is the framework itself and still counts.
+**Effect:** a topic whose only evidence is someone else's port now gets "Too early" until a row cites the original model card, repo or paper.

@@ -71,3 +71,30 @@ def test_a_row_with_an_unknown_id_does_not_count_as_citing_evidence():
     llm = Scripted(reply([2, 99]), reply([2]))
     out = explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, SOURCES)
     assert len(llm.prompts) == 2 and explain.finalize(out, SOURCES).legit_verdict == "verified"
+
+
+def test_third_party_port_is_a_source_but_not_evidence():
+    """Hand-check, Dec 13: Cohere Transcribe 2.0 got "verified" from an unofficial Metal port of the model."""
+    from jobs.explain import build_sources
+    from jobs.tests.conftest import mk
+    card = mk("hf", "CohereLabs/cohere-transcribe-2", "cohere-transcribe-2",
+              url="https://huggingface.co/CohereLabs/cohere-transcribe-2")
+    port = mk("github", "someone/cohere-transcribe-metal", "cohere-transcribe-metal", hours_ago=1,
+              url="https://github.com/someone/cohere-transcribe-metal")
+    quant = mk("hf", "someone/cohere-transcribe-2-GGUF", "cohere-transcribe-2-GGUF", hours_ago=1,
+               url="https://huggingface.co/someone/cohere-transcribe-2-GGUF")
+    rows = {r.url: r for r in build_sources([card, port, quant])}
+    assert rows[card.url].evidence
+    assert not rows[port.url].evidence and not rows[quant.url].evidence
+    assert rows[port.url].kind == "primary"      # still listed, still a "Try it" candidate
+
+
+def test_framework_repos_and_lab_ports_stay_evidence():
+    from jobs.explain import is_derivative
+    from jobs.tests.conftest import mk
+    assert not is_derivative(mk("github", "ml-explore/mlx", "mlx", url="https://github.com/ml-explore/mlx"))
+    assert not is_derivative(mk("github", "microsoft/onnxruntime", "onnxruntime",
+                                url="https://github.com/microsoft/onnxruntime"))
+    assert not is_derivative(mk("github", "openai/whisper-onnx", "whisper-onnx",
+                                url="https://github.com/openai/whisper-onnx"))
+    assert not is_derivative(mk("arxiv", "2512.1", "A GGUF study", url="https://arxiv.org/abs/2512.00001"))
