@@ -18,7 +18,7 @@ from it, and [HANDOFF.md](HANDOFF.md) is the map for a new contributor. The visu
 |---|---|
 | `/` | The Radar: stories ranked by importance, must-knows first, with category chips, For you, search, follow, and the breakout rail |
 | `/signal` | The Signal: what credible builders think of today's top trends, plus "From the labs", official posts from big companies |
-| `/t/[slug]` | A trend: What is it, Explain like I'm new, glossary, Should I care, Is it real, What builders think, Sources. A side panel over the Radar, or a full page on a direct visit |
+| `/t/[slug]` | A trend: What is it (with an "Explain like I'm new" toggle and glossary), Should I care, Is it real, What builders think, the evidence file of numbered sources, timeline and related trends. A side panel over the Radar, or a full page on a direct visit |
 | `/b/[id]` | A breakout post: why it is breaking out, claim check, sources |
 | `/concepts` | Glossary terms the reader has opened |
 | `/feed.xml` | RSS of the top trends; `?category=` filters |
@@ -167,7 +167,7 @@ the manual `citation-audit` workflow.
 
 Every paid call checks month-to-date spend in `job_runs.cost_usd` against `MONTHLY_BUDGET_USD` (default 85) and skips
 when it is over. The console cap is the tighter limit. `formal/Budget.tla` model-checks that the cap can be passed by
-at most one call per running job. Tripling the creator feed (30 posts a search) costs about $14/mo and would need the
+at most one call per running job, plus one per run killed after the provider billed it. Tripling the creator feed (30 posts a search) costs about $14/mo and would need the
 console cap raised to about $60.
 
 ## Reliable scheduling
@@ -207,7 +207,7 @@ SUPABASE_DB_URL=... GEMINI_API_KEY=... python -m jobs.run_explain
 SUPABASE_DB_URL=... GEMINI_API_KEY=... python -m jobs.run_breakouts
 SUPABASE_DB_URL=... python -m jobs.run_scorecard
 
-cd apps/web && npm ci && npm run dev                 # needs .env.local (see .env.example)
+cd apps/web && npm ci && npm run dev                 # copy the repo-root .env.example to .env.local
 npm run lint && npx next typegen && npx tsc --noEmit && npm test && npm run build   # what CI runs
 ```
 
