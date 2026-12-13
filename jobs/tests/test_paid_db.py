@@ -68,6 +68,20 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
                     "(select topic_id from topic_items group by topic_id order by count(*) desc limit 2)")
     conn.commit()
 
+    # ---- explainers follow the Radar's order: a quiet but important topic beats a louder one
+    with conn.cursor() as cur:
+        cur.execute("select id from topics where source_count = 2 order by id")
+        quiet, loud = [r[0] for r in cur.fetchall()]
+        cur.execute("update topics set heat_score = 10, importance = 80 where id = %s", (quiet,))
+        cur.execute("update topics set heat_score = 90, importance = 20 where id = %s", (loud,))
+    conn.commit()
+    monkeypatch.setattr(explain, "TOP_N", 1)
+    assert [t["id"] for t in explain.pick_topics(conn, NOW)] == [quiet]
+    monkeypatch.setattr(explain, "TOP_N", 10)
+    with conn.cursor() as cur:
+        cur.execute("update topics set heat_score = 50, importance = 0 where source_count = 2")
+    conn.commit()
+
     # ---- explainers
     monkeypatch.setattr(explain.httpx, "Client", lambda **kw: mock_client())
     res = explain.run(conn, FakeXAI(EXPLAINER), Budget(0, 85), now=NOW)

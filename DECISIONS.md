@@ -199,3 +199,8 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 - **Choice:** the numbered source list marks primary sources `EVIDENCE`, and the prompt says each row's finding must cite one. If the model still cites no evidence source while one exists, the job asks once more, naming the evidence numbers. A second miss keeps the reply and the verdict stays "Too early". A "Too early" explainer is also regenerated once it is 12 hours old if the topic has a primary item (repo, model, paper or company post) to check against; a topic with none is not retried.
 - **Not chosen:** relaxing the rule so comments can back a verdict, or dropping rows that cite only comments (they still show what people claim; the rule already keeps them from backing a verdict).
 - **Cost:** Gemini free tier; at most one extra call per explainer, and at most the top 10 topics are re-checked every 12 hours.
+
+## 2026-12-13: Explainers and LLM names follow the Radar's order
+
+**Choice:** the explainer job's top 10 and the LLM naming queue are picked by importance, then heat, instead of heat alone. Naming runs before this run's importance scores, so it uses the previous run's; a brand-new topic waits at most one run (3 hours) for its LLM name.
+**Why:** the Radar has ranked by importance since Dec 12, but both jobs still took the hottest topics. A tier-1 company's own post that importance floors at 40 to 80 while its heat is near 0 could sit in the Radar's top 10 with no "What is it?" and a rule-based name. The Signal job still picks by heat: its credible voices feed importance's Discussion part, and picking by importance there would let a topic's own Signal coverage keep it on top.

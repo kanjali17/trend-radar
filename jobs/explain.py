@@ -264,7 +264,8 @@ def pick_topics(conn, now: datetime) -> list[dict]:
              exists (select 1 from topic_items ti join items i on i.id = ti.item_id
                      where ti.topic_id = t.id and i.source in ('github', 'hf', 'arxiv', 'rss')) as has_evidence
       from topics t left join explainers e on e.topic_id = t.id
-      where t.source_count >= 2 and not t.hidden order by t.heat_score desc limit %s)
+      where t.source_count >= 2 and not t.hidden
+      order by t.importance desc nulls last, t.heat_score desc limit %s)   -- the Radar's order
     select id, slug, name, one_liner, category from ranked
     where generated_at is null
        or uncited_fields
