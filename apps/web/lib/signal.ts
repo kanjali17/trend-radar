@@ -145,8 +145,11 @@ export function markCaughtUp(days: string[], now: number): string[] {
 
 /** Show the post around the quote that backs its stance, with the quote highlighted. */
 export function excerpt(text: string, quote: string | null, max = 240): { before: string; hit: string; after: string } {
-  const clean = text.replace(/\s+/g, " ").trim();
-  const q = (quote ?? "").replace(/\s+/g, " ").trim();
+  // Links read as noise in a quote ("https://x.com/…/status/…?s=…" opened a quoted post), so drop them;
+  // the post itself is one click away. A post that is only a link keeps it.
+  const words = (s: string) => s.replace(/https?:\/\/\S+/g, " ").replace(/\s+/g, " ").trim();
+  const clean = words(text) || text.replace(/\s+/g, " ").trim();
+  const q = words(quote ?? "");
   const cut = () => ({ before: clean.length > max ? clean.slice(0, max - 1) + "…" : clean, hit: "", after: "" });
   if (!q) return cut();
   // Case-insensitive search on the original string, so positions line up with what is shown.
