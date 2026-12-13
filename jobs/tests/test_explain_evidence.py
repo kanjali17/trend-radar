@@ -65,3 +65,9 @@ def test_good_first_reply_costs_one_call():
     llm = Scripted(reply([2]))
     explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, SOURCES)
     assert len(llm.prompts) == 1
+
+
+def test_a_row_with_an_unknown_id_does_not_count_as_citing_evidence():
+    llm = Scripted(reply([2, 99]), reply([2]))
+    out = explain.generate(llm, Budget(0, 85), {"name": "T", "slug": "t"}, SOURCES)
+    assert len(llm.prompts) == 2 and explain.finalize(out, SOURCES).legit_verdict == "verified"

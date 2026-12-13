@@ -214,7 +214,7 @@ def generate(xai: XAI, budget: Budget, topic: dict, sources: list[SourceRow]):
             log.warning("explainer JSON invalid for %s (attempt %d): %s", topic["slug"], attempt, exc)
             note = "\n\nYour last reply was not valid JSON. Reply with JSON only."
             continue
-        if not evidence or cites_evidence(best, evidence):
+        if not evidence or cites_evidence(best, evidence, len(sources)):
             return best
         # The model had primary evidence but checked every claim against comments, which forces "too early".
         log.info("explainer for %s cites no evidence in legit_rows (attempt %d)", topic["slug"], attempt)
@@ -224,9 +224,11 @@ def generate(xai: XAI, budget: Budget, topic: dict, sources: list[SourceRow]):
     return best
 
 
-def cites_evidence(out, evidence: list[int]) -> bool:
-    """True when some legit row cites an evidence source (1-based positions, before finalize)."""
-    return any(set(r.source_ids) & set(evidence) for r in out.legit_rows)
+def cites_evidence(out, evidence: list[int], n: int) -> bool:
+    """True when some legit row that will survive validation (every id one of the n 1-based positions)
+    cites an evidence source. Runs before finalize, so ids are still positions."""
+    return any(r.source_ids and all(1 <= i <= n for i in r.source_ids) and set(r.source_ids) & set(evidence)
+               for r in out.legit_rows)
 
 
 def finalize(out, sources: list[SourceRow]):
@@ -252,19 +254,21 @@ def finalize(out, sources: list[SourceRow]):
 def pick_topics(conn, now: datetime) -> list[dict]:
     """Top-N visible topics that need an explainer: none yet, heat jumped since the last one, the
     last one predates cited affects/action/glossary (affects_source_ids is null only on those rows),
-    or its verdict was "too early" at least CACHE_HOURS ago (evidence may have arrived since)."""
+    or its verdict was "too early" at least CACHE_HOURS ago while a primary item exists to check it against."""
     sql = """
     with ranked as (
       select t.id, t.slug, t.name, t.one_liner, t.category, t.heat_score, e.generated_at, e.legit_verdict,
              (e.topic_id is not null and e.affects_source_ids is null) as uncited_fields,
              (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
-              order by s.taken_at desc limit 1) as heat_then
+              order by s.taken_at desc limit 1) as heat_then,
+             exists (select 1 from topic_items ti join items i on i.id = ti.item_id
+                     where ti.topic_id = t.id and i.source in ('github', 'hf', 'arxiv', 'rss')) as has_evidence
       from topics t left join explainers e on e.topic_id = t.id
       where t.source_count >= 2 and not t.hidden order by t.heat_score desc limit %s)
     select id, slug, name, one_liner, category from ranked
     where generated_at is null
        or uncited_fields
-       or (generated_at < %s and legit_verdict = 'too_early')
+       or (generated_at < %s and legit_verdict = 'too_early' and has_evidence)
        or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
     """
     with conn.cursor() as cur:

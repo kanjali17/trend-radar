@@ -105,7 +105,11 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
     conn.commit()
     assert tid not in {t["id"] for t in explain.pick_topics(conn, NOW)}
     later = NOW + timedelta(hours=explain.CACHE_HOURS + 1)
-    assert tid in {t["id"] for t in explain.pick_topics(conn, later)}
+    with conn.cursor() as cur:
+        cur.execute("select exists (select 1 from topic_items ti join items i on i.id = ti.item_id "
+                    "where ti.topic_id = %s and i.source in ('github', 'hf', 'arxiv', 'rss'))", (tid,))
+        has_evidence = cur.fetchone()[0]
+    assert (tid in {t["id"] for t in explain.pick_topics(conn, later)}) == has_evidence
 
     # ---- scorecard: pretend the topics are 30 days old
     with conn.cursor() as cur:
