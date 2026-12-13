@@ -3,7 +3,7 @@
 Runs as a post-pass after the cluster+score step has been saved, so the rule-based namer in
 naming.py stays the fallback: with no key, an invalid reply, or a spent budget, nothing changes.
 
-Which topics: visible (source_count >= 2), not hidden, not yet LLM-named, in Radar order (importance, then heat), at most
+Which topics: visible (two sources, or an official lab post), not hidden, not yet LLM-named, in Radar order (importance, then heat), at most
 `cap` LLM calls per run (a retry costs a call). A topic the LLM names is marked `llm_named` so it
 is not re-named on later runs; a topic the LLM calls irrelevant (`relevant: false`) is hidden.
 """
@@ -128,7 +128,7 @@ def pending(store, limit: int) -> list[Pending]:
     if _is_postgres(store):
         with store.conn.cursor() as cur:
             cur.execute(
-                "select id, slug, name from topics where source_count >= 2 and not hidden "
+                "select id, slug, name from topics where visible and not hidden "
                 "and llm_named_at is null and naming_tries < %s order by importance desc nulls last, heat_score desc nulls last limit %s",
                 (MAX_TRIES, limit))
             topics = cur.fetchall()

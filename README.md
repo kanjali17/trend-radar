@@ -108,7 +108,9 @@ Heat is one input to importance and drives the sparklines and velocity.
 6. `heat_score` is the 0–100 percentile rank of `heat_raw` across visible topics. Velocity is the change since the
    last snapshot. Status is **rising** above +5, **fading** below −5, and otherwise **peaking**.
 
-A topic is shown only once **two different sources** carry it (this is enforced by RLS too). Each news outlet counts as
+A topic is shown only once **two different sources** carry it, or when it is a tier-1 AI lab's own launch, security
+or policy post (OpenAI, Anthropic, Google DeepMind and Google AI, Meta AI, xAI), labelled "Official post" until a second
+source picks it up. Both rules live in one generated column, `topics.visible`, which RLS enforces too. Each news outlet counts as
 its own source, and an HN link post counts as `hn:<linked site>`, so two threads about articles on two sites are two sources.
 
 ### Clustering (`jobs/cluster.py`)

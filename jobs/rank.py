@@ -30,7 +30,7 @@ def load(conn, at: datetime, snapshot_heat: bool = False) -> tuple[list[dict], d
         visible_sql = ("(select count(distinct i.source) from topic_items ti join items i on i.id = ti.item_id "
                        "where ti.topic_id = t.id and coalesce(i.posted_at, i.fetched_at) <= %(at)s) >= 2")
     else:
-        heat_sql, visible_sql = "t.heat_score", "t.source_count >= 2"      # the rule the app applies
+        heat_sql, visible_sql = "t.heat_score", "t.visible"      # the rule the app applies
     with conn.cursor() as cur:
         cur.execute(f"""
             select id, name, one_liner, first_seen, heat from (

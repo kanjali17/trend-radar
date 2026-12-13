@@ -10,7 +10,7 @@ export const SIGNAL_POST_COLS =
   "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
 
 const TOPIC_COLS =
-  "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,interest_tags,updated_at," +
+  "id,slug,name,one_liner,category,first_seen,heat_score,velocity,status,source_count,official,interest_tags,updated_at," +
   "importance,must_know,importance_parts";
 
 /**
@@ -93,7 +93,7 @@ const RADAR_EXPLAINER_COLS =
 async function loadRadar(supa: NonNullable<ReturnType<typeof db>>): Promise<RadarData> {
   // Topics the ranking job scored (importance > 0), plus any still hot that it hasn't scored yet.
   const topics = await all<TopicRow>("topics", () =>
-    supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).or("importance.gt.0,heat_score.gt.0")
+    supa.from("topics").select(TOPIC_COLS).eq("visible", true).or("importance.gt.0,heat_score.gt.0")
       .order("importance", { ascending: false }).order("heat_score", { ascending: false }),
   );
   const ids = topics.map((t) => t.id);
@@ -194,7 +194,7 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   cacheTag(`topic:${slug}`);
   const supa = db();
   if (!supa) return null;
-  const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).gte("source_count", 2).eq("slug", slug).maybeSingle(), "topic");
+  const t = row<TopicRow>(await supa.from("topics").select(TOPIC_COLS).eq("visible", true).eq("slug", slug).maybeSingle(), "topic");
   if (!t) return null;
   const [ex, srcRes, brk, moodRes, postRes] = await Promise.all([
     supa.from("explainers").select("*").eq("topic_id", t.id).maybeSingle(),
@@ -211,7 +211,7 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
   const relIds = explainer?.related_topic_ids ?? [];
   const related = relIds.length
     ? rows<TopicDetail["related"][number]>(
-        await supa.from("topics").select("id,slug,name,one_liner").gte("source_count", 2).in("id", relIds), "related topics")
+        await supa.from("topics").select("id,slug,name,one_liner").eq("visible", true).in("id", relIds), "related topics")
     : [];
   return {
     topic: t,
@@ -245,7 +245,7 @@ export async function getBreakout(id: number): Promise<BreakoutDetail | null> {
   const [srcRes, topicRes] = await Promise.all([
     supa.from("sources").select("*").eq("breakout_id", id).order("id"),
     b.topic_id
-      ? supa.from("topics").select("slug,name").gte("source_count", 2).eq("id", b.topic_id).maybeSingle()
+      ? supa.from("topics").select("slug,name").eq("visible", true).eq("id", b.topic_id).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
   ]);
   const sources = rows<Source>(srcRes, "breakout sources");

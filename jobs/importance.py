@@ -363,3 +363,39 @@ def why(parts: Parts | dict) -> list[str]:
     if p.get("discussion", 0) >= 0.6:
         out.append("Widely discussed")
     return out[:3]
+
+
+# Flagship announcement channels of the tier-1 AI labs. A launch, security or policy post here shows on the
+# Radar before a second source picks it up (DECISIONS.md, 2026-12-13). High-volume company feeds (AWS
+# What's New, GitHub Changelog, the general Google and Microsoft blogs) stay under the two-source rule.
+OFFICIAL_CHANNELS = ("openai.com", "anthropic.com", "claude.com", "deepmind.google", "blog.google/technology/ai",
+                     "x.ai", "ai.meta.com")
+OFFICIAL_EVENTS = ("launch", "security", "policy")
+
+
+def _on_channel(url: str) -> bool:
+    m = re.match(r"https?://(?:www\.)?([^/?#]+)(/[^?#]*)?", url or "")
+    if not m:
+        return False
+    host, path = m.group(1).lower(), (m.group(2) or "/").lower()
+    for ch in OFFICIAL_CHANNELS:
+        dom, _, prefix = ch.partition("/")
+        if (host == dom or host.endswith("." + dom)) and path.startswith("/" + prefix if prefix else "/"):
+            return True
+    return False
+
+
+def official_post(items: list[Item], name: str | None, one_liner: str | None) -> bool:
+    """True when the topic holds a tier-1 AI lab's own launch, security or policy post from its blog or
+    newsroom feed. Tips, how-tos and year-in-review posts don't count."""
+    posts = [it for it in items if it.source == "rss" and _on_channel(it.url)]
+    if not posts:
+        return False
+    owner = actors.owner_of_url(posts[0].url)
+    if not owner or owner.tier != 1:
+        return False
+    titles = " ".join(it.title or "" for it in posts)
+    head = f"{name or ''}. {one_liner or ''}. {titles}"
+    if _EVERGREEN.search(titles) or _RETROSPECTIVE.search(head):
+        return False
+    return event_type(head, {it.kind for it in items}, first_party=True) in OFFICIAL_EVENTS

@@ -3,7 +3,7 @@ import { VerdictBadge } from "./ui";
 import { Chips, GlossaryList, WhatIsIt } from "./Cite";
 import { AffectsBadge, FollowButton } from "./Follow";
 import { GROUPS, numberSources, sourced } from "@/lib/citations";
-import { fmtDate, hostOf } from "@/lib/format";
+import { fmtDate, hostOf, sourcesLabel } from "@/lib/format";
 import { whyOf } from "@/lib/radar";
 import type { TopicDetail } from "@/lib/data";
 import { BuildersThink } from "./signal/BuildersThink";
@@ -44,7 +44,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       )}
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span>First seen {fmtDate(topic.first_seen)}</span><span>·</span>
-        <span>{topic.source_count} independent sources{ordered.length > 0 && ` · ${ordered.length} links`}</span>
+        <span>{sourcesLabel(topic, true)}{ordered.length > 0 && ` · ${ordered.length} links`}</span>
         <span className="ml-auto"><FollowButton slug={topic.slug} heat={topic.importance || topic.heat_score} legit={verdict} /></span>
       </div>
 

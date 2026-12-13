@@ -12,7 +12,7 @@ import { StudyDeck } from "./StudyDeck";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { hostOf } from "@/lib/format";
+import { hostOf, sourcesLabel } from "@/lib/format";
 import { ActionChip, AffectsYou, VerdictBadge } from "./ui";
 import { BreakoutRail } from "./BreakoutRail";
 import { FollowButton, FollowChangeBadge, useSeen } from "./Follow";
@@ -409,7 +409,7 @@ function TrendRow({
           <div className="flex flex-wrap items-center gap-2">
             {t.must_know && <strong className="text-orange">Must know</strong>}
             <span>
-              {t.category} · {t.source_count} sources
+              {t.category} · {sourcesLabel(t)}
             </span>
             <VerdictBadge v={t.legit} small />
             <ActionChip a={t.action} />

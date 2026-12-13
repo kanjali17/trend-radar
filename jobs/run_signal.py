@@ -52,7 +52,7 @@ def topic_terms(name: str) -> list[str]:
 
 def pick_topics(conn, n: int) -> list[dict]:
     with conn.cursor() as cur:
-        cur.execute("select id, name, one_liner from topics where source_count >= 2 and not hidden "
+        cur.execute("select id, name, one_liner from topics where visible and not hidden "
                     "order by heat_score desc limit %s", (n,))
         return [dict(zip(("id", "name", "one_liner"), r)) for r in cur.fetchall()]
 

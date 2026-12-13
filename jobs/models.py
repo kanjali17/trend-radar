@@ -67,7 +67,10 @@ class Topic:
     # Importance (jobs/rank.py): what the Radar ranks by.
     importance: float = 0.0
     must_know: bool = False
+    # A tier-1 AI lab's own launch, security or policy post (importance.official_post). Sticky once set.
+    official: bool = False
 
     @property
     def visible(self) -> bool:
-        return self.source_count >= 2
+        """Two independent sources, or a lab's own announcement (mirrors topics.visible in Postgres)."""
+        return self.source_count >= 2 or self.official

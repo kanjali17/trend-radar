@@ -204,3 +204,11 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 
 **Choice:** the explainer job's top 10 and the LLM naming queue are picked by importance, then heat, instead of heat alone. Naming runs before this run's importance scores, so it uses the previous run's; a brand-new topic waits at most one run (3 hours) for its LLM name.
 **Why:** the Radar has ranked by importance since Dec 12, but both jobs still took the hottest topics. A tier-1 company's own post that importance floors at 40 to 80 while its heat is near 0 could sit in the Radar's top 10 with no "What is it?" and a rule-based name. The Signal job still picks by heat: its credible voices feed importance's Discussion part, and picking by importance there would let a topic's own Signal coverage keep it on top.
+
+## 2026-12-13: A tier-1 AI lab's own launch shows before a second source picks it up
+
+**Choice (anjali, on the decision card):** a topic is visible with one source when that source is a tier-1 AI lab's own launch, security or policy post from its flagship channel: openai.com, anthropic.com and claude.com, deepmind.google, blog.google/technology/ai, x.ai, ai.meta.com (`jobs/importance.py`, `official_post`). How-tos, tips and year-in-review posts don't count. The topic says "Official post, waiting for a second source" until another source carries it. Once official, a topic stays visible.
+**Why:** the two-source rule hid many must-know stories in the golden set, and a lab's own post is the primary source, so "no source, no sentence" still holds.
+**Not included:** high-volume company feeds (AWS What's New, GitHub Changelog, the general Google, Microsoft, Apple and NVIDIA feeds), which publish dozens of minor posts a day. Each still needs a second source.
+**How:** `topics.official` (set by the trends job) and a generated column `topics.visible = source_count >= 2 or official` (migration 0014). RLS, the jobs and the web app all read `visible`, so the rule lives in one place. `Topic.visible` in Python mirrors it. An official single-source topic can't be must-know, because must-know needs independent confirmation.
+**Overrides:** the spec's "Hide topics that appear on only one source until a second source picks them up", for this case only.

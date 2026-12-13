@@ -31,3 +31,9 @@ export function hostOf(url: string): string {
 }
 
 export const STALE_MS = 6 * 3600_000;
+
+/** "3 sources", or "Official post" for a lab's own announcement that no second source carries yet. */
+export function sourcesLabel(t: { source_count: number; official?: boolean }, independent = false): string {
+  if (t.official && t.source_count < 2) return "Official post, waiting for a second source";
+  return `${t.source_count} ${independent ? "independent " : ""}sources`;
+}

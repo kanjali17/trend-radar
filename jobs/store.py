@@ -206,7 +206,7 @@ class PostgresStore:
             assigned = dict(cur.fetchall())
             cur.execute(
                 "select id, slug, name, one_liner, category, first_seen, heat_score, velocity, status, "
-                "source_count, interest_tags, centroid, updated_at from topics "
+                "source_count, interest_tags, centroid, updated_at, official from topics "
                 "where id = any(%s) or updated_at >= %s",
                 (list(set(assigned.values())), now - timedelta(days=TOPIC_LOOKBACK_DAYS)))
             topics = {}
@@ -216,7 +216,7 @@ class PostgresStore:
                     heat_score=r[6] or 0.0, velocity=r[7] or 0.0, status=r[8], source_count=r[9] or 0,
                     interest_tags=list(r[10] or []),
                     centroid=_vec(r[11]),
-                    updated_at=r[12])
+                    updated_at=r[12], official=bool(r[13]))
             topic_ids = list(topics)
             cur.execute(
                 "select ti.topic_id, i.source, i.external_id, i.url, i.title, left(i.body, 3000) "
@@ -249,10 +249,10 @@ class PostgresStore:
             if new:
                 cur.executemany(
                     "insert into topics (slug, name, one_liner, category, first_seen, heat_score, velocity, "
-                    "status, source_count, interest_tags, centroid, updated_at) "
-                    "values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id",
+                    "status, source_count, interest_tags, centroid, updated_at, official) "
+                    "values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) returning id",
                     [(t.slug, t.name, t.one_liner, t.category, t.first_seen, t.heat_score, t.velocity,
-                      t.status, t.source_count, t.interest_tags, t.centroid, now) for t in new],
+                      t.status, t.source_count, t.interest_tags, t.centroid, now, t.official) for t in new],
                     returning=True)
                 for t in new:
                     t.id = cur.fetchone()[0]
@@ -265,12 +265,12 @@ class PostgresStore:
                 changes.memberships)
             cur.executemany(
                 "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "
-                "status=%s, source_count=%s, centroid=%s, updated_at=%s, "
+                "status=%s, source_count=%s, centroid=%s, updated_at=%s, official = official or %s, "
                 # keep tags the explainer wrote; fill rule-based ones only when empty
                 "interest_tags = case when cardinality(interest_tags) = 0 then %s else interest_tags end "
                 "where id=%s",
                 [(t.slug, t.name, t.one_liner, t.category, t.heat_score, t.velocity, t.status,
-                  t.source_count, t.centroid, now, t.interest_tags, t.id) for t in changes.topic_updates])
+                  t.source_count, t.centroid, now, t.official, t.interest_tags, t.id) for t in changes.topic_updates])
             cur.executemany("insert into snapshots (topic_id, taken_at, heat_score) values (%s,%s,%s) "
                             "on conflict do nothing",
                             [(t.id, now, t.heat_score) for t in new + list(changes.topic_updates)])
