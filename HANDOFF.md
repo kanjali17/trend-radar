@@ -113,8 +113,6 @@ Why it replaced heat: on a hand-picked golden set of stories a builder should no
 
 anjali asked for a sweep from the point of view of someone into tech who wants to learn. Removed: the Scorecard page, the Brief page, the trend page's "Key takes" and "Who's talking" bar, the onboarding tour, and the Timeline when it has a single event. The first-run interest picker (`components/Onboarding.tsx`) stays. Kept: Radar, Signal, trend pages, the breakout rail and page, My concepts, follow, search, interests and the RSS feed. The weekly scorecard job still logs verdicts, so the page can come back once 30 days of history exist (from about mid-January 2027). This overrides the spec's Phase 5 scorecard and the brief.
 
-Note: README.md still describes some of the old state (heat as the ranking, Bluesky breakouts, the Brief and Scorecard pages). Trust this file and DECISIONS.md where they differ.
-
 ## Tests
 
 | Kind | Where | What |
@@ -198,7 +196,6 @@ Most work so far was done by Claude agents in parallel threads, each claiming fi
 3. **Vercel daily deploy limit.** The project is on Vercel Hobby, which caps deployments per day. On busy days Vercel answers "Deployment rate limited, retry in 24 hours", so merged web changes may not reach production until the next day. Batch web PRs, or ask anjali about upgrading.
 4. From [docs/ROADMAP.md](docs/ROADMAP.md): 24px tap areas for citation chips and a bottom sheet for citations on phones; re-run the citation audit after explainers regenerate; paper link-key merges; skip claim checks for opinion essays; add Reddit and Bluesky secrets.
 5. The scorecard page returns once 30 days of verdicts exist (mid-January 2027).
-6. README.md needs updating to match the current state (see the note under the sweep).
 
 ## Accounts only anjali controls
 

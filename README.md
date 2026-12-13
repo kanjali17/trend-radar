@@ -1,7 +1,7 @@
 # Since
 
-Since filters AI and tech news for developers and students. For each trend it shows **what is heating
-up**, **whether it is real**, and **whether you should care**, and every claim links to its source.
+Since filters AI and tech news for developers and students. For every story it answers three questions:
+**what is it**, **is it real**, and **should I care**. Every generated sentence links to a stored source.
 
 **Live:** https://trend-radar-indol.vercel.app
 
@@ -9,53 +9,95 @@ up**, **whether it is real**, and **whether you should care**, and every claim l
 
 _Recorded from the live site by the manual `live-qa` workflow (`scripts/qa/live_qa.mjs`), which also checks every page at phone and desktop size._
 
-The full spec is in [CLAUDE.md](CLAUDE.md). The visual reference is [docs/ui-prototype.html](docs/ui-prototype.html).
+The original spec is [CLAUDE.md](CLAUDE.md); [DECISIONS.md](DECISIONS.md) records every place the product has moved on
+from it, and [HANDOFF.md](HANDOFF.md) is the map for a new contributor. The visual reference is [docs/ui-prototype.html](docs/ui-prototype.html).
+
+## What is in the app
+
+| Route | What it shows |
+|---|---|
+| `/` | The Radar: stories ranked by importance, must-knows first, with category chips, For you, search, follow, and the breakout rail |
+| `/signal` | The Signal: what credible builders think of today's top trends, plus "From the labs", official posts from big companies |
+| `/t/[slug]` | A trend: What is it, Explain like I'm new, glossary, Should I care, Is it real, What builders think, Sources. A side panel over the Radar, or a full page on a direct visit |
+| `/b/[id]` | A breakout post: why it is breaking out, claim check, sources |
+| `/concepts` | Glossary terms the reader has opened |
+| `/feed.xml` | RSS of the top trends; `?category=` filters |
+
+**Accounts are optional.** Signed out, interests, follows, concepts, picked companies and "since your last visit" live in
+localStorage. Signed in (Supabase Auth: GitHub, Google or an emailed link), the same keys sync to the reader's own
+`user_state` rows, which row level security keeps private. Setup and the sync rules: [docs/accounts.md](docs/accounts.md).
+
+The Scorecard page is hidden until 30 days of verdicts exist (mid-January 2027); the weekly job already logs them.
 
 ## Architecture
 
 ```
-Free sources: HN (Algolia) · Reddit · GitHub search · Hugging Face · arXiv
-        │  every 3 hours (.github/workflows/trends.yml)
+Free sources, every 3 hours (.github/workflows/trends.yml)
+  HN (Algolia) · company newsrooms and blogs (RSS, sitemaps) · tech press and Techmeme (RSS)
+  · creators' blogs and newsletters (RSS) · GitHub search · Hugging Face · arXiv
+Paid, capped: X API v2 creator feeds (about 50 builders and reporters, 3 searches a day)
+        │
         ▼
-1. Ingest      upsert by (source, external_id), so re-runs are safe
-2. Cluster     MiniLM-L6 embeddings (384d) + link keys → topics
-3. Score       heat, velocity, status → snapshots
-4. Explain     top topics: sources → HN comment takes → primary text → Gemini JSON → validate
+ jobs/run_trends.py   ingest → cluster (MiniLM embeddings + link keys) → heat → importance → snapshots
+ jobs/run_explain.py  top topics: sources → primary text → Gemini strict JSON → drop anything uncited
+        │
         ▼
-Supabase Postgres + pgvector  ◄── breakouts.yml (hourly): Hacker News + Bluesky → ratio → Gemini claim check
-        ▲                     ◄── scorecard.yml (Mondays): re-measure 30-day-old topics and claims
-        │ anon key, read-only RLS
-Next.js 16 on Vercel (apps/web). It reads only from the DB and never calls an LLM or a paid API.
+ Supabase Postgres + pgvector ◄── signal.yml (daily 11:35 UTC): X posts + HN comments → voice filter → stance
+                              ◄── breakouts.yml (hourly :40): HN (+ X once a day) → breakout ratio → claim check
+                              ◄── scorecard.yml (Mondays): re-measure 30-day-old verdicts
+        │  anon key, read-only RLS (plus each reader's own user_state rows)
+        ▼
+ Next.js 16 on Vercel (apps/web). It reads the DB only and never calls an LLM or a paid API.
 ```
 
-The default stack is **free**:
-- **LLM:** Google Gemini free tier (`GEMINI_API_KEY`, OpenAI-compatible endpoint, `jobs/llm.py`) writes explainers and
-  claim checks. Calls are spaced `LLM_MIN_INTERVAL` seconds apart (default 4) and retried on 429/5xx. Any other
-  OpenAI-compatible provider works via `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY`.
-- **Takes:** top-level comments from the topic's Hacker News threads, stored as `post` sources.
-- **Breakouts:** Hacker News stories and Bluesky posts (`BLUESKY_*` is optional; without it only HN runs).
-- **Optional and off by default:** the paid xAI X Search (`XAI_API_KEY`) and X API v2 (`X_API_BEARER_TOKEN`)
-  code paths run only when those secrets are set, and then obey the budget guard below.
-
-Schedules (UTC): trends `15 */3 * * *`, breakouts `40 * * * *`, scorecard `30 6 * * 1`.
-GitHub's cron is best-effort and skips runs under load, see "Reliable scheduling" below.
+- **LLM:** Google Gemini free tier through its OpenAI-compatible endpoint (`jobs/llm.py`) names topics and writes
+  explainers, claim checks and stance labels. Calls are spaced `LLM_MIN_INTERVAL` seconds apart (default 4) and
+  retried on 429/5xx; an outage skips work but does not fail the run. Any OpenAI-compatible provider works via
+  `LLM_BASE_URL` / `LLM_MODEL` / `LLM_API_KEY`.
+- **X:** official X API v2 only, never scraping. It feeds the creator feeds, the Signal, "From the labs" and one
+  breakout search a day. X posts are one "social" source family with Bluesky and creators' own blogs, so social posts
+  alone never make a topic visible, and they are never evidence for a verdict.
+- **Off until their secrets exist:** Reddit (OAuth), Bluesky breakouts, xAI X Search (paid, keep off).
 
 | Path | What |
 |---|---|
-| `jobs/fetchers/` | One fetcher per source, plus `hn_breakouts.py`, `bluesky.py` and the optional `x_breakouts.py` (official X API v2 only, no scraping) |
+| `jobs/fetchers/` | One fetcher per source, plus `hn_breakouts.py`, `x_breakouts.py`, `hn_voices.py`, `bluesky.py` |
+| `jobs/config.py` | Feed lists: company blogs, press, creator blogs, sitemaps |
+| `jobs/creators.py`, `jobs/run_creators.py` | The X creator list and its search |
 | `jobs/cluster.py`, `jobs/links.py` | Clustering and link keys |
-| `jobs/score.py` | Heat score and breakout ratio |
-| `jobs/llm.py` | Free-tier LLM client (Gemini by default) |
+| `jobs/score.py`, `jobs/importance.py`, `jobs/actors.py`, `jobs/rank.py` | Heat, importance, the tier-1 and tier-2 company list, ranking |
 | `jobs/explain.py`, `jobs/claimcheck.py`, `jobs/schemas.py` | Generation, plus the validation that drops anything unsourced |
+| `jobs/voices.py`, `jobs/sentiment.py`, `jobs/labs.py` | The Signal: credibility rules, stance, official company accounts |
 | `jobs/scorecard.py` | Weekly verdict reviews |
-| `jobs/budget.py`, `jobs/xai.py` | Spend guard and xAI client (every call's cost is logged in `job_runs.cost_usd`) |
+| `jobs/budget.py` | Spend guard; every paid call's cost is logged in `job_runs.cost_usd` |
 | `jobs/prompts/*.md` | All LLM prompts |
-| `db/migrations/` | Schema, RLS read policies, first-verdict log, hardening (0006) |
-| `apps/web/` | Radar, Trend panel/page, Breakout page, Scorecard, My concepts |
+| `db/migrations/` | Schema, RLS read policies, verdict log, `user_state` (0013) |
+| `apps/web/` | The Next.js app; `lib/citations.ts` holds the one citation rule every page uses |
 
 ## How the numbers work
 
+### Importance: what the Radar ranks by (`jobs/importance.py`)
+Importance asks whether a builder would be worse off not knowing a story. It combines six parts:
+
+| Part | Weight |
+|---|---|
+| Discussion: credible voices kept by the voice filter, or HN comment volume | 0.35 |
+| Actor: a tier-1 company's own announcement scores highest; a story about one scores less | 0.15 |
+| Event type: launch, security, product change, policy, drama, research, funding, evergreen | 0.15 |
+| Attention: today's heat / 100 | 0.15 |
+| Corroboration: independent source families | 0.10 |
+| Substance: a primary source exists (company post, paper, repo, model) | 0.10 |
+
+Freshness decays by event type (24h for drama, up to 96h for policy and security). A tier-1 company's confirmed
+launch or security event is a **must-know** (80+) and sits at the top. For you keeps that order and boosts a story that
+matches the reader's picks by at most ×1.5, so interests reorder stories but never lift a weak one over a strong one.
+
+On a hand-picked golden set of stories a builder should not miss (Dec 8 to 12), importance put 15 of 16 visible golden
+stories in the top 10, and heat put 9 of 16. CI runs this eval on every change. Full rules and floors: [docs/importance.md](docs/importance.md).
+
 ### Heat score (`jobs/score.py`)
+Heat is one input to importance and drives the sparklines and velocity.
+
 1. Each item's engagement (HN points + comments, GitHub stars, HF likes/upvotes, Reddit score) becomes a
    **percentile within its own source**, so 300 HN points and 3,000 GitHub stars are comparable.
 2. `engagement_24h` is the sum of those percentiles over the topic's items from the last 24 hours.
@@ -66,7 +108,8 @@ GitHub's cron is best-effort and skips runs under load, see "Reliable scheduling
 6. `heat_score` is the 0–100 percentile rank of `heat_raw` across visible topics. Velocity is the change since the
    last snapshot. Status is **rising** above +5, **fading** below −5, and otherwise **peaking**.
 
-A topic is shown only once **two different sources** carry it (this is enforced by RLS too).
+A topic is shown only once **two different sources** carry it (this is enforced by RLS too). Each news outlet counts as
+its own source, and an HN link post counts as `hn:<linked site>`, so two threads about articles on two sites are two sources.
 
 ### Clustering (`jobs/cluster.py`)
 Items that link to the same GitHub repo, arXiv paper or HF model always merge (link keys). Other items join
@@ -77,7 +120,7 @@ items are grouped with average-linkage clustering.
 ```
 breakout_ratio = engagement_in_first_6h / max(followers × 0.01, author_median_engagement, floor)
 ```
-Engagement is likes + reposts/quotes + replies (Bluesky), or points + comments (HN). For items older than 6 hours the
+Engagement is likes + reposts/quotes + replies (X, Bluesky), or points + comments (HN). For items older than 6 hours the
 current total is scaled down linearly to a 6-hour figure. The author median comes from their other stored posts,
 so it costs no extra API reads. A ratio of "41x" means 41 times what that account usually gets.
 - Bluesky and X use a floor of 50. HN stories have no follower count, so the denominator is the author's median or
@@ -112,22 +155,20 @@ the manual `citation-audit` workflow.
 
 ## Monthly cost
 
-**About $0 on the default stack.** Everything runs on free tiers:
+**About $47 a month, all of it X API reads, under a $50 cap set in the X Developer Console.** Everything else runs on free tiers.
 
-| Item | Limit that applies | Where it is enforced |
+| Item | Cost | Limit and where it is enforced |
 |---|---|---|
-| Gemini API free tier (explainers, claim checks) | Per-minute and per-day quotas set by Google, check AI Studio for yours | calls spaced by `LLM_MIN_INTERVAL` (default 4 s); 429s retried, then the item is skipped |
-| Hacker News (Firebase, Algolia), arXiv, Hugging Face | No key; public rate limits | fetchers fetch the last 24-48h only |
-| Bluesky | Free account + app password (optional) | breakouts run without it |
-| GitHub search | Built-in Actions token works | `GH_SEARCH_TOKEN` optional |
-| Reddit | Free OAuth app (optional) | skipped without credentials |
-| GitHub Actions | Free minutes for public repos; private repos have a monthly minutes quota | job `timeout-minutes` 30 / 20 / scorecard |
-| Supabase, Vercel | Free plans | none needed |
+| X API v2: Signal (6 trends × 25 posts a day), "From the labs", one breakout search a day, author lookups cached 30 days | about $42/mo | $50/mo console cap; per-run caps (`SIGNAL_RUN_CAP_USD` $2.50, `BREAKOUT_RUN_CAP_USD` $1) |
+| X API v2: creator feeds (3 searches a day × 10 posts, `X_CREATOR_HOURS`, `X_CREATOR_POSTS`; `X_CREATORS=0` turns it off) | about $5.50/mo | its own run cap, plus the shared budget |
+| Gemini free tier (naming, explainers, claim checks, stance) | $0 | Google's quotas; calls spaced by `LLM_MIN_INTERVAL` |
+| HN, RSS, arXiv, Hugging Face, GitHub search | $0 | public rate limits; fetchers read the last 24-48h only |
+| Supabase, Vercel Hobby, GitHub Actions | $0 | free plans (Vercel Hobby caps deploys per day) |
 
-**Optional paid add-ons, off unless their secret is set:** xAI X Search (about $30/mo for takes plus tokens) and the
-X API (about $15-45/mo). If enabled, every paid call checks month-to-date spend in `job_runs.cost_usd` against
-`MONTHLY_BUDGET_USD` (default 85) and skips when exceeded, with per-run caps `EXPLAIN_RUN_CAP_USD` = $2 and
-`BREAKOUT_RUN_CAP_USD` = $1. Set spending limits in the xAI and X consoles too. Free-tier LLM calls are logged at $0.
+Every paid call checks month-to-date spend in `job_runs.cost_usd` against `MONTHLY_BUDGET_USD` (default 85) and skips
+when it is over. The console cap is the tighter limit. `formal/Budget.tla` model-checks that the cap can be passed by
+at most one call per running job. Tripling the creator feed (30 posts a search) costs about $14/mo and would need the
+console cap raised to about $60.
 
 ## Reliable scheduling
 
@@ -139,6 +180,7 @@ GitHub's `schedule:` trigger is best-effort: runs are often delayed or dropped. 
 | trends | `trends-dispatch` | `15 */3 * * *` |
 | breakouts | `breakouts-dispatch` | `40 * * * *` |
 | scorecard | `scorecard-dispatch` | `30 6 * * 1` |
+| signal | `signal-dispatch` | `35 11 * * *` |
 
 Setup, once:
 1. Create a fine-grained personal access token (GitHub → Settings → Developer settings → Fine-grained tokens)
@@ -160,13 +202,16 @@ pip install -r jobs/requirements-dev.txt
 python -m pytest -q jobs/tests                       # fixtures only; never calls paid APIs
 python -m jobs.run_trends --dry-run --runs 2         # live free sources, in-memory store
 SUPABASE_DB_URL=... python scripts/migrate.py
-SUPABASE_DB_URL=... python -m jobs.run_trends        # ingest + cluster + heat
+SUPABASE_DB_URL=... python -m jobs.run_trends        # ingest + cluster + heat + importance
 SUPABASE_DB_URL=... GEMINI_API_KEY=... python -m jobs.run_explain
-SUPABASE_DB_URL=... GEMINI_API_KEY=... [BLUESKY_HANDLE=... BLUESKY_APP_PASSWORD=...] python -m jobs.run_breakouts
+SUPABASE_DB_URL=... GEMINI_API_KEY=... python -m jobs.run_breakouts
 SUPABASE_DB_URL=... python -m jobs.run_scorecard
 
-cd apps/web && npm install && npm run dev            # needs .env.local (see .env.example)
+cd apps/web && npm ci && npm run dev                 # needs .env.local (see .env.example)
+npm run lint && npx next typegen && npx tsc --noEmit && npm test && npm run build   # what CI runs
 ```
+
+Never set `X_API_BEARER_TOKEN` or `XAI_API_KEY` locally unless you mean to spend money.
 
 ## Secrets
 
@@ -175,11 +220,16 @@ GitHub Actions secrets:
 | Secret | Needed for |
 |---|---|
 | `SUPABASE_DB_URL` | All jobs. Supabase → Connect → Session pooler connection string |
-| `GEMINI_API_KEY` | Explainers and claim checks. Free key from https://aistudio.google.com/apikey (skipped if unset) |
-| `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` | Bluesky breakouts (optional, free app password) |
-| `XAI_API_KEY` | Optional, paid: X Search takes; used as the LLM only if no free key is set |
-| `X_API_BEARER_TOKEN` | Optional, paid: X breakout posts (skipped if unset) |
-| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT` | Reddit OAuth (optional) |
+| `GEMINI_API_KEY` | Naming, explainers, claim checks, stance. Free key from https://aistudio.google.com/apikey |
+| `X_API_BEARER_TOKEN` | Paid: creator feeds, Signal, From the labs, X breakouts (skipped if unset) |
+| `GH_DISPATCH_TOKEN` | Fine-grained PAT that pg_cron uses to dispatch workflows (see above) |
 | `GH_SEARCH_TOKEN` | Optional PAT; the built-in Actions token works |
+| `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_USER_AGENT` | Reddit OAuth (optional, not set) |
+| `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` | Bluesky breakouts (optional, not set) |
+| `XAI_API_KEY` | Optional, paid: xAI X Search. Keep unset |
+
+Actions variables: `MONTHLY_BUDGET_USD`, `SIGNAL_TOPICS`, `SIGNAL_X_POSTS`, `X_BREAKOUTS`, `X_BREAKOUT_HOURS`,
+`X_CREATORS`, `X_CREATOR_HOURS`, `X_CREATOR_POSTS`.
 
 Vercel environment variables: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (the publishable key).
+Sign-in providers are turned on in the Supabase dashboard; see [docs/accounts.md](docs/accounts.md).
