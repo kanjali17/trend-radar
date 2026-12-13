@@ -51,6 +51,9 @@ def engagement_text(post: Item) -> str:
 _URL = re.compile(r"https?://[^\s)>\]]+")
 
 
+MAX_PDF_BYTES = 15_000_000
+
+
 def pdf_text(data: bytes) -> tuple[str | None, str]:
     """Title and text of the first pages of a PDF (a bill, a report, a paper), best effort."""
     try:
@@ -59,7 +62,7 @@ def pdf_text(data: bytes) -> tuple[str | None, str]:
         from pypdf import PdfReader
         reader = PdfReader(BytesIO(data))
         text = " ".join((p.extract_text() or "") for p in reader.pages[:5])
-        title = (reader.metadata or {}).get("/Title") if reader.metadata else None
+        title = reader.metadata.title if reader.metadata else None    # resolves indirect objects
     except Exception as e:  # noqa: BLE001  - a broken PDF is just an unreadable source
         log.info("pdf unreadable: %s", e)
         return None, ""
@@ -71,7 +74,9 @@ def page_text(url: str, client: httpx.Client) -> tuple[str | None, str]:
     try:
         r = client.get(url)
         ctype = r.headers.get("content-type", "")
-        if r.status_code == 200 and ("pdf" in ctype or (not ctype and r.content[:5] == b"%PDF-")):
+        if len(r.content) > MAX_PDF_BYTES:
+            return None, ""
+        if r.status_code == 200 and ("pdf" in ctype or r.content[:5] == b"%PDF-"):
             return pdf_text(r.content)
         if r.status_code != 200 or "html" not in ctype:
             return None, ""
