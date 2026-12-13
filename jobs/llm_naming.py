@@ -143,7 +143,7 @@ def pending(store, limit: int) -> list[Pending]:
         return out
     topics = sorted((t for t in store.topics.values()
                      if t.visible and not t.hidden and not t.llm_named and t.naming_tries < MAX_TRIES),
-                    key=lambda t: -t.heat_score)[:limit]
+                    key=lambda t: (-t.importance, -t.heat_score))[:limit]
     out = []
     for t in topics:
         its = [store.items[iid] for tid, iid in store.topic_items if tid == t.id]
