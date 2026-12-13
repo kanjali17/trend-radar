@@ -101,7 +101,7 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
 
     # ---- a "too early" verdict is retried once it is CACHE_HOURS old, since evidence may have arrived
     with conn.cursor() as cur:
-        cur.execute("update explainers set legit_verdict = 'too_early' where topic_id = %s", (tid,))
+        cur.execute("update explainers set legit_verdict = 'too_early', generated_at = %s where topic_id = %s", (NOW, tid))
     conn.commit()
     assert tid not in {t["id"] for t in explain.pick_topics(conn, NOW)}
     later = NOW + timedelta(hours=explain.CACHE_HOURS + 1)
