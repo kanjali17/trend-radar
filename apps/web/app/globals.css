@@ -387,7 +387,8 @@ blockquote,
     font-size: 10px;
   }
   .tools form {
-    flex-basis: 60%;
+    flex-basis: 0;
+    min-width: 120px;
   }
   .tools input {
     font-size: 16px;
