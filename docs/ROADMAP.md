@@ -26,9 +26,8 @@ Trend Radar filters AI and tech news for developers and students. For every tren
 
 ## What is next, roughly in order
 
-1. Phone polish: citation chips are about 20px tall; give them a 24px tap area, and open citations in a bottom sheet as the spec asks.
-2. Done Dec 13: citation audit re-run and hand-checked (98.6% of 141 judgeable claims). Follow-ups are in docs/reviews/2026-12-13-citation-handcheck.md.
-3. Clustering: a paper's "origin" source was once a different paper (WeMM / OmniDeBERTa). Look at link-key merges for papers.
-4. Breakouts: skip claim checks for opinion essays, and look for the obvious primary source (bill PDF, vendor advisory) before calling a claim unverified.
-5. Add Reddit OAuth and Bluesky secrets (needs the owner).
-6. Research P2 ideas: weekly goal ring, mute topics.
+1. Done Dec 13: citation audit re-run and hand-checked (98.6% of 141 judgeable claims). Follow-ups are in docs/reviews/2026-12-13-citation-handcheck.md.
+2. Clustering: a paper's "origin" source was once a different paper (WeMM / OmniDeBERTa). Look at link-key merges for papers.
+3. Breakouts: skip claim checks for opinion essays, and look for the obvious primary source (bill PDF, vendor advisory) before calling a claim unverified.
+4. Add Reddit OAuth and Bluesky secrets (needs the owner).
+5. Research P2 ideas: weekly goal ring, mute topics.
