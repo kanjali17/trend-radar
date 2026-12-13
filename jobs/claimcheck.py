@@ -18,7 +18,10 @@ from .xai import parse_json, render
 
 log = logging.getLogger(__name__)
 PROMPT = Path(__file__).parent / "prompts" / "claimcheck.md"
-PRIMARY_HOSTS = ("github.com", "arxiv.org", "huggingface.co", "doi.org", "openreview.net", "paperswithcode.com")
+PRIMARY_HOSTS = ("github.com", "arxiv.org", "huggingface.co", "doi.org", "openreview.net", "paperswithcode.com",
+                 # laws, bills, rulings and security advisories: the record a policy or security claim rests on
+                 "gov", "gov.uk", "europa.eu", "cve.org",
+                 "msrc.microsoft.com", "support.apple.com", "chromereleases.googleblog.com", "kb.cert.org")
 SKIP_HOSTS = ("x.com", "twitter.com", "t.co", "pic.x.com", "bsky.app", "news.ycombinator.com")
 POST_SITE = {"x": "X", "bsky": "Bluesky", "hn": "Hacker News"}
 
@@ -48,11 +51,34 @@ def engagement_text(post: Item) -> str:
 _URL = re.compile(r"https?://[^\s)>\]]+")
 
 
+MAX_PDF_BYTES = 15_000_000
+
+
+def pdf_text(data: bytes) -> tuple[str | None, str]:
+    """Title and text of the first pages of a PDF (a bill, a report, a paper), best effort."""
+    try:
+        from io import BytesIO
+
+        from pypdf import PdfReader
+        reader = PdfReader(BytesIO(data))
+        text = " ".join((p.extract_text() or "") for p in reader.pages[:5])
+        title = reader.metadata.title if reader.metadata else None    # resolves indirect objects
+    except Exception as e:  # noqa: BLE001  - a broken PDF is just an unreadable source
+        log.info("pdf unreadable: %s", e)
+        return None, ""
+    return (str(title).strip() or None) if title else None, re.sub(r"\s+", " ", text).strip()[:4000]
+
+
 def page_text(url: str, client: httpx.Client) -> tuple[str | None, str]:
-    """Title and readable text of a web page (best effort)."""
+    """Title and readable text of a web page or PDF (best effort)."""
     try:
         r = client.get(url)
-        if r.status_code != 200 or "html" not in r.headers.get("content-type", ""):
+        ctype = r.headers.get("content-type", "")
+        if len(r.content) > MAX_PDF_BYTES:
+            return None, ""
+        if r.status_code == 200 and ("pdf" in ctype or r.content[:5] == b"%PDF-"):
+            return pdf_text(r.content)
+        if r.status_code != 200 or "html" not in ctype:
             return None, ""
         doc = r.text
     except httpx.HTTPError:
@@ -79,7 +105,7 @@ def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> l
         row = SourceRow("primary" if primary else "discussion", None, host, None, url, None, None)
         if primary:
             row.text = fetch_primary_text(row, client, github_token)
-            if row.text == "":
+            if not row.text:            # an article or PDF, not a repo/paper the API reads
                 row.title, row.text = page_text(url, client)
         else:
             row.title, row.text = page_text(url, client)
@@ -91,10 +117,17 @@ def build_sources(post: Item, client: httpx.Client, github_token: str = "") -> l
     return rows
 
 
+def asks_a_question(post: Item) -> bool:
+    """An Ask HN post with no link makes no claim to check (the web shows it as a "Question")."""
+    return (post.source == "hn" and bool(re.match(r"ask hn\b", (post.title or "").strip(), re.I))
+            and not re.search(r"https?://", post.body or ""))
+
+
 def check(xai, budget: Budget, post: Item, sources: list[SourceRow]) -> ClaimCheckOut:
-    """Run the LLM claim check. Without a primary source or without budget, the verdict is unverified."""
+    """Run the LLM claim check. Without a primary source or without budget, the verdict is unverified.
+    A question makes no claim, so it costs no call."""
     has_primary = any(s.kind == "primary" for s in sources)
-    if not xai or not xai.enabled or not budget.can_spend(0.02):
+    if asks_a_question(post) or not xai or not xai.enabled or not budget.can_spend(0.02):
         return ClaimCheckOut(verdict="unverified")
     prompt = render(PROMPT.read_text(), handle=author_label(post), audience=audience(post),
                     site=POST_SITE.get(post.source, post.source),
