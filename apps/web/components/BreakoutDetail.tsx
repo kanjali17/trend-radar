@@ -6,6 +6,7 @@ import { stripInlineCites } from "@/lib/citations";
 import { TimeAgo } from "./TimeAgo";
 import type { BreakoutDetail } from "@/lib/data";
 import { audienceLine, engagementLine, handleOf, postLinks, siteName } from "@/lib/posts";
+import { breakoutBadge } from "@/lib/question";
 
 const ICON: Record<string, [string, string]> = {
   ok: ["✓", "bg-green/15 text-green"], warn: ["!", "bg-amber/15 text-amber"], false: ["✕", "bg-red/15 text-red"],
@@ -17,7 +18,7 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
   const num: Record<number, number> = {};
   d.sources.forEach((s, i) => (num[s.id] = i + 1));
   const rows = (b.claim_rows ?? []).filter((r) => r.source_ids?.length && r.source_ids.every((id) => num[id]));
-  const verdict = rows.length ? b.verdict ?? "unverified" : "unverified";
+  const verdict = breakoutBadge(rows.length ? b.verdict ?? "unverified" : "unverified", it);
   // hourly_engagement holds running totals, one per hourly run; plot the gain per hour (last 12 hours).
   const totals = b.hourly_engagement ?? [];
   const bars = totals.slice(1).map((v, i) => Math.max(0, v - totals[i])).slice(-12);
@@ -61,7 +62,9 @@ export function BreakoutDetailView({ d }: { d: BreakoutDetail }) {
       <section className="mt-8">
         <h2 className="sec mb-3">Claim check</h2>
         <div className="mb-3 flex flex-wrap items-center gap-3"><VerdictBadge v={verdict} /></div>
-        {rows.length === 0 ? (
+        {verdict === "question" ? (
+          <p className="text-sm text-muted">A question, not a claim, so there is nothing to check. The answers are in the thread on {siteName(it)}.</p>
+        ) : rows.length === 0 ? (
           <p className="text-sm text-muted">Unverified: no proof or paper linked{b.claim_summary ? <>. The claim: “{b.claim_summary}”<Chips ids={b.claim_summary_source_ids ?? []} num={num} /></> : "."}</p>
         ) : (
           <div className="flex flex-col gap-2">
