@@ -124,6 +124,13 @@ def test_explain_scorecard_and_breakouts(store, monkeypatch):  # noqa: F811
                     "where ti.topic_id = %s and i.source in ('github', 'hf', 'arxiv', 'rss'))", (tid,))
         has_evidence = cur.fetchone()[0]
     assert (tid in {t["id"] for t in explain.pick_topics(conn, later)}) == has_evidence
+    # ...but not when its only "evidence" is a third-party port, which can never back a verdict
+    with conn.cursor() as cur:
+        cur.execute("update items set source = 'github', external_id = 'port-' || id, "
+                    "url = 'https://github.com/someone/model-' || id || '-mlx-4bit' "
+                    "where id in (select item_id from topic_items where topic_id = %s)", (tid,))
+    assert tid not in {t["id"] for t in explain.pick_topics(conn, later)}
+    conn.rollback()
 
     # ---- scorecard: pretend the topics are 30 days old
     with conn.cursor() as cur:

@@ -74,9 +74,11 @@ MAX_COMMENTS = 10
 
 
 # Repo or model names that mark a port, quantization or wrapper of someone else's model.
-# A name that is only the marker ("mlx", "onnx") is the framework itself, not a port.
-_DERIVATIVE = re.compile(r"(?:^|[-_.])(gguf|mlx|metal|onnx|coreml|awq|gptq|exl2|int[48]|[48]-?bit|bnb|quantized)"
-                         r"(?:$|[-_.])", re.I)
+# The marker follows the model's name ("Qwen3-8B-GGUF", "whisper-mlx-4bit", "transcribe-metal"). A name that
+# starts with it ("mlx-lm", "onnx-tensorrt") is a tool or the framework itself, not a port. Plain POSIX
+# syntax, because pick_topics runs the same pattern in Postgres.
+DERIVATIVE_NAME = (r"[-_.](gguf|ggufs|mlx|metal|onnx|coreml|awq|gptq|exl2|int[2-8]|[2-8]-?bits?|bnb|quantized)"
+                   r"([-_.][^/]*)?$")
 
 
 def is_derivative(it: Item) -> bool:
@@ -88,8 +90,7 @@ def is_derivative(it: Item) -> bool:
     m = re.match(r"https?://(?:www\.)?(?:github\.com|huggingface\.co)/([^/?#]+)/([^/?#]+)", it.url or "")
     if not m or actors.owner_of_url(it.url):
         return False
-    name = m.group(2)
-    return bool(re.search(r"[-_.]", name) and _DERIVATIVE.search(name))
+    return bool(re.search(DERIVATIVE_NAME, m.group(2), re.I))
 
 
 def build_sources(items: list[Item]) -> list[SourceRow]:
@@ -282,7 +283,9 @@ def pick_topics(conn, now: datetime) -> list[dict]:
              (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
               order by s.taken_at desc limit 1) as heat_then,
              exists (select 1 from topic_items ti join items i on i.id = ti.item_id
-                     where ti.topic_id = t.id and i.source in ('github', 'hf', 'arxiv', 'rss')) as has_evidence
+                     where ti.topic_id = t.id and i.source in ('github', 'hf', 'arxiv', 'rss')
+                       and i.url !~* ('^https?://(www[.])?(github[.]com|huggingface[.]co)/[^/]+/[^/?#]*' || %s))
+               as has_evidence
       from topics t left join explainers e on e.topic_id = t.id
       where t.visible and not t.hidden
       order by t.importance desc nulls last, t.heat_score desc limit %s)   -- the Radar's order
@@ -293,7 +296,8 @@ def pick_topics(conn, now: datetime) -> list[dict]:
        or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
     """
     with conn.cursor() as cur:
-        cur.execute(sql, (TOP_N, now - timedelta(hours=CACHE_HOURS), now - timedelta(hours=CACHE_HOURS), HEAT_JUMP))
+        cur.execute(sql, (DERIVATIVE_NAME, TOP_N, now - timedelta(hours=CACHE_HOURS),
+                          now - timedelta(hours=CACHE_HOURS), HEAT_JUMP))
         cols = [d.name for d in cur.description]
         return [dict(zip(cols, r)) for r in cur.fetchall()]
 

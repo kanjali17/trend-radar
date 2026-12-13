@@ -93,6 +93,11 @@ def test_framework_repos_and_lab_ports_stay_evidence():
     from jobs.explain import is_derivative
     from jobs.tests.conftest import mk
     assert not is_derivative(mk("github", "ml-explore/mlx", "mlx", url="https://github.com/ml-explore/mlx"))
+    assert not is_derivative(mk("github", "ml-explore/mlx-lm", "mlx-lm", url="https://github.com/ml-explore/mlx-lm"))
+    assert not is_derivative(mk("github", "onnx/onnx-tensorrt", "onnx-tensorrt",
+                                url="https://github.com/onnx/onnx-tensorrt"))
+    assert is_derivative(mk("hf", "model:mlx-community/Qwen3-8B-6bit", "Qwen3-8B-6bit",
+                            url="https://huggingface.co/mlx-community/Qwen3-8B-6bit"))
     assert not is_derivative(mk("github", "microsoft/onnxruntime", "onnxruntime",
                                 url="https://github.com/microsoft/onnxruntime"))
     assert not is_derivative(mk("github", "openai/whisper-onnx", "whisper-onnx",
