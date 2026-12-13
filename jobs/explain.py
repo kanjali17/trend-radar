@@ -264,7 +264,7 @@ def pick_topics(conn, now: datetime) -> list[dict]:
              exists (select 1 from topic_items ti join items i on i.id = ti.item_id
                      where ti.topic_id = t.id and i.source in ('github', 'hf', 'arxiv', 'rss')) as has_evidence
       from topics t left join explainers e on e.topic_id = t.id
-      where t.source_count >= 2 and not t.hidden
+      where t.visible and not t.hidden
       order by t.importance desc nulls last, t.heat_score desc limit %s)   -- the Radar's order
     select id, slug, name, one_liner, category from ranked
     where generated_at is null
@@ -337,7 +337,7 @@ def save(conn, topic_id: int, sources: list[SourceRow], out, cost: float, relate
 def related_topics(conn, topic_id: int, k: int = 4) -> list[int]:
     with conn.cursor() as cur:
         cur.execute(
-            "select o.id from topics t, topics o where t.id = %s and o.id <> t.id and o.source_count >= 2 "
+            "select o.id from topics t, topics o where t.id = %s and o.id <> t.id and o.visible "
             "and o.centroid is not null order by o.centroid <=> t.centroid limit %s", (topic_id, k))
         return [r[0] for r in cur.fetchall()]
 

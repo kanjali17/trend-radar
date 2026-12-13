@@ -104,11 +104,11 @@ def report_memory(store: MemoryStore, runs: list[dict]) -> str:
     lines += [
         "## Checks",
         f"- Items stored: {len(store.items)} (unique source+id keys: {items_by_key})",
-        f"- Topics: {len(topics)} total, **{len(visible)} multi-source (visible)**",
+        f"- Topics: {len(topics)} total, **{len(visible)} visible** ({sum(t.source_count < 2 for t in visible)} on one official lab post)",
         f"- Duplicate slugs: {len(slugs) - len(set(slugs))}",
         f"- Items in more than one topic: {len(pairs) - len({iid for _, iid in pairs})}",
         "",
-        "## Visible topics (source_count >= 2), by heat",
+        "## Visible topics (two sources, or a lab's official post), by heat",
         "",
         "| # | Heat | Status | Category | Sources | Name | One-liner | Items |",
         "|---|---|---|---|---|---|---|---|",

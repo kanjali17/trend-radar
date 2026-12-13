@@ -9,7 +9,7 @@ Trend Radar filters AI and tech news for developers and students. For every tren
 ## Rules every change is checked against
 
 1. **No source, no sentence.** Every generated sentence, legit-check row and take cites a stored source. Anything without one is not shown. No verdict without primary evidence; otherwise "Too early".
-2. **Two sources before a topic shows.** Topics that only one source carries stay hidden.
+2. **Two sources before a topic shows.** Topics that only one source carries stay hidden. Exception (Dec 13): a tier-1 AI lab's own launch, security or policy post shows right away, labelled as an official post.
 3. **No scraping X, and no surprise costs.** X data only through the official APIs. Paid services need the owner's OK, and tests and CI never call them.
 4. **Smooth for a first-time student.** A new visitor understands the Radar in about 10 seconds, and every flow works on a phone.
 

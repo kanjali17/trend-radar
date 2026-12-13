@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 
-from . import score
+from . import importance, score
 from .cluster import ExistingTopic, NewItem, centroid_of, cluster
 from .embed import Embedder
 from .links import keys_for
@@ -67,6 +67,7 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
         topic.centroid = centroid_of([m.embedding for m in items])
         was_visible = topic.visible
         topic.source_count = max(topic.source_count, score.source_families(items))
+        topic.official = topic.official or importance.official_post(items, topic.name, topic.one_liner)
         if not was_visible:
             # Still a candidate (or just became visible): refresh its name from all members.
             name, one_liner = name_topic(items, norm)
@@ -87,6 +88,7 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
             first_seen=min((score.activity_time(i) or now) for i in items),
             source_count=score.source_families(items),
             centroid=centroid_of([i.embedding for i in items]),
+            official=importance.official_post(items, name, one_liner),
         )
         changes.new_topics.append(NewTopic(topic, group))
         heat_inputs[f"new{n}"] = (items, topic)

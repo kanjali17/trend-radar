@@ -88,7 +88,7 @@ def main() -> int:
         cur.execute(
             "select t.id, t.slug, t.name, e.summary, e.eli5, e.legit_rows, e.takes, e.affects, e.affects_source_ids, "
             "e.action_reason, e.action_source_ids, e.legit_verdict from explainers e join topics t on t.id = e.topic_id "
-            "where t.source_count >= 2 and not t.hidden order by t.heat_score desc nulls last limit %s", (a.explainers,))
+            "where t.visible and not t.hidden order by t.heat_score desc nulls last limit %s", (a.explainers,))
         cols = [d.name for d in cur.description]
         explainers = [dict(zip(cols, r)) for r in cur.fetchall()]
         cur.execute(

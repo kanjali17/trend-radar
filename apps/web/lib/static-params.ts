@@ -21,7 +21,7 @@ export async function topicSlugs(): Promise<{ slug: string }[]> {
   const supa = db();
   if (supa) {
     const { data, error } = await supa.from("topics").select("slug")
-      .gte("source_count", 2).gt("heat_score", 0).order("heat_score", { ascending: false }).limit(TOP_TOPICS);
+      .eq("visible", true).gt("heat_score", 0).order("heat_score", { ascending: false }).limit(TOP_TOPICS);
     if (error) console.error("topicSlugs", error.message);
     const slugs = ((data ?? []) as { slug: string }[]).map((t) => ({ slug: t.slug }));
     if (slugs.length) return slugs;

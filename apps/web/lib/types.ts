@@ -66,6 +66,8 @@ export interface TopicRow {
   velocity: number;
   status: "rising" | "peaking" | "fading" | null;
   source_count: number;
+  /** A tier-1 AI lab's own launch, security or policy post: shown before a second source picks it up. */
+  official?: boolean;
   interest_tags: string[];
   updated_at: string;
   /** Importance 0-100 (jobs/rank.py, docs/importance.md); 0 before the ranking job has scored it. */

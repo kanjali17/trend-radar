@@ -75,7 +75,7 @@ export function personalize(
       .flatMap((t) => t.interest_tags),
   );
   return topics
-    .filter((t) => t.source_count >= 2)
+    .filter((t) => t.source_count >= 2 || t.official)
     .map((t) => {
       const direct = picks.find((x) => matches(t, x));
       const inferred = recall.find((x) => matches(t, x));

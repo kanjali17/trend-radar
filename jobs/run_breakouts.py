@@ -91,7 +91,7 @@ def author_medians(items: list[Item]) -> dict[int, float]:
 def link_topic(conn, embedder, text: str, threshold: float) -> int | None:
     vec = embedder.embed([text])[0]
     with conn.cursor() as cur:
-        cur.execute("select id, 1 - (centroid <=> %s) as sim from topics where source_count >= 2 and centroid is not null "
+        cur.execute("select id, 1 - (centroid <=> %s) as sim from topics where visible and centroid is not null "
                     "order by centroid <=> %s limit 1", (vec, vec))
         row = cur.fetchone()
     return row[0] if row and row[1] >= threshold else None

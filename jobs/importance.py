@@ -363,3 +363,51 @@ def why(parts: Parts | dict) -> list[str]:
     if p.get("discussion", 0) >= 0.6:
         out.append("Widely discussed")
     return out[:3]
+
+
+# Flagship announcement channels of the tier-1 AI labs. A launch, security or policy post here shows on the
+# Radar before a second source picks it up (DECISIONS.md, 2026-12-13). High-volume company feeds (AWS
+# What's New, GitHub Changelog, the general Google and Microsoft blogs) stay under the two-source rule.
+# Each tier-1 lab's own blog or newsroom channel, mapped to the lab. Meta is left out: its only feed is the
+# about.fb.com newsroom, which is mostly Facebook and Instagram product news. xAI's site now serves its
+# news from spacexsi.com/news (see config.SITEMAPS).
+OFFICIAL_CHANNELS = {
+    "openai.com": "OpenAI", "anthropic.com": "Anthropic", "claude.com": "Anthropic",
+    "deepmind.google": "Google", "blog.google/technology/ai": "Google",
+    "x.ai": "xAI", "spacexsi.com/news": "xAI",
+}
+OFFICIAL_EVENTS = ("launch", "security", "policy")
+
+
+def _channel_owner(url: str) -> str | None:
+    m = re.match(r"https?://(?:www\.)?([^/?#]+)(/[^?#]*)?", url or "")
+    if not m:
+        return None
+    host, path = m.group(1).lower(), (m.group(2) or "/").lower()
+    for ch, owner in OFFICIAL_CHANNELS.items():
+        dom, _, prefix = ch.partition("/")
+        if not (host == dom or host.endswith("." + dom)):
+            continue
+        if not prefix or path == "/" + prefix or path.startswith("/" + prefix + "/"):
+            return owner
+    return None
+
+
+def _on_channel(url: str) -> bool:
+    return _channel_owner(url) is not None
+
+
+def official_post(items: list[Item], name: str | None, one_liner: str | None) -> bool:
+    """True when the topic holds a tier-1 AI lab's own launch, security or policy post from its blog or
+    newsroom feed. Tips, how-tos and year-in-review posts don't count."""
+    posts = [it for it in items if it.source == "rss" and _on_channel(it.url)]
+    if not posts:
+        return False
+    owner = next((a for a in actors.ACTORS if a.name == _channel_owner(posts[0].url)), None)
+    if not owner or owner.tier != 1:
+        return False
+    titles = " ".join(it.title or "" for it in posts)
+    head = f"{name or ''}. {one_liner or ''}. {titles}"
+    if _EVERGREEN.search(titles) or _RETROSPECTIVE.search(head):
+        return False
+    return event_type(head, {it.kind for it in items}, first_party=True) in OFFICIAL_EVENTS
