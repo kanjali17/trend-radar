@@ -22,7 +22,9 @@ const GENERIC = new Set(
     "first more less than over into about after how why what you your use uses using via vs " +
     "openai anthropic google deepmind meta microsoft nvidia apple amazon xai mistral deepseek qwen alibaba " +
     "gpt chatgpt claude gemini llama grok github hugging face huggingface small large big faster better " +
-    "free source weights local based support adds day week year"
+    "free source weights local based support adds day week year " +
+    "inference training code runs step coding agent agents benchmark benchmarks developer developers " +
+    "fast fastest cheap cheaper consumer people users team teams"
   ).split(" "),
 );
 
@@ -39,8 +41,9 @@ function stem(w: string): string {
 }
 
 /** Add a dismissal. Returns a new map capped at MAX_HIDDEN, newest kept. */
-export function hide(map: HiddenMap, t: Pick<RankedTopic, "slug" | "name" | "one_liner">, now: number): HiddenMap {
-  const next = { ...map, [t.slug]: { at: now, words: wordsOf(t) } };
+export function hide(map: HiddenMap, t: Pick<RankedTopic, "slug" | "name">, now: number): HiddenMap {
+  // Only the name: a one-liner's extra words ("runs on consumer GPUs") would match unrelated stories.
+  const next = { ...map, [t.slug]: { at: now, words: wordsOf({ name: t.name, one_liner: null }) } };
   const slugs = Object.keys(next);
   if (slugs.length <= MAX_HIDDEN) return next;
   const keep = slugs.sort((a, b) => next[b].at - next[a].at).slice(0, MAX_HIDDEN);
@@ -69,8 +72,9 @@ export function parseHidden(v: unknown): HiddenMap {
 }
 
 /**
- * Whether a story looks like one the reader dismissed: it shares two distinctive words with it, or
- * one that both names use (so "Stable Audio music model" is like a dismissed "ACE-Step music model").
+ * Whether a story looks like one the reader dismissed: its name shares a distinctive word with the
+ * dismissed name (so "Stable Audio music model" is like a dismissed "ACE-Step music model"), or its
+ * name and one-liner share two.
  */
 export function similarTo(t: Pick<RankedTopic, "name" | "one_liner">, map: HiddenMap): boolean {
   const mine = new Set(wordsOf(t));
@@ -88,12 +92,16 @@ export function similarTo(t: Pick<RankedTopic, "name" | "one_liner">, map: Hidde
 
 /**
  * The radar without dismissed stories, with stories like them moved below the rest (order otherwise
- * kept), numbered again from 1 so the next story fills the gap. Must-knows are never pushed down.
+ * kept), so the next story fills the gap. Must-knows are never pushed down. `rank` is left as the
+ * shared ranking's, so "Since your last visit" doesn't read a hidden story as everyone moving up;
+ * the page numbers rows by their position in this list instead.
  */
-export function applyHidden<T extends RankedTopic>(ranked: T[], map: HiddenMap): T[] {
+export function applyHidden<T extends Pick<RankedTopic, "slug" | "name" | "one_liner" | "must_know">>(
+  ranked: T[],
+  map: HiddenMap,
+): T[] {
   if (!Object.keys(map).length) return ranked;
   const shown = ranked.filter((t) => !Object.hasOwn(map, t.slug));
   const down = (t: T) => !t.must_know && similarTo(t, map);
-  const ordered = [...shown.filter((t) => !down(t)), ...shown.filter(down)];
-  return ordered.map((t, i) => (t.rank === i + 1 ? t : { ...t, rank: i + 1 }));
+  return [...shown.filter((t) => !down(t)), ...shown.filter(down)];
 }

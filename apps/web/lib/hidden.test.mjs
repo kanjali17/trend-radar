@@ -8,7 +8,9 @@ const story = (slug, name, rank, extra = {}) => ({ slug, name, one_liner: null, 
 test("a dismissed story disappears and the next one moves up into its place", () => {
   const radar = [story("a", "Alpha robotics arm", 1), story("b", "Kernel scheduler patch", 2), story("c", "Postgres vector index", 3)];
   const out = applyHidden(radar, hide({}, radar[0], 1));
-  assert.deepEqual(out.map((t) => [t.slug, t.rank]), [["b", 1], ["c", 2]]);
+  assert.deepEqual(out.map((t) => t.slug), ["b", "c"]);
+  // The shared rank stays, so the last-visit diff doesn't see everyone moving up.
+  assert.deepEqual(out.map((t) => t.rank), [2, 3]);
 });
 
 test("stories like a dismissed one sink below the rest", () => {
@@ -59,4 +61,14 @@ test("generic words don't count as what a story is about", () => {
 test("signing in keeps dismissals from both devices", () => {
   const merged = mergeValue("tr.hidden", { a: { at: 1, words: [] } }, { b: { at: 2, words: [] } });
   assert.deepEqual(Object.keys(merged).sort(), ["a", "b"]);
+});
+
+test("a dismissed story's one-liner doesn't sink unrelated stories", () => {
+  const ace = story("ace", "ACE-Step 1.5 music model", 1, {
+    one_liner: "Open music generation model that runs on consumer GPUs with faster inference and training code for developers",
+  });
+  const map = hide({}, ace, 1);
+  for (const name of ["Fast inference engine for Mac", "Training run costs", "Developers survey 2026", "Consumer GPU prices fall", "Image generation model"])
+    assert.equal(similarTo(story("x", name, 2), map), false, name);
+  assert.equal(similarTo(story("y", "Stable Audio small music models", 2), map), true);
 });

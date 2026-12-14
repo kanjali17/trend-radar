@@ -94,6 +94,11 @@ export function RadarView({
     () => applyHidden(rankTopics(topics, interests, now), hidden),
     [topics, interests, now, hidden],
   );
+  // Row numbers: position on this reader's radar, so the next story takes a hidden one's number.
+  const position = useMemo(
+    () => new Map(ranked.map((t, i) => [t.slug, i + 1])),
+    [ranked],
+  );
   // What the radar looks like now, for "Since your last visit" and follow badges.
   const entries: RadarEntry[] = useMemo(
     () =>
@@ -317,6 +322,7 @@ export function RadarView({
                   }
                   key={t.id}
                   t={t}
+                  n={position.get(t.slug) ?? t.rank}
                   change={changes[t.slug]}
                   follow={followed[t.slug]}
                   onHide={dismiss}
@@ -472,7 +478,9 @@ function TrendRow({
   follow,
   reason,
   onHide,
+  n,
 }: {
+  n: number;
   reason?: string;
   t: RankedTopic;
   change?: Change[];
@@ -481,7 +489,7 @@ function TrendRow({
 }) {
   return (
     <li className="entry">
-      <span className="number">{String(t.rank).padStart(2, "0")}</span>
+      <span className="number">{String(n).padStart(2, "0")}</span>
       <div className="min-w-0">
         <Link href={`/t/${t.slug}`}>
           {reason && (
