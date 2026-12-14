@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -26,7 +27,9 @@ from .fetchers.base import strip_html
 
 log = logging.getLogger(__name__)
 PROMPTS = Path(__file__).parent / "prompts"
-TOP_N = 10
+TOP_N = int(os.environ.get("EXPLAIN_TOP_N", "50"))      # every story in the Radar's top 50 gets an explainer
+PER_RUN = int(os.environ.get("EXPLAIN_PER_RUN", "10"))  # paced: hourly runs fill the top 50 in about 5 hours
+PAID_TAKES_TOP = 10   # with xAI (paid tokens and X Search) explainers stay limited to the top 10, as before
 HEAT_JUMP = 15
 CACHE_HOURS = 12
 MAX_X_POSTS = 12
@@ -279,6 +282,7 @@ def pick_topics(conn, now: datetime) -> list[dict]:
     sql = """
     with ranked as (
       select t.id, t.slug, t.name, t.one_liner, t.category, t.heat_score, e.generated_at, e.legit_verdict,
+             row_number() over (order by t.importance desc nulls last, t.heat_score desc) as rank,
              (e.topic_id is not null and e.affects_source_ids is null) as uncited_fields,
              (select s.heat_score from snapshots s where s.topic_id = t.id and s.taken_at <= e.generated_at
               order by s.taken_at desc limit 1) as heat_then,
@@ -289,11 +293,12 @@ def pick_topics(conn, now: datetime) -> list[dict]:
       from topics t left join explainers e on e.topic_id = t.id
       where t.visible and not t.hidden
       order by t.importance desc nulls last, t.heat_score desc limit %s)   -- the Radar's order
-    select id, slug, name, one_liner, category from ranked
+    select id, slug, name, one_liner, category, rank from ranked
     where generated_at is null
        or uncited_fields
        or (generated_at < %s and legit_verdict = 'too_early' and has_evidence)
        or (generated_at < %s and heat_score - coalesce(heat_then, 0) > %s)
+    order by generated_at is not null, rank   -- missing explainers first, then the Radar's order
     """
     with conn.cursor() as cur:
         cur.execute(sql, (DERIVATIVE_NAME, TOP_N, now - timedelta(hours=CACHE_HOURS),
@@ -370,7 +375,10 @@ def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | 
     now = now or datetime.now(timezone.utc)
     done, failed = [], []
     client = httpx.Client(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT})
-    for topic in pick_topics(conn, now):
+    picked = pick_topics(conn, now)
+    if isinstance(xai, XAI):   # paid tokens: keep the paid provider at the top 10, as before
+        picked = [t for t in picked if t.get("rank", 1) <= PAID_TAKES_TOP]
+    for topic in picked[:PER_RUN]:
         if not budget.can_spend(0.3):
             break
         spent_before = budget.spent
