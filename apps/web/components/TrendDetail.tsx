@@ -58,7 +58,17 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
         {s.summary.length ? (
           <WhatIsIt summary={s.summary} eli5={s.eli5} num={num} glossary={glossary} topic={ref} area={area} />
         ) : (
-          <p className="text-sm text-muted">No sourced summary yet. Summaries are written for the top trends once they have enough sources.</p>
+          <>
+            <p className="text-sm text-muted">The sourced summary is being written. Until then, here is what the sources say:</p>
+            <ul className="mt-3 flex flex-col gap-2">
+              {ordered.slice(0, 6).map((o) => (
+                <li key={o.id} className="text-sm">
+                  <a href={o.url} target="_blank" rel="noopener noreferrer" className="font-medium text-ink hover:underline">{o.title || hostOf(o.url)} ↗</a>
+                  <span className="text-xs text-muted"> · {o.site || hostOf(o.url)}{o.published_at && ` · ${fmtDate(o.published_at)}`}{o.engagement && ` · ${o.engagement}`}</span>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </Section>
 
@@ -107,7 +117,7 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       </Section>
 
       <Section title="Evidence file" id="sources">
-        {ordered.length === 0 ? <p className="text-sm text-muted">Sources are attached when the explainer is generated.</p> : [...GROUPS].sort((a,b)=>Number(b.kind==="primary")-Number(a.kind==="primary")).map((g) => {
+        {ordered.length === 0 ? <p className="text-sm text-muted">No links stored for this story yet.</p> : [...GROUPS].sort((a,b)=>Number(b.kind==="primary")-Number(a.kind==="primary")).map((g) => {
           const list = ordered.filter((o) => o.kind === g.kind);
           if (!list.length) return null;
           return (

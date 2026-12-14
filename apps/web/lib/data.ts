@@ -5,6 +5,9 @@ import {
 } from "./citations";
 import type { BreakoutCard, Explainer, Source, TopicCard, TopicRow } from "./types";
 import type { MoodRow, SignalPost } from "./signal";
+import { sourcesFromItems, type CoverageItem } from "./coverage";
+
+const COVERAGE_COLS = "source,url,title,author,posted_at,score,comments,stars";
 
 export const SIGNAL_POST_COLS =
   "id,topic_id,source,url,text,author_handle,author_name,role,tier,credibility,sourced,reasons,stance,stance_quote,likes,reposts,posted_at";
@@ -182,6 +185,8 @@ export interface TopicDetail {
   topic: TopicRow;
   explainer: Explainer | null;
   sources: Source[];
+  /** True when `sources` are the topic's own stored links because no explainer has been written yet. */
+  fromItems: boolean;
   related: Pick<TopicRow, "id" | "slug" | "name" | "one_liner">[];
   breakouts: { id: number; title: string | null; author: string | null }[];
   /** The Signal: daily mood rows (oldest first) and the credible posts behind them. */
@@ -205,7 +210,15 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
     supa.from("signal_posts").select(SIGNAL_POST_COLS).eq("topic_id", t.id).gte("captured_at", daysAgo(7))
       .order("credibility", { ascending: false }).limit(40),
   ]);
-  const sources = rows<Source>(srcRes, "sources");
+  let sources = rows<Source>(srcRes, "sources");
+  let fromItems = false;
+  if (!sources.length) {
+    // No explainer yet: show the topic's own stored links, so the page is never empty.
+    const res = await supa.from("topic_items").select(`item:items(${COVERAGE_COLS})`).eq("topic_id", t.id);
+    const items = rows<{ item: CoverageItem | null }>(res, "topic items").flatMap((r) => (r.item ? [r.item] : []));
+    sources = sourcesFromItems(items, t.id);
+    fromItems = sources.length > 0;
+  }
   // Unsourced elements dropped; verdict/action set by the same rule the Radar uses.
   const explainer = normalizeExplainer(row<Explainer>(ex, "explainer"), numberSources(sources).num);
   const relIds = explainer?.related_topic_ids ?? [];
@@ -217,6 +230,7 @@ export async function getTopic(slug: string): Promise<TopicDetail | null> {
     topic: t,
     explainer,
     sources,
+    fromItems,
     related,
     breakouts: rows<{ id: number; item: { title: string | null; author: string | null } | null }>(brk, "topic breakouts")
       .map((b) => ({ id: b.id, title: b.item?.title ?? null, author: b.item?.author ?? null })),
