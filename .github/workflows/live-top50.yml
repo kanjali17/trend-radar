@@ -1,0 +1,26 @@
+name: live-top50
+
+# Checks that every story in the live Radar's top 50 opens onto a page with content (manual only).
+on:
+  workflow_dispatch:
+    inputs:
+      base_url: { description: "Site to check", default: "https://trend-radar-indol.vercel.app" }
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm i playwright@1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Open every top-50 story
+        run: cp scripts/qa/top50.mjs /tmp/pw/ && node /tmp/pw/top50.mjs "${{ inputs.base_url }}" | tee -a "$GITHUB_STEP_SUMMARY"
