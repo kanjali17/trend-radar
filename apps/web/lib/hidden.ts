@@ -84,7 +84,8 @@ export function similarTo(t: Pick<RankedTopic, "name" | "one_liner">, map: Hidde
   for (const e of Object.values(map)) {
     let shared = 0;
     for (const w of e.words) {
-      if (!mine.has(w)) continue;
+      // GENERIC is checked again so words added to it later stop matching old dismissals too.
+      if (!mine.has(w) || GENERIC.has(w)) continue;
       shared++;
       if (shared >= 2 || nameWords.has(w)) return true;
     }

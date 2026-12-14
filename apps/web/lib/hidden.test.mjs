@@ -78,3 +78,8 @@ test("a variant name like Flash doesn't make two model families similar", () => 
   assert.equal(similarTo(story("ds", "DeepSeek-v4.1-Flash", 2), map), false);
   assert.equal(similarTo(story("sa", "Stable Audio music model", 3), map), true);
 });
+
+test("words that became generic later stop matching old dismissals", () => {
+  const old = { ace: { at: 1, words: ["music", "flash"] } };
+  assert.equal(similarTo(story("ds", "DeepSeek-v4.1-Flash", 2), old), false);
+});
