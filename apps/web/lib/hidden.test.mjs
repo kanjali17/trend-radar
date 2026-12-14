@@ -72,3 +72,9 @@ test("a dismissed story's one-liner doesn't sink unrelated stories", () => {
     assert.equal(similarTo(story("x", name, 2), map), false, name);
   assert.equal(similarTo(story("y", "Stable Audio small music models", 2), map), true);
 });
+
+test("a variant name like Flash doesn't make two model families similar", () => {
+  const map = hide({}, story("ace", "ACE-Music-V1-Flash", 1), 1);
+  assert.equal(similarTo(story("ds", "DeepSeek-v4.1-Flash", 2), map), false);
+  assert.equal(similarTo(story("sa", "Stable Audio music model", 3), map), true);
+});

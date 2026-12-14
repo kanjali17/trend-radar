@@ -24,7 +24,9 @@ const GENERIC = new Set(
     "gpt chatgpt claude gemini llama grok github hugging face huggingface small large big faster better " +
     "free source weights local based support adds day week year " +
     "inference training code runs step coding agent agents benchmark benchmarks developer developers " +
-    "fast fastest cheap cheaper consumer people users team teams"
+    "fast fastest cheap cheaper consumer people users team teams " +
+    // Size and variant names shared across unrelated model families.
+    "flash mini nano lite turbo ultra plus preview beta instruct base chat medium edition thinking reasoning"
   ).split(" "),
 );
 
