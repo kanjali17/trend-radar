@@ -15,6 +15,7 @@ export const SYNCED_KEYS = [
   "tr.savedStories",
   "tr.recallTopics",
   "tr.stack",
+  "tr.hidden",
 ] as const;
 export type SyncedKey = (typeof SYNCED_KEYS)[number];
 
@@ -85,6 +86,11 @@ export function mergeValue(key: SyncedKey, local: unknown, remote: unknown): unk
       }
       return out;
     }
+    case "tr.hidden":
+      // { [slug]: dismissal }: a story dismissed on either device stays dismissed.
+      if (!isObj(remote)) return isObj(local) ? local : remote;
+      if (!isObj(local)) return remote;
+      return { ...local, ...remote };
     case "tr.seen":
       // { [slug]: mark }: the account's marks are the reader's latest look; add marks only seen here.
       if (!isObj(remote)) return isObj(local) ? local : remote;

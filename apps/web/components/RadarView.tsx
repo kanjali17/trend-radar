@@ -17,7 +17,8 @@ import { ActionChip, AffectsYou, VerdictBadge } from "./ui";
 import { BreakoutRail } from "./BreakoutRail";
 import { FollowButton, FollowChangeBadge, useSeen } from "./Follow";
 import { Onboarding } from "./Onboarding";
-import { EMPTY, KEYS, useLocal, useNow } from "@/lib/local";
+import { EMPTY, KEYS, useLocal, useNow, useStorageAvailable } from "@/lib/local";
+import { applyHidden, hide, HIDDEN_KEY, parseHidden, unhide, type HiddenMap } from "@/lib/hidden";
 import { matchesQuery, rankTopics, type RankedTopic } from "@/lib/radar";
 import {
   baselineFor,
@@ -65,14 +66,38 @@ export function RadarView({
   const [recall] = useLocal<string[]>(recallKey, EMPTY);
   const [saved] = useLocal<string[]>(savedKey, EMPTY);
   const [visit, setVisit] = useLocal<VisitState | null>(KEYS.visit, null);
+  const [hiddenRaw, setHidden] = useLocal<HiddenMap>(HIDDEN_KEY, NONE);
+  const hidden = useMemo(() => parseHidden(hiddenRaw), [hiddenRaw]);
+  const hiddenCount = Object.keys(hidden).length;
+  // The story just dismissed, for the Undo bar.
+  const [lastHidden, setLastHidden] = useState<{ slug: string; name: string } | null>(null);
+  const dismiss = (t: RankedTopic) => {
+    setHidden((prev) => hide(parseHidden(prev), t, Date.now()));
+    setLastHidden({ slug: t.slug, name: t.name });
+  };
+  useEffect(() => {
+    if (!lastHidden) return;
+    const id = setTimeout(() => setLastHidden(null), 8000);
+    return () => clearTimeout(id);
+  }, [lastHidden]);
+  const undo = () => {
+    if (lastHidden) setHidden((prev) => unhide(parseHidden(prev), lastHidden.slug));
+    setLastHidden(null);
+  };
   const [seen, setSeen] = useSeen();
   const clientNow = useNow();
   const now =
     clientNow ?? (topics[0] ? new Date(topics[0].updated_at).getTime() : 0);
 
+  // Dismissed stories are gone and the next one takes their place; similar ones sink.
   const ranked = useMemo(
-    () => rankTopics(topics, interests, now),
-    [topics, interests, now],
+    () => applyHidden(rankTopics(topics, interests, now), hidden),
+    [topics, interests, now, hidden],
+  );
+  // Row numbers: position on this reader's radar, so the next story takes a hidden one's number.
+  const position = useMemo(
+    () => new Map(ranked.map((t, i) => [t.slug, i + 1])),
+    [ranked],
   );
   // What the radar looks like now, for "Since your last visit" and follow badges.
   const entries: RadarEntry[] = useMemo(
@@ -164,6 +189,7 @@ export function RadarView({
           t={hero}
           change={changes[hero.slug]}
           follow={followed[hero.slug]}
+          onHide={dismiss}
         />
       )}
       {showHero && personal.some((x) => x.t.id !== hero.id) && (
@@ -296,8 +322,10 @@ export function RadarView({
                   }
                   key={t.id}
                   t={t}
+                  n={position.get(t.slug) ?? t.rank}
                   change={changes[t.slug]}
                   follow={followed[t.slug]}
+                  onHide={dismiss}
                 />
               ))}
             </ol>
@@ -310,6 +338,21 @@ export function RadarView({
               {showAll ? "Show fewer" : `Show ${active.length - PAGE} more`}
             </button>
           )}
+          {hiddenCount > 0 && (
+            <p className="mt-3 text-center text-[12.5px] text-muted">
+              {hiddenCount === 1 ? "1 story" : `${hiddenCount} stories`} marked
+              not interested; stories like them are shown lower.{" "}
+              <button
+                className="text-blue hover:underline"
+                onClick={() => {
+                  setHidden(NONE);
+                  setLastHidden(null);
+                }}
+              >
+                Show them again
+              </button>
+            </p>
+          )}
         </section>
         <aside className="min-w-0 space-y-6">
           {showHero && <StudyDeck topics={lessons} />}
@@ -317,7 +360,47 @@ export function RadarView({
           <BreakoutRail breakouts={breakouts} />
         </aside>
       </div>
+      {lastHidden && (
+        <div
+          role="status"
+          className="fade-in fixed inset-x-0 bottom-4 z-50 mx-auto flex w-fit max-w-[92vw] items-center gap-3 rounded-xl border border-line2 bg-card py-2 pl-4 pr-2 text-[13px] text-ink2 shadow-lg"
+        >
+          <span className="min-w-0 truncate">
+            Hidden “{lastHidden.name}”. You’ll see fewer stories like it.
+          </span>
+          <button
+            onClick={undo}
+            className="h-8 shrink-0 rounded-lg px-3 font-semibold text-blue hover:bg-white/5"
+          >
+            Undo
+          </button>
+          <button
+            onClick={() => setLastHidden(null)}
+            aria-label="Close"
+            className="flex size-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-white/5 hover:text-ink"
+          >
+            ✕
+          </button>
+        </div>
+      )}
     </div>
+  );
+}
+
+const NONE: HiddenMap = {};
+
+/** "Not interested": hides the story; the next one fills its place. */
+function NotInterested({ t, onHide }: { t: RankedTopic; onHide: (t: RankedTopic) => void }) {
+  if (!useStorageAvailable()) return null;
+  return (
+    <button
+      className="p-2 text-[12.5px] text-muted hover:text-ink"
+      onClick={() => onHide(t)}
+      aria-label={`Not interested in ${t.name}`}
+      title="Hide this story and show fewer like it"
+    >
+      Not interested
+    </button>
   );
 }
 
@@ -325,10 +408,12 @@ function Hero({
   t,
   change,
   follow,
+  onHide,
 }: {
   t: RankedTopic;
   change?: Change[];
   follow?: FollowChange;
+  onHide: (t: RankedTopic) => void;
 }) {
   return (
     <article className="front">
@@ -379,6 +464,7 @@ function Hero({
           </Link>
           <FollowButton slug={t.slug} />
           <Save slug={t.slug} />
+          <NotInterested t={t} onHide={onHide} />
         </div>
       </div>
       <div className="print" aria-hidden />
@@ -391,15 +477,19 @@ function TrendRow({
   change,
   follow,
   reason,
+  onHide,
+  n,
 }: {
+  n: number;
   reason?: string;
   t: RankedTopic;
   change?: Change[];
   follow?: FollowChange;
+  onHide: (t: RankedTopic) => void;
 }) {
   return (
     <li className="entry">
-      <span className="number">{String(t.rank).padStart(2, "0")}</span>
+      <span className="number">{String(n).padStart(2, "0")}</span>
       <div className="min-w-0">
         <Link href={`/t/${t.slug}`}>
           {reason && (
@@ -433,6 +523,7 @@ function TrendRow({
       <div className="flex flex-col items-end">
         <FollowButton slug={t.slug} />
         <Save slug={t.slug} />
+        <NotInterested t={t} onHide={onHide} />
       </div>
     </li>
   );

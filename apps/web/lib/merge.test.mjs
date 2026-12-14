@@ -48,7 +48,7 @@ const strs = fc.array(fc.constantFrom("python", "infra", "robotics", "a", "b", "
 
 test("property: merging lists loses nothing either side had and adds nothing new", () => {
   fc.assert(
-    fc.property(fc.constantFrom(...SYNCED_KEYS.filter((k) => !["tr.concepts", "tr.visit", "tr.seen", "tr.onboarded", "tr.signalRead"].includes(k))), strs, strs, (key, l, r) => {
+    fc.property(fc.constantFrom(...SYNCED_KEYS.filter((k) => !["tr.concepts", "tr.visit", "tr.seen", "tr.onboarded", "tr.signalRead", "tr.hidden"].includes(k))), strs, strs, (key, l, r) => {
       const out = mergeValue(key, l, r);
       assert.deepEqual(new Set(out), new Set([...l, ...r]));
       assert.equal(out.length, new Set(out).size);
@@ -68,8 +68,15 @@ test("property: merging twice gives the same result as merging once", () => {
 });
 
 test("the database accepts exactly the keys the app syncs", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const sql = await readFile(new URL("../../../db/migrations/0013_user_state.sql", import.meta.url), "utf8");
+  const { readFile, readdir } = await import("node:fs/promises");
+  // The newest migration that sets the user_state key list is the one in force.
+  const dir = new URL("../../../db/migrations/", import.meta.url);
+  const files = (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort().reverse();
+  let sql = "";
+  for (const f of files) {
+    sql = await readFile(new URL(f, dir), "utf8");
+    if (/user_state/.test(sql) && /key in \(/.test(sql)) break;
+  }
   const listed = sql.match(/key in \(([^)]*)\)/)[1].match(/'([^']+)'/g).map((k) => k.slice(1, -1));
   assert.deepEqual(listed.sort(), [...SYNCED_KEYS].sort());
 });
