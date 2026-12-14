@@ -231,3 +231,9 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 **Cost:** no new paid calls. The X creator feed and X breakout search buy at most once per listed UTC hour whatever the run count, and a failed creator run is retried after 3 hours, not 10 minutes (`run_creators.RETRY_AFTER`). Explainers run at most every 55 minutes (`EXPLAIN_EVERY_MINUTES`), so a topic whose generation keeps failing is retried hourly instead of 144 times a day; each topic still waits 12 hours between explainers. LLM naming only runs for new topics.
 **Velocity:** compared with the latest snapshot at least 3 hours old (`store.VELOCITY_WINDOW`), or a young topic's first snapshot, so ▲/▼ and rising/fading keep meaning what they did at a 3-hour cadence instead of shrinking to near zero every 10 minutes.
 **Not changed:** breakouts stay hourly, signal daily.
+
+## 2026-12-14: A launch stays must-know only while people are talking about it now
+
+**Problem:** on Dec 14, GPT-6.3 Astra (announced Dec 11) sat at #1 with heat 0, 24th by current activity. Two rules kept it there. A Simon Willison post on Dec 13 linked OpenAI's announcement, and `_announcement_age_h` counted any linking article as a fresh announcement, restarting the 72-hour must-know window. And "noticed now" counted Signal voices, which the Signal captures for the day's top trends over 3 days, so the leader kept itself noticed.
+**Choice:** the announcement's age counts the company's own post and HN/Reddit/X threads that link it. A blog or news article that only links the announcement counts when nothing else does (Anthropic and xAI have no feed), and then the earliest one, so a follow-up post can't restart the clock. "Noticed now" uses HN/Reddit comments from the last 36 hours, without Signal voices. Voices still count toward overall discussion.
+**Effect:** a big launch is must-know while it is fresh and discussed, then ranks on its score like everything else. Nothing is pinned.

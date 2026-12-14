@@ -588,3 +588,47 @@ def test_exploited_floor_never_caps_the_breadth_floor():
                 hn("IIS worm spreading", "https://theregister.com/c", 900, 500, age_h=2)],
                "IIS exploitation wave", t, heat=95)
     assert v >= 70
+
+
+def test_follow_up_blog_post_does_not_restart_the_must_know_window():
+    """Live, Dec 14: GPT-6.3 Astra (announced Dec 11, 19:00, heat 0) stayed must-know #1 because a link-blog
+    post on Dec 13 linked the announcement. The 72 hours count from the announcement and threads about it."""
+    url = "https://openai.com/index/introducing-gpt-6-3-astra/"
+    def at(h, **kw):
+        return {**kw, "posted_at": NOW - timedelta(hours=h)}
+    items = [Item(source="rss", external_id="o", url=url, title="Introducing GPT-6.3 Astra", **at(75)),
+             Item(source="hn", external_id="h", url="https://news.ycombinator.com/item?id=1", title="GPT-6.3 Astra",
+                  body=url, score=1722, comments=972, **at(75)),
+             Item(source="news", external_id="c", url="https://www.cnbc.com/2026/12/11/astra.html",
+                  title="OpenAI announces GPT-6.3 Astra", **at(75)),
+             Item(source="news", external_id="s", url="https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
+                  title="GPT-6.3 Astra is a beast at video creation", body=f"<a href='{url}'>launch</a>", **at(17))]
+    value, parts = importance.compute(items, "GPT-6.3 Astra", "OpenAI's new flagship model", 0.0,
+                                      NOW - timedelta(hours=75), NOW, voice_weight=6.0)   # Signal voices, last 3 days
+    assert parts.first_party == "OpenAI" and not parts.must_know and value < 80
+
+
+def test_launch_seen_only_through_articles_linking_it_is_still_must_know():
+    """No Anthropic feed: press and link blogs link the announcement, the HN thread links the press."""
+    ann = "https://www.anthropic.com/news/claude-opus-6"
+    tc = "https://techcrunch.com/2026/12/12/anthropic-claude-opus-6/"
+    sw = "https://simonwillison.net/2026/Dec/12/claude-opus-6/"
+    items = [Item(source="news", external_id="tc", url=tc, title="Anthropic launches Claude Opus 6",
+                  body=f"<a href='{ann}'>announced</a>", posted_at=NOW - timedelta(hours=5)),
+             Item(source="news", external_id="sw", url=sw, title="Claude Opus 6",
+                  body=f"<a href='{ann}'>post</a>", posted_at=NOW - timedelta(hours=3)),
+             hn("Anthropic launches Claude Opus 6", tc, 900, 420, age_h=4),
+             reddit("Claude Opus 6 is out", sw, 2000, 600)]
+    value, parts = imp(items, "Claude Opus 6", "Anthropic launches Claude Opus 6", heat=20)
+    assert parts.must_know and value >= 80
+
+
+def test_signal_voices_alone_do_not_keep_an_old_launch_noticed():
+    url = "https://openai.com/index/introducing-gpt-6-3-astra/"
+    items = [Item(source="rss", external_id="o", url=url, title="Introducing GPT-6.3 Astra",
+                  posted_at=NOW - timedelta(hours=60)),
+             hn("GPT-6.3 Astra", url, 1722, 972, age_h=60),
+             Item(source="news", external_id="c", url="https://www.cnbc.com/2026/12/10/astra.html",
+                  title="OpenAI announces GPT-6.3 Astra", posted_at=NOW - timedelta(hours=60))]
+    _, quiet = imp(items, "GPT-6.3 Astra", "OpenAI's new flagship model", heat=0, first_seen_h=60, voices=20.0)
+    assert not quiet.must_know
