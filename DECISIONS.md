@@ -238,6 +238,10 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 **Choice:** the announcement's age counts the company's own post and HN/Reddit/X threads that link it. A blog or news article that only links the announcement counts when nothing else does (Anthropic and xAI have no feed), and then the earliest one, so a follow-up post can't restart the clock. "Noticed now" uses HN/Reddit comments from the last 36 hours, without Signal voices. Voices still count toward overall discussion.
 **Effect:** a big launch is must-know while it is fresh and discussed, then ranks on its score like everything else. Nothing is pinned.
 
+## 2026-12-14: Every story in the top 50 opens onto real content
+
+**Problem:** only the top 10 got explainers, and a trend's links were saved only with its explainer, so stories 11 and down opened onto "No sourced summary yet" and no links.
+**Choice:** explainers now cover the Radar's top 50 (`EXPLAIN_TOP_N`), at most 10 per run (`EXPLAIN_PER_RUN`), missing ones first, so hourly runs fill the top 50 within about 5 hours on the free Gemini tier. With xAI as the provider (paid tokens and X Search) explainers stay at the top 10. Until a story's explainer exists, its page lists the topic's own stored links (headlines, site, date, engagement), from `lib/coverage.ts`. Nothing on that fallback is generated, so the citation rule holds.
 ## 2026-12-14: "Not interested" hides a story and sinks similar ones, without touching the ranking job
 
 Each radar story has a "Not interested" button. The story disappears for that reader, the next one fills its place, and stories that share its distinctive words (two words, or one in both names, ignoring lab and product names like OpenAI or Claude) move below the rest instead of disappearing, so a wrong match costs a scroll, not a missed story. Must-knows never sink. It's all client-side (`apps/web/lib/hidden.ts`), stored under `tr.hidden` in localStorage and synced to `user_state` for signed-in readers (migration 0015), so the shared ranking stays the same for everyone.
