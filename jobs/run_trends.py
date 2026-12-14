@@ -1,4 +1,4 @@
-"""3-hourly trends job: ingest -> embed -> cluster -> score -> snapshot.
+"""Trends job (every 10 minutes): ingest -> embed -> cluster -> score -> snapshot.
 
     python -m jobs.run_trends                 # live: writes to Supabase (SUPABASE_DB_URL)
     python -m jobs.run_trends --dry-run       # in-memory store, prints the topic table

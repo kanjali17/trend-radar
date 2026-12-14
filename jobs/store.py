@@ -294,6 +294,15 @@ class PostgresStore:
         from . import rank
         return rank.run(self.conn, now)
 
+    def started_within(self, job: str, now: datetime, window: timedelta) -> bool:
+        """Whether `job` started a run, successful or not, in the `window` before `now`."""
+        with self.conn.cursor() as cur:
+            cur.execute("select exists (select 1 from job_runs where job = %s and started_at > %s and started_at <= %s)",
+                        (job, now - window, now))
+            (found,) = cur.fetchone()
+        self.conn.commit()
+        return found
+
     def start_job(self, job: str, now: datetime) -> int:
         with self.conn.cursor() as cur:
             cur.execute("insert into job_runs (job, started_at) values (%s, %s) returning id", (job, now))
