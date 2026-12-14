@@ -205,16 +205,25 @@ def _urls(it: Item) -> list[str]:
 
 
 def _announcement_age_h(items: list[Item], owner: actors.Actor, now: datetime) -> float | None:
-    """Age of the newest item that carries the owner's own announcement (its post, or a thread linking it).
-
-    A blog or news article that merely links the announcement doesn't count: a follow-up post days later
-    ("GPT-6.3 Astra is a beast at video") would otherwise restart the 72-hour must-know window."""
+    """Age of the newest item that carries the owner's own announcement: its post, or an HN/Reddit/X thread
+    linking it. A blog or news article that merely links the announcement counts only when nothing else
+    does (no feed for that newsroom), and then the earliest one: a follow-up post days later ("GPT-6.3 Astra
+    is a beast at video") must not restart the 72-hour must-know window."""
     now = _aware(now)
-    def carries(it: Item) -> bool:
-        urls = [it.url] if it.source in ("rss", "news") else _urls(it)
+    def owned(urls: list[str]) -> bool:
         return any(u and actors.owner_of_url(u) is owner and not actors.is_code_url(u) for u in urls)
-    ages = [(now - t).total_seconds() / 3600 for it in items if (t := _when(it)) and carries(it)]
-    return min(ages) if ages else None
+    direct, coverage = [], []
+    for it in items:
+        if not (t := _when(it)):
+            continue
+        age = (now - t).total_seconds() / 3600
+        if owned([it.url] if it.source in ("rss", "news") else _urls(it)):
+            direct.append(age)
+        elif owned(_urls(it)):
+            coverage.append(age)
+    if direct:
+        return min(direct)
+    return max(coverage) if coverage else None
 
 
 _QUESTION = re.compile(r"^\s*(how|why|what|when|where|who|is|are|can|should|does|do)\b|\?\s*$", re.I)
