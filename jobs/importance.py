@@ -205,10 +205,15 @@ def _urls(it: Item) -> list[str]:
 
 
 def _announcement_age_h(items: list[Item], owner: actors.Actor, now: datetime) -> float | None:
-    """Age of the newest item that carries the owner's own announcement (its post, or a thread linking it)."""
+    """Age of the newest item that carries the owner's own announcement (its post, or a thread linking it).
+
+    A blog or news article that merely links the announcement doesn't count: a follow-up post days later
+    ("GPT-6.3 Astra is a beast at video") would otherwise restart the 72-hour must-know window."""
     now = _aware(now)
-    ages = [(now - t).total_seconds() / 3600 for it in items
-            if (t := _when(it)) and any(actors.owner_of_url(u) is owner and not actors.is_code_url(u) for u in _urls(it))]
+    def carries(it: Item) -> bool:
+        urls = [it.url] if it.source in ("rss", "news") else _urls(it)
+        return any(u and actors.owner_of_url(u) is owner and not actors.is_code_url(u) for u in urls)
+    ages = [(now - t).total_seconds() / 3600 for it in items if (t := _when(it)) and carries(it)]
     return min(ages) if ages else None
 
 
@@ -277,7 +282,9 @@ def compute(items: list[Item], name: str, one_liner: str | None, heat: float | N
     age_h = burst_age_h(items, first_seen, now)
     disc = discussion(items, voice_weight)
     recent = _recent(items, now)
-    recent_disc = discussion(recent, voice_weight)
+    # Only threads from the last BURST_H hours count as talk "now". Signal voices are left out here: they are
+    # captured for the day's top trends over 3 days, so they would keep yesterday's leader "noticed" forever.
+    recent_disc = discussion(recent)
     recent_independent = _independent_families(recent)
     attention = max(0.0, min(1.0, (heat or 0.0) / 100))
     parts = Parts(

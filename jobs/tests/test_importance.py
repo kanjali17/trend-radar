@@ -588,3 +588,21 @@ def test_exploited_floor_never_caps_the_breadth_floor():
                 hn("IIS worm spreading", "https://theregister.com/c", 900, 500, age_h=2)],
                "IIS exploitation wave", t, heat=95)
     assert v >= 70
+
+
+def test_follow_up_blog_post_does_not_restart_the_must_know_window():
+    """Live, Dec 14: GPT-6.3 Astra (announced Dec 11, 19:00, heat 0) stayed must-know #1 because a link-blog
+    post on Dec 13 linked the announcement. The 72 hours count from the announcement and threads about it."""
+    url = "https://openai.com/index/introducing-gpt-6-3-astra/"
+    def at(h, **kw):
+        return {**kw, "posted_at": NOW - timedelta(hours=h)}
+    items = [Item(source="rss", external_id="o", url=url, title="Introducing GPT-6.3 Astra", **at(75)),
+             Item(source="hn", external_id="h", url="https://news.ycombinator.com/item?id=1", title="GPT-6.3 Astra",
+                  body=url, score=1722, comments=972, **at(75)),
+             Item(source="news", external_id="c", url="https://www.cnbc.com/2026/12/11/astra.html",
+                  title="OpenAI announces GPT-6.3 Astra", **at(75)),
+             Item(source="news", external_id="s", url="https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
+                  title="GPT-6.3 Astra is a beast at video creation", body=f"<a href='{url}'>launch</a>", **at(17))]
+    value, parts = importance.compute(items, "GPT-6.3 Astra", "OpenAI's new flagship model", 0.0,
+                                      NOW - timedelta(hours=75), NOW, voice_weight=6.0)   # Signal voices, last 3 days
+    assert parts.first_party == "OpenAI" and not parts.must_know and value < 80
