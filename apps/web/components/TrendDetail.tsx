@@ -57,6 +57,8 @@ export function TrendDetail({ d }: { d: TopicDetail }) {
       <Section title="What is it?">
         {s.summary.length ? (
           <WhatIsIt summary={s.summary} eli5={s.eli5} num={num} glossary={glossary} topic={ref} area={area} />
+        ) : ordered.length === 0 ? (
+          <p className="text-sm text-muted">No sourced summary yet.</p>
         ) : (
           <>
             <p className="text-sm text-muted">The sourced summary is being written. Until then, here is what the sources say:</p>

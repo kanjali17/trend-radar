@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 PROMPTS = Path(__file__).parent / "prompts"
 TOP_N = int(os.environ.get("EXPLAIN_TOP_N", "50"))      # every story in the Radar's top 50 gets an explainer
 PER_RUN = int(os.environ.get("EXPLAIN_PER_RUN", "10"))  # paced: hourly runs fill the top 50 in about 5 hours
-PAID_TAKES_TOP = 10   # paid X Search takes (xAI only) stay limited to the top 10, as before
+PAID_TAKES_TOP = 10   # with xAI (paid tokens and X Search) explainers stay limited to the top 10, as before
 HEAT_JUMP = 15
 CACHE_HOURS = 12
 MAX_X_POSTS = 12
@@ -375,7 +375,10 @@ def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | 
     now = now or datetime.now(timezone.utc)
     done, failed = [], []
     client = httpx.Client(timeout=30, follow_redirects=True, headers={"User-Agent": USER_AGENT})
-    for topic in pick_topics(conn, now)[:PER_RUN]:
+    picked = pick_topics(conn, now)
+    if isinstance(xai, XAI):   # paid tokens: keep the paid provider at the top 10, as before
+        picked = [t for t in picked if t.get("rank", 1) <= PAID_TAKES_TOP]
+    for topic in picked[:PER_RUN]:
         if not budget.can_spend(0.3):
             break
         spent_before = budget.spent
@@ -387,7 +390,7 @@ def run(conn, xai: XAI, budget: Budget, github_token: str = "", now: datetime | 
                     s.text = fetch_primary_text(s, client, github_token)
             keywords = sorted({w for it in items for w in re.findall(r"[A-Za-z][\w.-]{3,}", it.title or "")})[:8]
             sources += community_takes(client, items)
-            if isinstance(xai, XAI) and topic.get("rank", 1) <= PAID_TAKES_TOP:   # paid X Search: xAI, top 10 only
+            if isinstance(xai, XAI):            # paid X Search only when xAI is the configured LLM
                 sources += x_takes(xai, budget, topic["name"], topic.get("one_liner"), keywords, now - timedelta(days=7))
             out = generate(xai, budget, topic, sources)
             if out is None:
