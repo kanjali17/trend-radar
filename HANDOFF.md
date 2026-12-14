@@ -30,7 +30,7 @@ There are no accounts. Follows, interests, picked companies, concepts and "since
 ## Architecture
 
 ```
-Free sources, every 3 hours (.github/workflows/trends.yml)
+Free sources, every 10 minutes (.github/workflows/trends.yml)
   HN (Algolia) · company newsrooms and blogs (RSS, sitemaps) · tech press and Techmeme (RSS)
   · GitHub search · Hugging Face · arXiv · Reddit (off until OAuth secrets exist)
         │
@@ -186,7 +186,7 @@ Most work so far was done by Claude agents in parallel threads, each claiming fi
 ## Current state (Dec 12, 2026)
 
 - Phases 1 to 6 of the spec are done and live, with the changes above (importance ranking, the Signal, the sweep).
-- The trends job runs every 3 hours and breakouts hourly; recent runs are green.
+- The trends job runs every 10 minutes (pg_cron; the GitHub schedule stays a 3-hour backup) and breakouts hourly; recent runs are green.
 - The latest merged work (PR #45) added more press and newsroom feeds and made each news outlet its own source, so a story covered by two outlets becomes visible without an HN thread.
 
 ## Open work

@@ -12,7 +12,7 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from . import creators
 from .budget import Budget, month_start, monthly_budget, open_ledger
@@ -23,6 +23,8 @@ from .store import PostgresStore
 
 log = logging.getLogger("run_creators")
 JOB = "x_creators"
+# A failed paid run is retried no sooner than this, as it was when trends ran every 3 hours.
+RETRY_AFTER = timedelta(hours=3)
 
 
 def last_ok_run(conn) -> datetime | None:
@@ -43,6 +45,8 @@ def main() -> int:
     hours = creators.run_hours()
     slot = creators.due_slot(now, last_ok_run(store.conn), hours)
     store.conn.commit()
+    if slot is not None and store.started_within(JOB, now, RETRY_AFTER):
+        slot = None   # a run in this window already tried (and failed); don't pay again every 10 minutes
     if slot is None:
         print(json.dumps({"creators": "not due"}))
         return 0

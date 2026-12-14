@@ -73,3 +73,17 @@ def test_quiet_topic_decays_and_returning_story_rejoins(store, monkeypatch):
                     "from topics t where slug = 'kestrel-8b'")
         assert cur.fetchone() == (0.0, "fading", 2)
     store.conn.rollback()
+
+
+def test_velocity_baseline_with_ten_minute_runs(store, monkeypatch):
+    from jobs.tests.test_velocity_baseline import check_ten_minute_runs
+
+    check_ten_minute_runs(store, monkeypatch)
+
+
+def test_started_within_counts_failed_runs_in_the_window(store):
+    run_id = store.start_job("explain", NOW)
+    store.finish_job(run_id, False, 0, "boom", 0)
+    assert store.started_within("explain", NOW + timedelta(minutes=10), timedelta(minutes=55))
+    assert not store.started_within("explain", NOW + timedelta(minutes=56), timedelta(minutes=55))
+    assert not store.started_within("signal", NOW + timedelta(minutes=10), timedelta(minutes=55))

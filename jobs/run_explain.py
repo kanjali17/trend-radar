@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from .budget import Budget, month_start, monthly_budget, open_ledger
 from .config import Settings
@@ -16,6 +16,9 @@ from .store import PostgresStore
 from .llm import pick_llm
 
 log = logging.getLogger("run_explain")
+# The trends job runs every 10 minutes; explainers run at most this often, so a topic whose
+# generation keeps failing is retried hourly instead of 144 times a day.
+EVERY = timedelta(minutes=int(os.environ.get("EXPLAIN_EVERY_MINUTES", "55")))
 
 
 def main() -> int:
@@ -30,6 +33,9 @@ def main() -> int:
         return 2
     store = PostgresStore(settings.db_url)
     now = datetime.now(timezone.utc)
+    if store.started_within("explain", now, EVERY):
+        print(json.dumps({"explain": "not due"}))
+        return 0
     run_id = store.start_job("explain", now)
     budget = Budget(store.month_to_date_cost(month_start(now)), monthly_budget(),
                     run_cap=float(os.environ.get("EXPLAIN_RUN_CAP_USD", "2.0")), ledger=open_ledger(run_id, now))

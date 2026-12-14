@@ -223,3 +223,11 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 
 **Problem:** both hand-checks found breakouts marked "Unverified" while the evidence sat one link away. An HN story's link to an article (a Substack post, a news story) was never read, because `fetch_primary_text` returns `None` for an ordinary page and claimcheck only fell back to reading the page on `""`. A linked bill PDF was skipped because only HTML was read. An Ask HN question with no claim still cost a paid call.
 **Choice:** claimcheck reads the linked page whenever the API-based fetch gave nothing, reads the first five pages of a linked PDF with `pypdf` (free, pure Python), and treats government, EU, CVE and vendor-advisory pages (Microsoft MSRC, Apple security notes, Chrome releases, CERT) as primary sources. An Ask HN post with no link skips the LLM call and stays "unverified", which the web shows as a "Question".
+
+## 2026-12-14: Refresh the trends every 10 minutes; make the repo public
+
+**Problem:** the Actions minutes for a private repo ran out on Dec 13 (2,000 of 2,000), so every run was refused and the site stopped updating. The owner also wants fresher stories than every 3 hours.
+**Choice:** the owner made the repo public, which makes Actions minutes free (the git history was scanned for keys first; none). Supabase pg_cron now dispatches `trends.yml` every 10 minutes; GitHub's own schedule stays at every 3 hours as a backup. A run takes 1 to 2 minutes.
+**Cost:** no new paid calls. The X creator feed and X breakout search buy at most once per listed UTC hour whatever the run count, and a failed creator run is retried after 3 hours, not 10 minutes (`run_creators.RETRY_AFTER`). Explainers run at most every 55 minutes (`EXPLAIN_EVERY_MINUTES`), so a topic whose generation keeps failing is retried hourly instead of 144 times a day; each topic still waits 12 hours between explainers. LLM naming only runs for new topics.
+**Velocity:** compared with the latest snapshot at least 3 hours old (`store.VELOCITY_WINDOW`), or a young topic's first snapshot, so ▲/▼ and rising/fading keep meaning what they did at a 3-hour cadence instead of shrinking to near zero every 10 minutes.
+**Not changed:** breakouts stay hourly, signal daily.

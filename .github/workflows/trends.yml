@@ -2,7 +2,7 @@ name: trends
 
 on:
   schedule:
-    - cron: "15 */3 * * *"   # every 3 hours
+    - cron: "15 */3 * * *"   # backup only: Supabase pg_cron dispatches this every 10 minutes (scripts/setup_cron.sql)
   workflow_dispatch:
     inputs:
       mode:

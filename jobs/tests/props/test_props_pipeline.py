@@ -142,6 +142,9 @@ class _FakeStore:
     def __init__(self, dsn):
         self.conn = None
 
+    def started_within(self, job, now, window):
+        return False
+
     def start_job(self, job, now):
         return 1
 
