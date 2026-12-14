@@ -32,7 +32,7 @@ The Scorecard page is hidden until 30 days of verdicts exist (mid-January 2027);
 ## Architecture
 
 ```
-Free sources, every 3 hours (.github/workflows/trends.yml)
+Free sources, every 10 minutes (.github/workflows/trends.yml)
   HN (Algolia) · company newsrooms and blogs (RSS, sitemaps) · tech press and Techmeme (RSS)
   · creators' blogs and newsletters (RSS) · GitHub search · Hugging Face · arXiv
 Paid, capped: X API v2 creator feeds (about 50 builders and reporters, 3 searches a day)
@@ -180,7 +180,7 @@ GitHub's `schedule:` trigger is best-effort: runs are often delayed or dropped. 
 
 | Job | pg_cron name | Schedule (UTC) |
 |---|---|---|
-| trends | `trends-dispatch` | `15 */3 * * *` |
+| trends | `trends-dispatch` | `*/10 * * * *` |
 | breakouts | `breakouts-dispatch` | `40 * * * *` |
 | scorecard | `scorecard-dispatch` | `30 6 * * 1` |
 | signal | `signal-dispatch` | `35 11 * * *` |

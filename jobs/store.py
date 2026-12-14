@@ -19,6 +19,17 @@ from .models import Item, Topic
 # Topics touched this recently are loaded even with no items in the scoring window, so a
 # returning story rejoins its topic (centroid + link keys) and dead topics get rescored.
 TOPIC_LOOKBACK_DAYS = 60
+# Velocity compares against the heat from about one old 3-hour run ago, so a 10-minute schedule
+# doesn't shrink every move to near zero. Topics younger than this compare with their first snapshot.
+VELOCITY_WINDOW = timedelta(hours=3)
+
+
+def baseline_heat(snapshots: list[tuple[datetime, float]], now: datetime) -> float | None:
+    """The heat velocity is measured from: the latest snapshot at least VELOCITY_WINDOW old, else the earliest."""
+    if not snapshots:
+        return None
+    old = [s for s in snapshots if s[0] <= now - VELOCITY_WINDOW]
+    return max(old)[1] if old else min(snapshots)[1]
 
 ITEM_FIELDS = ("source", "external_id", "url", "title", "body", "author", "author_followers",
                "likes", "reposts", "comments", "score", "stars", "views", "posted_at")
@@ -104,9 +115,10 @@ class MemoryStore:
         since = now - timedelta(days=window_days)
         items = {i: copy.copy(it) for i, it in self.items.items() if _in_window(it, since)}
         assigned = {iid: tid for tid, iid in self.topic_items if iid in items}
-        prev: dict[int, float] = {}
-        for tid, _, heat in sorted(self.snapshots, key=lambda s: s[1]):
-            prev[tid] = heat
+        by_topic: dict[int, list[tuple[datetime, float]]] = {}
+        for tid, taken_at, heat in self.snapshots:
+            by_topic.setdefault(tid, []).append((taken_at, heat))
+        prev = {tid: baseline_heat(snaps, now) for tid, snaps in by_topic.items()}
         recent = now - timedelta(days=TOPIC_LOOKBACK_DAYS)
         topic_ids = set(assigned.values()) | {
             t.id for t in self.topics.values() if t.updated_at and t.updated_at >= recent}
@@ -226,8 +238,11 @@ class PostgresStore:
             for tid, *fields in cur.fetchall():
                 past.setdefault(tid, []).append(Item(*fields))
             cur.execute(
-                "select distinct on (topic_id) topic_id, heat_score from snapshots "
-                "where topic_id = any(%s) order by topic_id, taken_at desc", (topic_ids,))
+                # Same rule as baseline_heat: latest snapshot at least VELOCITY_WINDOW old, else the earliest.
+                "select distinct on (topic_id) topic_id, heat_score from snapshots where topic_id = any(%s) "
+                "order by topic_id, taken_at > %s, "
+                "case when taken_at <= %s then taken_at end desc nulls last, taken_at",
+                (topic_ids, now - VELOCITY_WINDOW, now - VELOCITY_WINDOW))
             prev = dict(cur.fetchall())
             cur.execute("select slug from topics")
             slugs = {r[0] for r in cur.fetchall()}

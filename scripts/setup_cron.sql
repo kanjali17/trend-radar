@@ -28,7 +28,7 @@ begin
 end $$;
 revoke all on function private.dispatch_workflow(text) from public, anon, authenticated;
 
-select cron.schedule('trends-dispatch', '15 */3 * * *', $$select private.dispatch_workflow('trends.yml')$$);
+select cron.schedule('trends-dispatch', '*/10 * * * *', $$select private.dispatch_workflow('trends.yml')$$);
 select cron.schedule('breakouts-dispatch', '40 * * * *', $$select private.dispatch_workflow('breakouts.yml')$$);
 select cron.schedule('scorecard-dispatch', '30 6 * * 1', $$select private.dispatch_workflow('scorecard.yml')$$);
 select cron.schedule('signal-dispatch', '35 11 * * *', $$select private.dispatch_workflow('signal.yml')$$);
