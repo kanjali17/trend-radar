@@ -146,8 +146,43 @@ def _outbound_urls(item: Item) -> list[str]:
     return []
 
 
+# A versioned product name at the head of a company's own launch post: "Lyria 4: Evolving music...",
+# "Introducing Lyria 4 in Google Flow Music", "Meet Gemini 3.5 Pro", "GPT-6.3 Astra".
+_LAUNCH_HEAD = re.compile(r"^(?P<verb>(?i:introducing|announcing|meet|say hello to)\s+)?"
+                          r"(?P<name>[A-Z]\w*(?:[ -][A-Z]\w*)?)[ -]v?(?P<version>\d+(?:\.\d+)*)(?![\w.])"
+                          r"(?P<suffix>\s+[A-Z][a-z]\w*)?(?P<rest>.*)$")
+# Without a launch verb, the product must be the whole headline's subject: "Lyria 4: ...", "Lyria 4",
+# "Lyria 4 is here". "Gemini 3 helps students study" is a post about the product, not its launch.
+_LAUNCH_TAIL = re.compile(r"^\s*(?::|$|\s+(?:is|are)\s+(?:here|now|available|out)\b|\s+now available\b)")
+_NOT_PRODUCT = re.compile(r"^(the|our|q[1-4]|fy|january|february|march|april|may|june|july|august|september|"
+                          r"october|november|december|week|day|year|part|chapter|episode|season)$", re.I)
+
+
+def product_key(item: Item) -> str | None:
+    """A company's own post launching a versioned product, keyed by company and product.
+
+    One launch often comes as several posts on the same company's blogs (Google posted Lyria 4 on
+    blog.google twice and on deepmind.google); their wording differs too much for embeddings.
+    Only first-party posts get this key, so coverage and roundups can't bridge unrelated topics."""
+    if item.source not in ("rss", "news") or not item.title:
+        return None
+    from .actors import owner_of_url      # actors is heavier; links stays importable on its own
+    owner = owner_of_url(item.url)
+    m = _LAUNCH_HEAD.match(item.title.strip())
+    if not owner or not m or not (m["verb"] or _LAUNCH_TAIL.match(m["rest"])):
+        return None
+    if _NOT_PRODUCT.match(m["name"].split()[0].split("-")[0]) or re.fullmatch(r"(19|20)\d\d", m["version"]):
+        return None                     # dates, quarters and series parts, not products
+    name = re.sub(r"[\s_-]+", "-", m["name"].lower())
+    suffix = f"-{m['suffix'].strip().lower()}" if m["suffix"] else ""      # Gemini 3.5 Pro vs Flash
+    return f"product:{owner.name.lower()}:{name}-{m['version']}{suffix}"
+
+
 def keys_for(item: Item) -> set[str]:
     keys: set[str] = set()
+    pk = product_key(item)
+    if pk:
+        keys.add(pk)
     if item.source == "github":
         keys.add(f"gh:{item.external_id.lower()}")
     elif item.source == "arxiv":

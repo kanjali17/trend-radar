@@ -245,3 +245,8 @@ The golden-set recheck after PR 45 still found stories carried only by HN, such 
 ## 2026-12-14: "Not interested" hides a story and sinks similar ones, without touching the ranking job
 
 Each radar story has a "Not interested" button. The story disappears for that reader, the next one fills its place, and stories that share its distinctive words (two words, or one in both names, ignoring lab and product names like OpenAI or Claude) move below the rest instead of disappearing, so a wrong match costs a scroll, not a missed story. Must-knows never sink. It's all client-side (`apps/web/lib/hidden.ts`), stored under `tr.hidden` in localStorage and synced to `user_state` for signed-in readers (migration 0015), so the shared ranking stays the same for everyone.
+
+## 2026-12-16: One launch posted on several company blogs is one story
+
+**Problem:** Google posted Lyria 4 on blog.google twice and on deepmind.google, worded differently enough that embeddings split them into two topics, #3 and #5 on the Radar.
+**Choice:** a company's own RSS or news post whose headline starts with a versioned product name ("Lyria 4: ...", "Introducing Lyria 4 in ...", "Gemini 3.5 Pro is now available") gets a link key `product:<company>:<name>-<version>[-<edition>]` (`links.product_key`): Gemini 3.5 Pro and Flash stay apart, Gemma 3n is not Gemma 3, and dates or quarters ("December 2025", "Q3 2026") get no key. Coverage never gets it, and neither does a post merely about the product ("Gemini 3 helps students study"), so press roundups can't bridge topics. Existing topics that share such a key are merged each run: the oldest visible topic keeps every item, the others are hidden and lose their centroid so later items can't cluster into them (`pipeline.merge_duplicates`).
