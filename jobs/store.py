@@ -58,6 +58,7 @@ class ChangeSet:
     new_topics: list[NewTopic] = field(default_factory=list)
     memberships: list[tuple[int, int]] = field(default_factory=list)   # (topic id, item id)
     topic_updates: list[Topic] = field(default_factory=list)
+    merges: list[tuple[int, int]] = field(default_factory=list)       # (kept topic id, dropped topic id)
 
 
 class Store(Protocol):
@@ -144,6 +145,11 @@ class MemoryStore:
             self.topic_items.update((nt.topic.id, iid) for iid in nt.item_ids)
             self.snapshots.append((nt.topic.id, changes.now, nt.topic.heat_score))
         self.topic_items.update(changes.memberships)
+        for keep, drop in changes.merges:
+            moved = {(t, i) for t, i in self.topic_items if t == drop}
+            self.topic_items -= moved
+            self.topic_items.update((keep, i) for _, i in moved)
+            self.topics[drop].hidden = True
         for t in changes.topic_updates:
             self.topics[t.id] = copy.copy(t)
             self.snapshots.append((t.id, changes.now, t.heat_score))
@@ -278,6 +284,14 @@ class PostgresStore:
             cur.executemany(
                 "insert into topic_items (topic_id, item_id) values (%s, %s) on conflict do nothing",
                 changes.memberships)
+            if changes.merges:
+                # One story split across topics: the kept topic takes every item; the other is hidden.
+                cur.executemany(
+                    "insert into topic_items (topic_id, item_id) select %s, item_id from topic_items "
+                    "where topic_id = %s on conflict do nothing", changes.merges)
+                cur.executemany("delete from topic_items where topic_id = %s", [(d,) for _, d in changes.merges])
+                cur.executemany("update topics set hidden = true, heat_score = 0, updated_at = %s where id = %s",
+                                [(now, d) for _, d in changes.merges])
             cur.executemany(
                 "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "
                 "status=%s, source_count=%s, centroid=%s, updated_at=%s, official = official or %s, "

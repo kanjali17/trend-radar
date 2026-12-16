@@ -34,16 +34,24 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
     for iid, tid in state.assigned.items():
         if tid in members:
             members[tid].append(state.items[iid])
+    topic_keys = {tid: set().union(*(keys[m.id] for m in members[tid]),
+                                   *(keys_for(p) for p in state.past_items.get(tid, [])))
+                  for tid in state.topics}
+    merged = merge_duplicates(state.topics, members, topic_keys)
+    for keep, drop in merged:
+        changes.merges.append((keep, drop))
+    dropped = {drop for _, drop in merged}
+
     existing = []
     for tid, topic in state.topics.items():
+        if tid in dropped:
+            continue
         centroid = topic.centroid
         if centroid is None and members[tid]:
             centroid = centroid_of([m.embedding for m in members[tid]])
         if centroid is None:
             continue
-        topic_keys = set().union(*(keys[m.id] for m in members[tid]),
-                                 *(keys_for(p) for p in state.past_items.get(tid, [])))
-        existing.append(ExistingTopic(tid, centroid, topic_keys))
+        existing.append(ExistingTopic(tid, centroid, topic_keys[tid]))
 
     unassigned = [NewItem(it.id, it.embedding, keys[it.id])
                   for iid, it in sorted(state.items.items()) if iid not in state.assigned]
@@ -56,6 +64,8 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
     taken = set(state.slugs)
     heat_inputs: dict[int | str, tuple[list[Item], Topic]] = {}
     for tid, topic in state.topics.items():
+        if tid in dropped:
+            continue
         items = members[tid]
         if not items:
             if topic.heat_score > 0 or topic.status == "rising":   # went quiet: decay once, then leave it
@@ -109,3 +119,37 @@ def compute(state: State, embedder: Embedder, threshold: float, now: datetime) -
         if topic.id is not None:
             changes.topic_updates.append(topic)
     return changes
+
+
+def merge_duplicates(topics: dict[int, Topic], members: dict[int, list[Item]],
+                     topic_keys: dict[int, set[str]]) -> list[tuple[int, int]]:
+    """Existing topics that hold the same company's launch post for the same product (a shared
+    `product:` key, see links.product_key) are one story: the oldest topic keeps every item, and the
+    others are hidden. Moves members and keys in place; returns (kept id, dropped id) pairs."""
+    by_key: dict[str, list[int]] = {}
+    for tid in sorted(topics):
+        for k in topic_keys.get(tid, ()):
+            if k.startswith("product:") and members.get(tid):
+                by_key.setdefault(k, []).append(tid)
+    root = {tid: tid for tid in topics}
+
+    def find(t: int) -> int:
+        while root[t] != t:
+            t = root[t]
+        return t
+    for tids in by_key.values():
+        for t in tids[1:]:
+            a, b = find(tids[0]), find(t)
+            if a != b:
+                root[max(a, b)] = min(a, b)
+    pairs = []
+    for tid in sorted(topics):
+        keep = find(tid)
+        if keep != tid:
+            members[keep].extend(members[tid])
+            members[tid] = []
+            topic_keys[keep] |= topic_keys.pop(tid, set())
+            topics[tid].hidden = True
+            pairs.append((keep, tid))
+            log.info("merged duplicate topic %s into %s", topics[tid].slug, topics[keep].slug)
+    return pairs

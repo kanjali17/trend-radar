@@ -87,3 +87,23 @@ def test_started_within_counts_failed_runs_in_the_window(store):
     assert store.started_within("explain", NOW + timedelta(minutes=10), timedelta(minutes=55))
     assert not store.started_within("explain", NOW + timedelta(minutes=56), timedelta(minutes=55))
     assert not store.started_within("signal", NOW + timedelta(minutes=10), timedelta(minutes=55))
+
+
+def test_duplicate_launch_topics_merge_in_postgres(store, monkeypatch):
+    from jobs import links
+    from jobs.tests.test_pipeline import run
+    from jobs.tests.test_product_merge import POST_A, POST_B, lyria
+
+    real = links.product_key
+    monkeypatch.setattr(links, "product_key", lambda item: None)   # split, as before the fix
+    run(store, monkeypatch, [lyria(*POST_A)], NOW)
+    run(store, monkeypatch, [lyria(*POST_B)], NOW + timedelta(minutes=10))
+    monkeypatch.setattr(links, "product_key", real)
+    run(store, monkeypatch, [lyria(*POST_A)], NOW + timedelta(minutes=20))
+    with store.conn.cursor() as cur:
+        cur.execute("select id, hidden from topics order by id")
+        (keep, keep_hidden), (drop, drop_hidden) = cur.fetchall()
+        cur.execute("select topic_id, count(*) from topic_items group by topic_id")
+        assert cur.fetchall() == [(keep, 2)]
+    store.conn.rollback()
+    assert drop_hidden and not keep_hidden
