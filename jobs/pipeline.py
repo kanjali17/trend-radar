@@ -129,7 +129,8 @@ def merge_duplicates(topics: dict[int, Topic], members: dict[int, list[Item]],
     by_key: dict[str, list[int]] = {}
     for tid in sorted(topics):
         for k in topic_keys.get(tid, ()):
-            if k.startswith("product:") and members.get(tid):
+            # Hidden topics (judged off-topic, or merged away) never take part.
+            if k.startswith("product:") and members.get(tid) and not topics[tid].hidden:
                 by_key.setdefault(k, []).append(tid)
     root = {tid: tid for tid in topics}
 
@@ -150,6 +151,7 @@ def merge_duplicates(topics: dict[int, Topic], members: dict[int, list[Item]],
             members[tid] = []
             topic_keys[keep] |= topic_keys.pop(tid, set())
             topics[tid].hidden = True
+            topics[tid].centroid = None     # so later items can't cluster into the hidden topic
             pairs.append((keep, tid))
             log.info("merged duplicate topic %s into %s", topics[tid].slug, topics[keep].slug)
     return pairs

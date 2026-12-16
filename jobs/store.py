@@ -150,6 +150,7 @@ class MemoryStore:
             self.topic_items -= moved
             self.topic_items.update((keep, i) for _, i in moved)
             self.topics[drop].hidden = True
+            self.topics[drop].centroid = None     # never a clustering target again
         for t in changes.topic_updates:
             self.topics[t.id] = copy.copy(t)
             self.snapshots.append((t.id, changes.now, t.heat_score))
@@ -224,7 +225,7 @@ class PostgresStore:
             assigned = dict(cur.fetchall())
             cur.execute(
                 "select id, slug, name, one_liner, category, first_seen, heat_score, velocity, status, "
-                "source_count, interest_tags, centroid, updated_at, official from topics "
+                "source_count, interest_tags, centroid, updated_at, official, hidden from topics "
                 "where id = any(%s) or updated_at >= %s",
                 (list(set(assigned.values())), now - timedelta(days=TOPIC_LOOKBACK_DAYS)))
             topics = {}
@@ -234,7 +235,7 @@ class PostgresStore:
                     heat_score=r[6] or 0.0, velocity=r[7] or 0.0, status=r[8], source_count=r[9] or 0,
                     interest_tags=list(r[10] or []),
                     centroid=_vec(r[11]),
-                    updated_at=r[12], official=bool(r[13]))
+                    updated_at=r[12], official=bool(r[13]), hidden=bool(r[14]))
             topic_ids = list(topics)
             cur.execute(
                 "select ti.topic_id, i.source, i.external_id, i.url, i.title, left(i.body, 3000) "
@@ -290,7 +291,7 @@ class PostgresStore:
                     "insert into topic_items (topic_id, item_id) select %s, item_id from topic_items "
                     "where topic_id = %s on conflict do nothing", changes.merges)
                 cur.executemany("delete from topic_items where topic_id = %s", [(d,) for _, d in changes.merges])
-                cur.executemany("update topics set hidden = true, heat_score = 0, updated_at = %s where id = %s",
+                cur.executemany("update topics set hidden = true, heat_score = 0, centroid = null, updated_at = %s where id = %s",
                                 [(now, d) for _, d in changes.merges])
             cur.executemany(
                 "update topics set slug=%s, name=%s, one_liner=%s, category=%s, heat_score=%s, velocity=%s, "

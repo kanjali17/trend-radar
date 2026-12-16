@@ -16,8 +16,13 @@ B = "https://blog.google/innovation-and-ai/models-and-research/google-labs/intro
     (A, "Lyria 4: Evolving music generation into co-production", "product:google:lyria-4"),
     ("https://deepmind.google/blog/lyria-4-evolving/", "Lyria 4: Evolving music generation", "product:google:lyria-4"),
     (B, "Introducing Lyria 4 in Google Flow Music", "product:google:lyria-4"),
-    ("https://openai.com/index/introducing-gpt-6-3-astra/", "Introducing GPT-6.3 Astra", "product:openai:gpt-6.3"),
-    ("https://blog.google/products/gemini/x/", "Gemini 3.5 Pro is now available", "product:google:gemini-3.5"),
+    ("https://openai.com/index/introducing-gpt-6-3-astra/", "Introducing GPT-6.3 Astra", "product:openai:gpt-6.3-astra"),
+    ("https://blog.google/products/gemini/x/", "Gemini 3.5 Pro is now available", "product:google:gemini-3.5-pro"),
+    ("https://blog.google/products/gemini/f/", "Introducing Gemini 3.5 Flash", "product:google:gemini-3.5-flash"),
+    ("https://blog.google/technology/gemma-3n/", "Introducing Gemma 3n", None),                   # not "Gemma 3"
+    ("https://openai.com/index/gpt-4o/", "Introducing GPT-4o", None),
+    ("https://blog.google/company-news/d/", "December 2025: updates", None),
+    ("https://blog.google/company-news/q/", "Q3 2026: earnings", None),
     ("https://blog.google/products/gemini/y/", "Gemini 3 helps students study", None),           # about it, not its launch
     ("https://www.theverge.com/x/google-lyria-4", "Lyria 4 lays out a song's structure", None),  # coverage: no key
     ("https://openai.com/index/how-we-train/", "How we trained our models", None),
@@ -54,3 +59,18 @@ def test_existing_duplicate_topics_are_merged_into_the_oldest(monkeypatch):
     assert {t for t, _ in store.topic_items} == {keep}
     assert len(store.topic_items) == 2
     assert store.topics[drop].hidden and not store.topics[keep].hidden
+
+
+def test_merged_away_topic_takes_no_new_items(monkeypatch):
+    store = MemoryStore()
+    monkeypatch.setattr(links, "product_key", lambda item: None)
+    run(store, monkeypatch, [lyria(*POST_A)], NOW)
+    run(store, monkeypatch, [lyria(*POST_B)], NOW + timedelta(minutes=10))
+    monkeypatch.undo()
+    run(store, monkeypatch, [lyria(*POST_A)], NOW + timedelta(minutes=20))
+    keep, drop = sorted(store.topics)
+    # Coverage worded like the merged-away post: it must join a visible topic, not the hidden one.
+    run(store, monkeypatch, [mk("news", "v", "Introducing Lyria 4 in Google Flow Music",
+                                body=POST_B[4], url="https://www.theverge.com/lyria-4", hours_ago=1)],
+        NOW + timedelta(minutes=30))
+    assert all(t != drop for t, _ in store.topic_items)
